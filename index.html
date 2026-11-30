@@ -123,6 +123,9 @@ const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 function haftaKuni(d) { const { o, y } = sanaQism(); return new Date(y, o - 1, d).getDay(); }
 function qolganIshKuni() { const { k, o, y } = sanaQism(); const oxir = new Date(y, o, 0).getDate(); let n = 0;
   for (let d = k + 1; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++; return n; }
+// Bugun ham ish kuni (yakshanba emas) bo'lsa — kun tugamagan, rejaga hali sotish mumkin: "qolgan kunlar" ga bugun ham kiradi
+function bugunIsh() { const { k, o, y } = sanaQism(); return new Date(y, o - 1, k).getDay() !== 0 ? 1 : 0; }
+function kunMatni(n) { return n === 1 ? "bugun oxirgi ish kuni" : `${n} ish kuni qoldi`; }
 
 // ---------- Kunlik grafik: har ustun ustida son, ostida sana va hafta kuni; yakshanbalar ajratilgan
 function grafik(kunlik, ortacha, rang = "#10B981") {
@@ -184,7 +187,7 @@ function rejaHero(R) {
       <div style="font-weight:800;font-size:26px;line-height:1">${N(R.bajarildi)} <span style="font-size:16px;color:#99F6E4">/ ${fmt(R.jami)}</span></div>
       <div class="xs" style="color:#FDE68A"><span class="dot" style="background:#FCD34D"></span>puli bor idle: ${R.puliBor}</div>
       ${Object.keys(R.tashqari || {}).length ? `<div class="xs" style="color:#99F6E4">rejadan tashqari tarif: ${Object.entries(R.tashqari).map(([k, v]) => esc(k) + " " + v).join(", ")}</div>` : ""}
-      <div class="small" style="color:#CCFBF1">${R.qolgan > 0 ? `Qolgan <b style="color:#fff">${fmt(R.qolgan)}</b> · ${R.qolganKun} kun · kuniga ~${R.kuniga}` : "<b>Reja bajarildi! 🎉</b>"}</div></div></section>`;
+      <div class="small" style="color:#CCFBF1">${R.qolgan > 0 ? `Qolgan <b style="color:#fff">${fmt(R.qolgan)}</b> · ${kunMatni(qolganIshKuni() + bugunIsh())} · kuniga ~${Math.ceil(R.qolgan / Math.max(1, qolganIshKuni() + bugunIsh()))}` : "<b>Reja bajarildi! 🎉</b>"}</div></div></section>`;
 }
 function kpi(lbl, v, sub, rang = "") { return `<div class="card kpi"><div class="lbl">${lbl}</div><div class="num" style="margin-top:6px;${rang ? "color:" + rang : ""}">${N(v)}</div><div class="xs muted" style="margin-top:4px">${sub}</div></div>`; }
 function yettiKun(k) { const s = k.slice(Math.max(0, k.length - 8), k.length - 1), o = k.slice(Math.max(0, k.length - 15), Math.max(0, k.length - 8));
@@ -244,7 +247,7 @@ function sahifaMen() {
       <div class="row" style="align-items:baseline;gap:8px;margin-top:8px"><span class="num">${N(T.son)}</span><span class="muted">/ ${T.reja}</span><span style="margin-left:auto;font-weight:800;font-size:20px;color:var(--green2)">${N(T.foiz, "%")}</span></div>
       <div class="track" style="height:14px;margin-top:10px"><div class="fill" style="background:var(--blue);border-radius:999px 0 0 999px" data-w="${men.toFixed(1)}"></div><div class="fill" style="background:var(--green);border-radius:0 999px 999px 0" data-w="${boshqa.toFixed(1)}"></div></div>
       <div class="row small" style="gap:14px;margin-top:10px;flex-wrap:wrap"><span><span class="dot" style="background:var(--blue)"></span>Mening hissam: <b>${M.hissa}</b> ta (${pct(M.hissa, T.reja)}%)</span><span><span class="dot" style="background:var(--green)"></span>Jamoa</span></div>
-      <div class="small muted" style="margin-top:8px">${T.qolgan > 0 ? `Rejagacha ${T.qolgan} ta qoldi${T.kuniga ? ` · kuniga ~${T.kuniga}` : ""}` : "Tuman rejasi bajarildi! 🎉"}</div></section>`;
+      <div class="small muted" style="margin-top:8px">${T.qolgan > 0 ? `Rejagacha ${T.qolgan} ta qoldi${qolganIshKuni() + bugunIsh() ? ` · kuniga ~${Math.ceil(T.qolgan / (qolganIshKuni() + bugunIsh()))}` : ""}` : "Tuman rejasi bajarildi! 🎉"}</div></section>`;
   }
   h += `<section class="card fade"><div class="between"><div class="ttl">Idle abonentlarim</div><span class="tag t-or">${M.idlelar.length} ta</span></div>
     ${M.idlelar.length ? M.idlelar.map(abonentQator).join("") : `<p class="small muted" style="margin:10px 0 0">Idle abonentingiz yo'q — barchasi ulangan 🎉</p>`}</section>`;
@@ -283,14 +286,14 @@ function sahifaBugun() {
 function prognoz(R, U) {
   const ish = R.ishKunlari ?? qolganIshKuni(), surat = R.surat ?? U.ortacha ?? 0, pY = R.puliYoq || 0;
   const asos = R.bajarildi + Math.round(surat * ish * R.bajarildi / Math.max(1, U.jami));
-  return { ish, surat, puliYoq: pY, asos, past: asos + Math.round(pY * 0.7), yuqori: asos + Math.round(pY * 0.8) };
+  return { ish, qol: ish + bugunIsh(), surat, puliYoq: pY, asos, past: asos + Math.round(pY * 0.7), yuqori: asos + Math.round(pY * 0.8) };
 }
 
 // ---------- Admin: Reja
 function sahifaReja() {
   const R = D.reja, U = D.umumiy;
   if (!R) return sarlavha() + rejaHero(null);
-  const P = prognoz(R, U), ish = P.ish, progF = pct(P.asos, R.jami);
+  const P = prognoz(R, U), ish = P.qol, progF = pct(P.asos, R.jami);
   let h = sarlavha() + `<section class="card fade" style="text-align:center">
     <div class="lbl">Oylik reja</div>
     <div style="position:relative;width:180px;height:180px;margin:12px auto 6px">${halqa(R.foiz, 180, 16)}
@@ -312,7 +315,7 @@ function sahifaReja() {
       <div style="position:absolute;top:0;height:14px;left:${Math.min(100, progF)}%;width:${Math.max(0, Math.min(100, pct(P.yuqori, R.jami)) - Math.min(100, progF))}%;background:repeating-linear-gradient(45deg,#6EE7B7 0 4px,#D1FAE5 4px 8px)"></div>
       <div style="position:absolute;top:-2px;bottom:-2px;left:calc(100% - 2px);width:2px;background:#0F172A"></div></div>
     <div class="row xs muted" style="flex-wrap:wrap;gap:12px;margin-top:8px"><span><span class="dot" style="background:var(--green)"></span>bajarildi</span><span><span class="dot" style="background:#A7F3D0"></span>yangi sotuvlar</span><span><span class="dot" style="background:#6EE7B7"></span>puli yo'qlar to'lovi (${P.puliYoq} ta)</span></div>
-    <p class="small" style="margin:10px 0 0;color:var(--soft)">Oxirgi ish kunlaridagi sur'at: kuniga ~${P.surat} sotuv, ${P.ish} ish kuni qoldi. Oy oxirida xodimlar puli yo'q abonentlardan to'lov yig'adi — odatda 70–80% to'laydi.</p>
+    <p class="small" style="margin:10px 0 0;color:var(--soft)">Oxirgi ish kunlaridagi sur'at: kuniga ~${P.surat} sotuv, ${kunMatni(P.qol)}. Oy oxirida xodimlar puli yo'q abonentlardan to'lov yig'adi — odatda 70–80% to'laydi.</p>
     <div class="xs muted" style="margin-top:8px">Rejaga shu oy shartnomalari kiradi: active + 💰 puli bor idle (${R.puliBor} ta).${R.oldingiOy ? ` Oldingi oy shartnomalari (${R.oldingiOy} ta) kirmaydi.` : ""}${Object.keys(R.tashqari || {}).length ? " Rejadan tashqari tariflar: " + Object.entries(R.tashqari).map(([k, v]) => esc(k) + " " + v).join(", ") + "." : ""}</div></section>`;
   h += R.tumanlar.map((t) => { const q = Math.max(0, t.reja - t.son), rang = t.foiz >= 80 ? "#10B981" : "#F59E0B";
     return `<section class="card fade row" style="gap:14px">
