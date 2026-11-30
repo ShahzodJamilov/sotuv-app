@@ -31,7 +31,7 @@ body.yy{background:#071A33}
 .yy header{color:#fff;position:relative;z-index:2}
 .yy header [style*="color:#64748B"]{color:#B9CDEB!important}
 .yy header img[alt=Uztelecom]{filter:brightness(0) invert(1)}
-.yy .card{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px rgba(0,0,0,.28)}
+.yy .card{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 30px rgba(0,0,0,.25)}
 #qor{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}.yy #qor{display:block}
 #yyTugma{position:fixed;right:10px;bottom:8px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border:0;border-radius:999px;background:rgba(15,23,42,.08);cursor:pointer;opacity:.45;transition:opacity .2s;font:600 12px Inter,sans-serif;color:#475569}
 #yyTugma:hover{opacity:1}.yy #yyTugma{background:rgba(255,255,255,.12);color:#E2E8F0}
@@ -76,7 +76,7 @@ function grafik(k, ortacha) {
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${YY ? "#fff" : "#D1FAE5"}"/><rect width="4" height="10" fill="${YY ? "#DC2626" : "#10B981"}"/></pattern></defs>`;
   const step = ymax > 40 ? 20 : 10;
   for (let g = 0; g <= ymax; g += step) s += `<line x1="${L}" x2="${W - 6}" y1="${y(g)}" y2="${y(g)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 12}" y="${y(g) + 6}" text-anchor="end" font-size="16" fill="#94A0B4">${g}</text>`;
-  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="#F3F5F9"/>`; });
+  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="${YY ? "rgba(255,255,255,.3)" : "#F3F5F9"}"/>`; });
   k.forEach((v, i) => {
     const d = i + 1, x = L + i * slot + (slot - bw) / 2, cx = L + i * slot + slot / 2, bugun = d === k.length, yak = hk(d) === 0, isRek = v === rek && v > 0;
     if (v) {
@@ -96,7 +96,7 @@ function haftalar(k) {
   if (h.length > 1 && h[0].o === h[0].b) { h[1].b = h[0].b; h[1].s += h[0].s; h.shift(); }
   const eng = Math.max(...h.map((x) => x.s)), oy = OYLAR[sq().o - 1];
   return h.map((x, i) => { const so = i === h.length - 1, e = x.s === eng && !so;
-    return `<div style="background:${e ? "#FEF3C7" : so ? "#ECFDF5" : "#F6F8FB"};border-radius:14px;padding:10px 16px;font-size:17px;color:${e ? "#92400E" : so ? "#047857" : "#475569"}">${x.b}–${x.o} ${oy}: <b style="font-size:22px;color:#0F172A">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
+    return `<div style="background:${YY ? (e ? "rgba(254,243,199,.8)" : so ? "rgba(236,253,245,.75)" : "rgba(255,255,255,.4)") : e ? "#FEF3C7" : so ? "#ECFDF5" : "#F6F8FB"};border-radius:14px;padding:10px 16px;font-size:17px;color:${e ? "#92400E" : so ? "#047857" : "#475569"}">${x.b}–${x.o} ${oy}: <b style="font-size:22px;color:#0F172A">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
 }
 function prognoz(R, U) {
   const ish = R.ishKunlari ?? 0, surat = R.surat ?? U.ortacha ?? 0, pY = R.puliYoq || 0;
@@ -204,7 +204,7 @@ function chiz() {
               <div class="bar" style="height:6px;margin-top:6px"><div style="width:0;background:${i < 3 ? fg : "#10B981"}" data-w="${(o.son * 100 / maxTop).toFixed(0)}"></div></div></div>
             <div style="font-weight:800;font-size:26px;width:44px;text-align:right">${o.son}</div></div>`; }).join("")}
       </div>
-      ${P ? `<div style="margin-top:10px;background:#ECFDF5;border-radius:16px;padding:12px 18px;color:#065F46">
+      ${P ? `<div style="margin-top:10px;background:${YY ? "rgba(236,253,245,.75)" : "#ECFDF5"};border-radius:16px;padding:12px 18px;color:#065F46">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#047857">Prognoz — oy oxiriga</span>
           <span style="font-size:14px;color:#047857">${R.qolgan > 0 ? (P.qol === 1 ? "bugun oxirgi ish kuni" : `${P.qol} ish kuni qoldi`) : "Reja bajarildi! 🎉"}</span></div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;gap:10px">
