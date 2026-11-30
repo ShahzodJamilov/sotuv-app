@@ -31,7 +31,9 @@ body.yy{background:#071A33}
 .yy header{color:#fff;position:relative;z-index:2}
 .yy header [style*="color:#64748B"]{color:#B9CDEB!important}
 .yy header img[alt=Uztelecom]{filter:brightness(0) invert(1)}
-.yy .card{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 30px rgba(0,0,0,.25)}
+.yy .card{position:relative;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.yy .card::before{content:"";position:absolute;left:14px;right:14px;top:-11px;height:16px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'><path d='M0 24 C0 14 8 10 18 11 C26 4 40 3 50 9 C60 2 78 2 88 10 C98 5 112 6 120 12 C132 4 150 3 162 10 C172 3 190 4 200 11 C210 4 228 3 240 10 C250 5 266 5 276 12 C288 4 306 3 318 10 C328 4 344 5 354 11 C364 5 380 6 388 12 C396 12 400 16 400 24 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -2px 2px rgba(147,197,253,.35));pointer-events:none;z-index:1}
+.yy .archa{position:absolute;pointer-events:none;z-index:2}
 #qor{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}.yy #qor{display:block}
 #yyTugma{position:fixed;right:10px;bottom:8px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border:0;border-radius:999px;background:rgba(15,23,42,.08);cursor:pointer;opacity:.45;transition:opacity .2s;font:600 12px Inter,sans-serif;color:#475569}
 #yyTugma:hover{opacity:1}.yy #yyTugma{background:rgba(255,255,255,.12);color:#E2E8F0}
@@ -76,7 +78,7 @@ function grafik(k, ortacha) {
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${YY ? "#fff" : "#D1FAE5"}"/><rect width="4" height="10" fill="${YY ? "#DC2626" : "#10B981"}"/></pattern></defs>`;
   const step = ymax > 40 ? 20 : 10;
   for (let g = 0; g <= ymax; g += step) s += `<line x1="${L}" x2="${W - 6}" y1="${y(g)}" y2="${y(g)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 12}" y="${y(g) + 6}" text-anchor="end" font-size="16" fill="#94A0B4">${g}</text>`;
-  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="${YY ? "rgba(255,255,255,.3)" : "#F3F5F9"}"/>`; });
+  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="#F3F5F9"/>`; });
   k.forEach((v, i) => {
     const d = i + 1, x = L + i * slot + (slot - bw) / 2, cx = L + i * slot + slot / 2, bugun = d === k.length, yak = hk(d) === 0, isRek = v === rek && v > 0;
     if (v) {
@@ -96,7 +98,7 @@ function haftalar(k) {
   if (h.length > 1 && h[0].o === h[0].b) { h[1].b = h[0].b; h[1].s += h[0].s; h.shift(); }
   const eng = Math.max(...h.map((x) => x.s)), oy = OYLAR[sq().o - 1];
   return h.map((x, i) => { const so = i === h.length - 1, e = x.s === eng && !so;
-    return `<div style="background:${YY ? (e ? "rgba(254,243,199,.8)" : so ? "rgba(236,253,245,.75)" : "rgba(255,255,255,.4)") : e ? "#FEF3C7" : so ? "#ECFDF5" : "#F6F8FB"};border-radius:14px;padding:10px 16px;font-size:17px;color:${e ? "#92400E" : so ? "#047857" : "#475569"}">${x.b}–${x.o} ${oy}: <b style="font-size:22px;color:#0F172A">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
+    return `<div style="background:${e ? "#FEF3C7" : so ? "#ECFDF5" : "#F6F8FB"};border-radius:14px;padding:10px 16px;font-size:17px;color:${e ? "#92400E" : so ? "#047857" : "#475569"}">${x.b}–${x.o} ${oy}: <b style="font-size:22px;color:#0F172A">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
 }
 function prognoz(R, U) {
   const ish = R.ishKunlari ?? 0, surat = R.surat ?? U.ortacha ?? 0, pY = R.puliYoq || 0;
@@ -114,6 +116,14 @@ const GIRLANDA = (() => { const n = 26, w = 1920, rang = ["#F43F5E", "#FBBF24", 
   for (let i = 0; i < n; i++) { const x = (i + .5) * w / n, c = rang[i % rang.length];
     ch += `<g class="chiroq" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${x - 4}" y="11" width="8" height="6" rx="1.5" fill="#64748B"/><ellipse cx="${x}" cy="26" rx="7.5" ry="11" fill="${c}"/><ellipse cx="${x - 2.5}" cy="22" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
   return `<svg width="1920" height="40" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
+// Archa shoxchasi va o'yinchoqlar (kartalar burchagiga osiladi)
+const ARCHA = (o) => `<svg class="archa" width="150" height="96" viewBox="0 0 150 96" style="${o}">
+  <path d="M4 14 Q75 2 146 12" stroke="#7C4A1E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${Array.from({ length: 16 }, (_, i) => { const x = 10 + i * 8.6, y = 10 - Math.sin(i / 15 * Math.PI) * 5;
+    return `<path d="M${x} ${y} l-7 ${12 + (i % 3) * 3} M${x} ${y} l7 ${12 + ((i + 1) % 3) * 3}" stroke="${i % 2 ? "#15803D" : "#166534"}" stroke-width="3.2" stroke-linecap="round"/>`; }).join("")}
+  <line x1="44" y1="16" x2="44" y2="48" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="44" cy="58" r="11" fill="#DC2626"/><circle cx="40" cy="54" r="3" fill="#fff" opacity=".6"/>
+  <line x1="98" y1="14" x2="98" y2="62" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="98" cy="72" r="9" fill="#F59E0B"/><circle cx="95" cy="69" r="2.5" fill="#fff" opacity=".6"/>
+  <line x1="72" y1="15" x2="72" y2="30" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="72" cy="37" r="7" fill="#2563EB"/><circle cx="70" cy="35" r="2" fill="#fff" opacity=".6"/></svg>`;
 function yyMatn() { const t = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent" }));
   if (t.getMonth() === 0) return `🎉 Yangi ${t.getFullYear()}-yil muborak!`;
   const qol = Math.ceil((new Date(t.getFullYear() + 1, 0, 1) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
@@ -158,8 +168,8 @@ function chiz() {
     </div>
   </header>
   <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
-    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0F766E,#0B5E58)"};color:#fff;position:relative;overflow:hidden">
-      ${YY ? `<svg width="120" height="120" viewBox="0 0 24 24" style="position:absolute;right:-18px;top:-18px;opacity:.14" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2M3 10.5l3.3-.5L5 7M21 13.5l-3.3.5L19 17M3 13.5l3.3.5L5 17M21 10.5l-3.3-.5L19 7"/></svg>` : ""}
+    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0F766E,#0B5E58)"};color:#fff;position:relative">
+      ${YY ? `<svg width="96" height="96" viewBox="0 0 24 24" style="position:absolute;right:10px;top:14px;opacity:.16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2M3 10.5l3.3-.5L5 7M21 13.5l-3.3.5L19 17M3 13.5l3.3.5L5 17M21 10.5l-3.3-.5L19 7"/></svg>` : ""}
       <div class="lbl" style="color:${YY ? "#FECACA" : "#A7F3D0"}">Oylik reja</div>
       ${R ? `<div style="display:flex;align-items:baseline;gap:14px"><span class="num">${N("rf", R.foiz)}%</span><span style="font-size:22px;color:#CCFBF1">${fmt(R.bajarildi)} / ${fmt(R.jami)}</span></div>
       <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:${YY ? "linear-gradient(90deg,#FDE68A,#F59E0B)" : "#5EEAD4"}" data-w="${Math.min(100, R.foiz)}"></div></div>` : `<div style="font-size:20px">Reja kiritilmagan</div><div></div>`}
@@ -199,12 +209,14 @@ function chiz() {
       <div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;margin-top:6px;min-height:0">
         ${D.top.map((o, i) => { const [bg, fg] = med[i] || ["transparent", "#64748B"];
           return `<div style="display:flex;align-items:center;gap:14px;padding:4px 0;${i ? "border-top:1px solid #EEF1F6;" : ""}">
-            <div style="width:38px;height:38px;border-radius:11px;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">${i + 1}</div>
+            ${YY && i < 3 ? `<div style="position:relative;width:38px;height:38px;flex-shrink:0"><div style="position:absolute;left:14px;top:-3px;width:10px;height:6px;border-radius:2px;background:#CBD5E1"></div>
+              <div style="position:absolute;inset:3px 1px 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 12%,transparent 13%),${["linear-gradient(135deg,#FCD34D,#D97706)", "linear-gradient(135deg,#E2E8F0,#94A3B8)", "linear-gradient(135deg,#F87171,#B91C1C)"][i]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px #0005">${i + 1}</div></div>`
+            : `<div style="width:38px;height:38px;border-radius:11px;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">${i + 1}</div>`}
             <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:${i < 3 ? 700 : 600};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.nom)}${o.bugun ? `<span style="font-size:14px;font-weight:700;color:#047857;background:#D1FAE5;border-radius:999px;padding:3px 9px;margin-left:8px">+${o.bugun} bugun</span>` : ""}</div>
               <div class="bar" style="height:6px;margin-top:6px"><div style="width:0;background:${i < 3 ? fg : "#10B981"}" data-w="${(o.son * 100 / maxTop).toFixed(0)}"></div></div></div>
             <div style="font-weight:800;font-size:26px;width:44px;text-align:right">${o.son}</div></div>`; }).join("")}
       </div>
-      ${P ? `<div style="margin-top:10px;background:${YY ? "rgba(236,253,245,.75)" : "#ECFDF5"};border-radius:16px;padding:12px 18px;color:#065F46">
+      ${P ? `<div style="margin-top:10px;background:#ECFDF5;border-radius:16px;padding:12px 18px;color:#065F46">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#047857">Prognoz — oy oxiriga</span>
           <span style="font-size:14px;color:#047857">${R.qolgan > 0 ? (P.qol === 1 ? "bugun oxirgi ish kuni" : `${P.qol} ish kuni qoldi`) : "Reja bajarildi! 🎉"}</span></div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;gap:10px">
