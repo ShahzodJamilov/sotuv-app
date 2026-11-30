@@ -25,6 +25,21 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 #toast.on{transform:translate(-50%,0);opacity:1}
 .tick{display:flex;gap:34px;white-space:nowrap;animation:tick 40s linear infinite}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* ---- Yangi yil rejimi (1-dekabr – 10-yanvar yoki ?yangiyil) ---- */
+body.yy{background:#071A33}
+.yy #stage{background:radial-gradient(1200px 500px at 15% -10%,#1E4E8C 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#173F73 0%,transparent 55%),linear-gradient(180deg,#0B2447 0%,#0A1D3A 100%)}
+.yy header{color:#fff;position:relative;z-index:2}
+.yy header [style*="color:#64748B"]{color:#B9CDEB!important}
+.yy header img[alt=Uztelecom]{filter:brightness(0) invert(1)}
+.yy .card{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px rgba(0,0,0,.28)}
+#qor{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}.yy #qor{display:block}
+#yyTugma{position:fixed;right:10px;bottom:8px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border:0;border-radius:999px;background:rgba(15,23,42,.08);cursor:pointer;opacity:.45;transition:opacity .2s;font:600 12px Inter,sans-serif;color:#475569}
+#yyTugma:hover{opacity:1}.yy #yyTugma{background:rgba(255,255,255,.12);color:#E2E8F0}
+#yyTugma i{position:relative;width:30px;height:17px;border-radius:999px;background:#CBD5E1;transition:background .2s}
+#yyTugma i::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s}
+.yy #yyTugma i{background:#DC2626}.yy #yyTugma i::after{left:15px}
+.chiroq{animation:yon 1.6s ease-in-out infinite alternate}
+@keyframes yon{from{opacity:.55;filter:none}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#475569;text-align:center;padding:80px}
 </style>
 </head>
@@ -37,6 +52,9 @@ const Q = new URLSearchParams(location.search);
 const API = (() => { const a = Q.get("api") || ""; return a.startsWith("https://script.google.com/macros/s/") ? a
   : "https://script.google.com/macros/s/AKfycbwzYvqVeXlT8yr7LS5olddyPID1VxpMOBnCCNQYV5ewXdUc8lO2KWO35JTY0_zz-cUe/exec"; })();
 const KALIT = Q.get("kalit") || "", DEMO = Q.has("demo");
+// Yangi yil rejimi: sahifa doim oddiy rejimda ochiladi, pastki o'ng burchakdagi 🎄 tugmacha bilan yoqiladi (?yangiyil — darhol yoqilgan holda)
+let YY = Q.has("yangiyil") && Q.get("yangiyil") !== "0";
+if (YY) document.body.classList.add("yy");
 const $ = (id) => document.getElementById(id), stage = $("stage");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("ru-RU"), pct = (a, b) => (b ? Math.round(a * 100 / b) : 0);
@@ -55,15 +73,16 @@ const N = (key, v) => `<span data-k="${key}" data-n="${Number(v) || 0}">${fmt(ES
 function grafik(k, ortacha) {
   const W = 1300, H = 300, L = 44, T = 30, B = 64, ph = H - T - B, ymax = Math.max(10, Math.ceil(Math.max(...k) * 1.12));
   const slot = (W - L - 10) / k.length, bw = slot * 0.62, y = (v) => T + ph - (v / ymax) * ph, rek = Math.max(...k);
-  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#D1FAE5"/><rect width="4" height="10" fill="#10B981"/></pattern></defs>`;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${YY ? "#fff" : "#D1FAE5"}"/><rect width="4" height="10" fill="${YY ? "#DC2626" : "#10B981"}"/></pattern></defs>`;
   const step = ymax > 40 ? 20 : 10;
   for (let g = 0; g <= ymax; g += step) s += `<line x1="${L}" x2="${W - 6}" y1="${y(g)}" y2="${y(g)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 12}" y="${y(g) + 6}" text-anchor="end" font-size="16" fill="#94A0B4">${g}</text>`;
   k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="#F3F5F9"/>`; });
   k.forEach((v, i) => {
     const d = i + 1, x = L + i * slot + (slot - bw) / 2, cx = L + i * slot + slot / 2, bugun = d === k.length, yak = hk(d) === 0, isRek = v === rek && v > 0;
     if (v) {
-      s += `<rect class="grow" x="${x}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" rx="6" fill="${bugun ? "url(#chiz)" : isRek ? "#F59E0B" : "#10B981"}"${bugun ? ' stroke="#10B981" stroke-width="2"' : ""}/>`;
+      s += `<rect class="grow" x="${x}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" rx="6" fill="${bugun ? "url(#chiz)" : isRek ? "#F59E0B" : "#10B981"}"${bugun ? ` stroke="${YY ? "#DC2626" : "#10B981"}" stroke-width="2"` : ""}/>`;
       s += `<text x="${cx}" y="${y(v) - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="${isRek ? "#B45309" : "#1E293B"}">${v}</text>`;
+      if (YY && isRek) s += `<text x="${cx}" y="${y(v) - 28}" text-anchor="middle" font-size="18" fill="#F59E0B">★</text>`;
     } else s += `<text x="${cx}" y="${T + ph - 8}" text-anchor="middle" font-size="14" fill="#B4BDCC">–</text>`;
     s += `<text x="${cx}" y="${T + ph + 22}" text-anchor="middle" font-size="16" font-weight="${bugun ? 800 : 600}" fill="${bugun ? "#0F766E" : "#334155"}">${d}</text>`;
     s += `<text x="${cx}" y="${T + ph + 42}" text-anchor="middle" font-size="13" fill="${yak ? "#E5484D" : "#94A0B4"}">${HK[hk(d)]}</text>`;
@@ -86,6 +105,34 @@ function prognoz(R, U) {
   return { asos, past: asos + Math.round(pY * .7), yuqori: asos + Math.round(pY * .8), pY, ish, qol };
 }
 
+// ---- Yangi yil bezaklari
+const QALPOQ = `<svg width="46" height="40" viewBox="0 0 46 40" style="position:absolute;right:-14px;top:-22px;transform:rotate(18deg)">
+  <path d="M6 30 C10 14 22 4 34 6 C38 7 41 12 40 18 L36 16 C34 26 30 30 30 30 Z" fill="#DC2626"/>
+  <rect x="2" y="27" width="34" height="9" rx="4.5" fill="#fff"/><circle cx="40" cy="19" r="5" fill="#fff"/></svg>`;
+const GIRLANDA = (() => { const n = 26, w = 1920, rang = ["#F43F5E", "#FBBF24", "#34D399", "#60A5FA", "#F472B6"]; let sim = "", ch = "";
+  for (let i = 0; i < n; i++) { const x0 = i * w / n, x1 = (i + 1) * w / n; sim += `M${x0} 2 Q${(x0 + x1) / 2} 22 ${x1} 2 `; }
+  for (let i = 0; i < n; i++) { const x = (i + .5) * w / n, c = rang[i % rang.length];
+    ch += `<g class="chiroq" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${x - 4}" y="11" width="8" height="6" rx="1.5" fill="#64748B"/><ellipse cx="${x}" cy="26" rx="7.5" ry="11" fill="${c}"/><ellipse cx="${x - 2.5}" cy="22" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
+  return `<svg width="1920" height="40" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
+function yyMatn() { const t = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent" }));
+  if (t.getMonth() === 0) return `🎉 Yangi ${t.getFullYear()}-yil muborak!`;
+  const qol = Math.ceil((new Date(t.getFullYear() + 1, 0, 1) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return qol <= 1 ? "🎄 Bugun Yangi yil kechasi!" : `🎄 Yangi yilgacha ${qol} kun`; }
+function qorYogsin() {
+  const c = document.createElement("canvas"); c.id = "qor"; document.body.appendChild(c); const g = c.getContext("2d");
+  let W, H, z = [];
+  const ol = () => { W = c.width = innerWidth; H = c.height = innerHeight; const n = Math.round(W * H / 22000);
+    z = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: .3 + Math.random() * .8, f: Math.random() * 6.28 })); };
+  ol(); addEventListener("resize", ol);
+  (function kadr() { if (!YY) { requestAnimationFrame(kadr); return; } g.clearRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.85)";
+    for (const p of z) { p.y += p.v; p.f += .01; p.x += Math.sin(p.f) * .4; if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
+      g.globalAlpha = .35 + p.r / 5; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill(); }
+    requestAnimationFrame(kadr); })();
+}
+qorYogsin();
+function yyAlmashtir() { YY = !YY; document.body.classList.toggle("yy", YY); if (D) chiz(); }
+document.body.insertAdjacentHTML("beforeend", `<button id="yyTugma" title="Yangi yil rejimi" onclick="yyAlmashtir()">🎄<i></i></button>`);
+
 function chiz() {
   const U = D.umumiy, R = D.reja, k = U.kunlik;
   const s7 = k.slice(Math.max(0, k.length - 8), k.length - 1).reduce((a, b) => a + b, 0), o7 = k.slice(Math.max(0, k.length - 15), Math.max(0, k.length - 8)).reduce((a, b) => a + b, 0);
@@ -93,27 +140,29 @@ function chiz() {
   const tm = (R && R.tumanlar.length ? R.tumanlar : D.tumanlar.map((t) => ({ nom: t.nom })));
   const maxTop = Math.max(1, ...D.top.map((o) => o.son));
   const med = [["#FEF3C7", "#B45309"], ["#F1F5F9", "#475569"], ["#FFEDD5", "#C2410C"]];
-  stage.innerHTML = `
+  stage.innerHTML = (YY ? GIRLANDA : "") + `
   <div id="toast"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
     <div><div style="font-weight:800;font-size:26px;line-height:1.1" id="toast-t"></div><div style="font-size:16px;font-weight:600;opacity:.9" id="toast-s"></div></div></div>
   <header style="height:70px;display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:18px">
-      <img src="belgi.png" alt="" style="width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(0,71,155,.25)">
+      <div style="position:relative;flex-shrink:0"><img src="belgi.png" alt="" style="width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(0,71,155,.25);display:block">${YY ? QALPOQ : ""}</div>
       <div><div style="font-weight:800;font-size:36px;line-height:1.05">7-bog'lama sotuv</div>
       <div style="font-size:19px;color:#64748B;margin-top:4px">${esc(D.oy)} · ${tm.map((t) => esc(t.nom)).join(", ")}</div></div>
       <img src="uztelecom.png" alt="Uztelecom" style="height:30px;margin-left:26px;opacity:.95">
     </div>
     <div style="display:flex;align-items:center;gap:18px">
+      ${YY ? `<div style="font-size:18px;font-weight:700;border-radius:999px;padding:10px 20px;background:linear-gradient(135deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:0 6px 18px rgba(245,158,11,.35)">${yyMatn()}</div>` : ""}
       <div style="font-size:17px;font-weight:600;border-radius:999px;padding:10px 18px;${aloqa ? "color:#047857;background:#D1FAE5" : "color:#B42318;background:#FEF0F0"}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${aloqa ? "#10B981" : "#E5484D"};margin-right:8px"></span>${aloqa ? `Jonli · ${esc(D.vaqt || "")} da yangilandi` : "Aloqa yo'q — oxirgi ma'lumot"}</div>
       ${D.sbms ? `<div style="font-size:17px;color:#475569;background:#fff;border-radius:999px;padding:10px 18px;font-weight:600">SBMS: ${esc(D.sbms.slice(0, 5))}</div>` : ""}
       <div style="text-align:right"><div style="font-weight:800;font-size:52px;line-height:1" id="soat">--:--</div><div style="font-size:17px;color:#64748B" id="sana"></div></div>
     </div>
   </header>
   <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
-    <div class="card kpi" style="background:linear-gradient(135deg,#0F766E,#0B5E58);color:#fff">
-      <div class="lbl" style="color:#A7F3D0">Oylik reja</div>
+    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0F766E,#0B5E58)"};color:#fff;position:relative;overflow:hidden">
+      ${YY ? `<svg width="120" height="120" viewBox="0 0 24 24" style="position:absolute;right:-18px;top:-18px;opacity:.14" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2M3 10.5l3.3-.5L5 7M21 13.5l-3.3.5L19 17M3 13.5l3.3.5L5 17M21 10.5l-3.3-.5L19 7"/></svg>` : ""}
+      <div class="lbl" style="color:${YY ? "#FECACA" : "#A7F3D0"}">Oylik reja</div>
       ${R ? `<div style="display:flex;align-items:baseline;gap:14px"><span class="num">${N("rf", R.foiz)}%</span><span style="font-size:22px;color:#CCFBF1">${fmt(R.bajarildi)} / ${fmt(R.jami)}</span></div>
-      <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:#5EEAD4" data-w="${Math.min(100, R.foiz)}"></div></div>` : `<div style="font-size:20px">Reja kiritilmagan</div><div></div>`}
+      <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:${YY ? "linear-gradient(90deg,#FDE68A,#F59E0B)" : "#5EEAD4"}" data-w="${Math.min(100, R.foiz)}"></div></div>` : `<div style="font-size:20px">Reja kiritilmagan</div><div></div>`}
     </div>
     <div class="card kpi"><div class="lbl">Bugun sotuv</div><div class="num">${N("bs", U.bugun)}</div><div class="sub">kecha: ${U.kecha}</div></div>
     <div class="card kpi"><div class="lbl">Bugun ulandi</div><div class="num" style="color:#059669">${N("bu", U.bugunUlangan)}</div><div class="sub">active bo'ldi</div></div>
@@ -167,7 +216,7 @@ function chiz() {
     </section>
   </div>
   <footer class="card" style="height:52px;display:flex;align-items:center;gap:18px;padding:0 0 0 22px;overflow:hidden;font-size:18px">
-    <span style="background:#0F766E;color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;font-size:15px;letter-spacing:.05em;flex-shrink:0;z-index:1">BUGUNGI SOTUVLAR</span>
+    <span style="background:${YY ? "#C81E1E" : "#0F766E"};color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;font-size:15px;letter-spacing:.05em;flex-shrink:0;z-index:1">${YY ? "❄ " : ""}BUGUNGI SOTUVLAR</span>
     <div style="overflow:hidden;flex:1">${D.oxirgi.length ? `<div class="tick">${[0, 1].map(() => D.oxirgi.map((s) => `<span><b>${esc(s.op)}</b> · ${esc(s.tuman)}</span><span style="color:#CBD5E1">●</span>`).join("")).join("")}</div>` : `<span style="color:#64748B">Bugun hali sotuv kiritilmagan</span>`}</div>
   </footer>`;
   soat();
