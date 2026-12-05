@@ -58,7 +58,19 @@ nav svg{width:22px;height:22px}
 .seg button{flex:1;border:0;border-radius:10px;padding:9px 6px;background:transparent;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .seg button.on{background:var(--teal);color:#fff}.seg button.on.nf{background:#1D4ED8}
 .datechip{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;background:#fff;font-weight:700;font-size:13px;color:var(--soft);box-shadow:0 1px 2px rgba(15,23,42,.06);white-space:nowrap}
-.datechip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.datechip{border:0;cursor:pointer;font-family:inherit}
+.kal-fon{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.kal{background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:480px;box-shadow:0 -8px 30px rgba(15,23,42,.2)}
+.kal-bosh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:800;font-size:16px}
+.kal-bosh button{width:38px;height:38px;border-radius:12px;border:0;background:var(--track);font-size:18px;cursor:pointer;color:var(--soft)}
+.kal-bosh button:disabled{opacity:.35;cursor:default}
+.kal-tor{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.kal-tor .hk{font-size:11px;font-weight:700;color:var(--dim);padding:4px 0}
+.kal-tor button{height:40px;border:0;border-radius:12px;background:transparent;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;font-family:inherit}
+.kal-tor button:disabled{color:#CBD5E1;cursor:default}
+.kal-tor button.bugun{box-shadow:inset 0 0 0 1.5px var(--teal)}
+.kal-tor button.tan{background:var(--teal);color:#fff}
+.kal-past{display:flex;gap:8px;margin-top:12px}.kal-past button{flex:1;height:42px;border-radius:12px;border:0;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -188,12 +200,48 @@ function sarlavha() {
       <div style="min-width:0"><div style="font-weight:800;font-size:17px;white-space:nowrap">7-bog'lama sotuv</div>
       <div class="xs muted" style="white-space:nowrap">${esc(D.oy)} · ${esc(D.sana.slice(0, 5))}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}</div></div></div>
     <div class="row" style="gap:8px;flex-shrink:0">
-    <label class="datechip" aria-label="Sanani tanlash">📅 ${esc(D.sana.slice(0, 5))}<input type="date" value="${isoSana(D.sana)}" max="${isoSana(D.bugunSana || D.sana)}" onchange="sanaOzgar(this.value)"></label>
+    <button type="button" class="datechip" aria-label="Sanani tanlash" onclick="kalOch()">📅 ${esc(D.sana.slice(0, 5))}</button>
     <button class="iconbtn" type="button" onclick="yukla(true)" aria-label="Yangilash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></div></header>
     ${D.otmish ? `<div class="between fade small" style="background:#FEF3C7;color:#92400E;border-radius:14px;padding:9px 12px"><span>📅 <b>${esc(D.sana)}</b> holati ko'rsatilmoqda</span><button type="button" class="chip" onclick="sanaOzgar('')">Bugun</button></div>` : ""}
     ${D.admin && D.adm ? `<div class="seg fade"><button type="button" class="${QISM === "sotuv" ? "on" : ""}" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" class="nf ${QISM === "nofaol" ? "on" : ""}" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>` : ""}`;
 }
 function isoSana(s) { const [d, m, y] = String(s || "").split("."); return y ? `${y}-${m}-${d}` : ""; }
+// Sana tanlash — o'zimizning kalendar (Telegram Desktop/WebView'da yashirin <input type=date> ochilmaydi)
+const KAL_OYLAR = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+let KAL = null;  // {y, m} — ko'rsatilayotgan oy (m: 0-11)
+function _dmy(s) { const [d, m, y] = String(s || "").split(".").map(Number); return y ? new Date(y, m - 1, d) : new Date(); }
+function kalOch() {
+  const t = _dmy(D && D.sana); KAL = { y: t.getFullYear(), m: t.getMonth() };
+  kalChiz();
+  try { tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}
+}
+function kalYop() { const e = document.getElementById("kal"); if (e) e.remove(); KAL = null; }
+function kalOy(q) { let m = KAL.m + q, y = KAL.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } KAL = { y, m }; kalChiz(); }
+function kalTanla(d) {
+  const iso = `${KAL.y}-${String(KAL.m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  kalYop(); sanaOzgar(iso);
+}
+function kalChiz() {
+  const max = _dmy(D && (D.bugunSana || D.sana)), tan = _dmy(D && D.sana);
+  const birinchi = new Date(KAL.y, KAL.m, 1), kunlar = new Date(KAL.y, KAL.m + 1, 0).getDate();
+  const bosh = (birinchi.getDay() + 6) % 7;  // dushanbadan boshlanadi
+  const keyingiYoq = KAL.y > max.getFullYear() || (KAL.y === max.getFullYear() && KAL.m >= max.getMonth());
+  let h = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map(k => `<div class="hk">${k}</div>`).join("") + "<div></div>".repeat(bosh);
+  for (let d = 1; d <= kunlar; d++) {
+    const k = new Date(KAL.y, KAL.m, d), kel = k > max;
+    const cls = [k.getTime() === tan.getTime() ? "tan" : "", k.getTime() === max.getTime() ? "bugun" : ""].join(" ").trim();
+    h += `<button type="button" class="${cls}" ${kel ? "disabled" : `onclick="kalTanla(${d})"`}>${d}</button>`;
+  }
+  let e = document.getElementById("kal");
+  if (!e) { e = document.createElement("div"); e.id = "kal"; e.className = "kal-fon"; e.onclick = ev => { if (ev.target === e) kalYop(); }; document.body.appendChild(e); }
+  e.innerHTML = `<div class="kal" role="dialog" aria-label="Sanani tanlash">
+    <div class="kal-bosh"><button type="button" onclick="kalOy(-1)" aria-label="Oldingi oy">‹</button>
+      <span>${KAL_OYLAR[KAL.m]} ${KAL.y}</span>
+      <button type="button" onclick="kalOy(1)" aria-label="Keyingi oy" ${keyingiYoq ? "disabled" : ""}>›</button></div>
+    <div class="kal-tor">${h}</div>
+    <div class="kal-past"><button type="button" style="background:var(--track);color:var(--soft)" onclick="kalYop()">Yopish</button>
+      <button type="button" style="background:var(--teal);color:#fff" onclick="kalYop();sanaOzgar('')">Bugun</button></div></div>`;
+}
 function sanaOzgar(v) {
   SANA = v ? v.split("-").reverse().join(".") : null;
   if (SANA && D && SANA === D.bugunSana) SANA = null;
