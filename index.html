@@ -423,16 +423,12 @@ function nfBor() { return D.nf && D.nf.bor; }
 function nfRows() { return (D.nf && D.nf.rows) || []; }
 function nfOxirgi() { const t = (D.nf && D.nf.tarix) || []; return t.length ? t[t.length - 1] : null; }
 // Tanlangan kun o'tmishda bo'lsa — o'sha kungi oxirgi tekshiruv natijasi, aks holda hozirgi statuslar
-function nfJami(rows, tuman) {
-  const n = rows.length, T = nfOxirgi();
-  let a = rows.filter((r) => r.aab).length;
-  if (D.otmish && T && D.admin) {
-    if (tuman) { const q = (T.t || {})[tuman]; if (q) a = q[0]; }
-    else if (rows === nfRows()) a = T.a;
-  }
-  return { n, a, foiz: pct(a, n) };
-}
-function nfTumanlar() {
+function nfJami(rows) { const n = rows.length, a = rows.filter((r) => r.aab).length; return { n, a, foiz: pct(a, n) }; }
+// Bog'lama AAB — butun AB bo'yicha, oxirgi tekshiruv (tanlangan kungacha)
+function nfAB() { const T = nfOxirgi(); return T ? { a: T.a, j: T.j, foiz: pct(T.a, D.nf.reja || T.j), T } : null; }
+function nfABTumanlar() { const T = nfOxirgi(); if (!T) return []; const tartib = (D.tumanlar || []).map((t) => t.nom), k = Object.keys(T.t || {});
+  return [...tartib.filter((t) => k.includes(t)), ...k.filter((t) => !tartib.includes(t))]; }
+function nfTumanlarList() {
   const tartib = (D.tumanlar || []).map((t) => t.nom), bor = [...new Set(nfRows().map((r) => r.tuman || "Boshqa"))];
   return [...tartib.filter((t) => bor.includes(t)), ...bor.filter((t) => !tartib.includes(t))];
 }
@@ -468,36 +464,55 @@ function nfHero(J, reja) {
       <div class="xs" style="color:#DBEAFE">ro'yxatda ${fmt(J.n)} ta · AAB emas ${fmt(J.n - J.a)}</div>
       ${reja ? `<div class="small" style="color:#DBEAFE">${J.a >= reja ? "<b>Reja bajarildi! 🎉</b>" : `Qolgan <b style="color:#fff">${fmt(reja - J.a)}</b> · ${kunMatni(qolganIshKuni() + bugunIsh())}`}</div>` : ""}</div></section>`;
 }
+function nfABHero() {
+  const A = nfAB(), reja = D.nf.reja;
+  if (!A) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan — bog'lama AAB «AB» varag'idan tekshiruvdan keyin chiqadi (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
+  const f = pct(A.a, reja || A.j);
+  return `<section class="card fade row" style="background:linear-gradient(135deg,#1E3A8A,#1D4ED8);color:#fff;gap:16px">
+    <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(f, 116, 12, "#93C5FD", "rgba(255,255,255,.18)")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-weight:800;font-size:28px;line-height:1">${N(f, "%")}</div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
+    <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div class="lbl" style="color:#BFDBFE">Bog'lama AAB${reja ? " rejasi" : ""}</div>
+      <div style="font-weight:800;font-size:26px;line-height:1">${N(A.a)} <span style="font-size:16px;color:#BFDBFE">/ ${fmt(reja || A.j)}</span></div>
+      <div class="xs" style="color:#DBEAFE">AB'da ${fmt(A.j)} abonent · ${esc(A.T.s.slice(0, 5))} ${esc(A.T.v || "")}</div>
+      ${reja ? `<div class="small" style="color:#DBEAFE">${A.a >= reja ? "<b>Reja bajarildi! 🎉</b>" : `Qolgan <b style="color:#fff">${fmt(reja - A.a)}</b> · ${kunMatni(qolganIshKuni() + bugunIsh())}`}</div>` : `<div class="xs" style="color:#FDE68A">Reja kiritilmagan (botda: 🎯 Oylik reja → 📵)</div>`}</div></section>`;
+}
 function nfOzgarish() {
   const T = nfOxirgi();
   if (!T) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
-  const tm = nfTumanlar();
+  const tm = nfABTumanlar();
   return `<section class="card fade"><div class="between"><div class="ttl">Oxirgi yangilanish</div><span class="tag t-bl">${esc(T.s.slice(0, 5))} ${esc(T.v || "")}</span></div>
     <div class="grid3" style="margin-top:10px">
       <div><div class="num" style="font-size:24px;color:var(--green2)">+${N(T.k)}</div><div class="xs muted">AAB'ga kirdi</div></div>
       <div><div class="num" style="font-size:24px;color:var(--red)">−${N(T.c)}</div><div class="xs muted">AAB'dan chiqdi</div></div>
-      <div><div class="num" style="font-size:24px">${N(T.a)}</div><div class="xs muted">hozir AAB</div></div></div>
+      <div><div class="num" style="font-size:24px;color:var(--soft)">🗑 ${N(T.o || 0)}</div><div class="xs muted">o'chib ketdi</div></div></div>
     ${tm.map((t, i) => { const q = (T.t || {})[t]; if (!q) return "";
       return `<div class="between small" style="padding:8px 0;border-top:1px solid var(--line);margin-top:${i ? 0 : 10}px"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
-        <span><b style="color:var(--green2)">+${q[2]}</b> / <b style="color:var(--red)">−${q[3]}</b> <span class="xs muted">· AAB ${q[0]} / ${q[1]}</span></span></div>`; }).join("")}</section>`;
+        <span><b style="color:var(--green2)">+${q[2]}</b> / <b style="color:var(--red)">−${q[3]}</b>${q[4] ? ` <span class="xs muted">· 🗑 ${q[4]}</span>` : ""} <span class="xs muted">· AAB ${fmt(q[0])}</span></span></div>`; }).join("")}</section>`;
 }
 
-// Admin: Umumiy
+// Admin: Umumiy — bog'lama AAB (AB bo'yicha) + xodimlarga berilgan nofaol ro'yxat
 function sahifaNfUmumiy() {
-  if (!nfBor()) return nfYoq();
-  const rows = nfRows(), J = nfJami(rows), reja = D.nf.reja;
-  let h = sarlavha() + nfHero(J, reja);
-  h += nfOzgarish();
-  const tm = nfTumanlar();
-  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:12px"><div class="ttl">Tumanlar bo'yicha AAB</div>
-    ${tm.map((t, i) => { const tr = rows.filter((r) => (r.tuman || "Boshqa") === t), q = nfJami(tr, t);
+  let h = sarlavha() + nfABHero() + (nfOxirgi() ? nfOzgarish() : "");
+  const T = nfOxirgi(), at = nfABTumanlar();
+  if (T) h += `<section class="card fade" style="display:flex;flex-direction:column;gap:12px"><div class="ttl">Bog'lama AAB — tumanlar</div>
+    ${at.map((t, i) => { const q = T.t[t], f = pct(q[0], q[1]);
+      return `<div><div class="between small"><b>${esc(t)}</b><span>${fmt(q[0])} / ${fmt(q[1])} · <b style="color:var(--blue)">${N(f, "%")}</b></span></div>
+        <div class="track" style="margin-top:7px"><div class="fill" style="background:${NF_RANG[i % NF_RANG.length]}" data-w="${f}"></div></div></div>`; }).join("")}
+    <div class="xs muted">AB'dagi abonentlar ichida AAB ulushi (ААБ / active)</div></section>`;
+  if (!nfBor()) return h + `<section class="card fade small muted">${esc(D.oy)} uchun xodimlarga nofaol ro'yxat hali yuklanmagan (📤 Taqsimot fayli).</section>`;
+  const rows = nfRows(), J = nfJami(rows), tm = nfTumanlarList();
+  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:12px">
+    <div class="between"><div class="ttl">Xodimlarga berilgan ro'yxat</div><span class="tag t-bl">AAB ${J.a} / ${J.n} · ${J.foiz}%</span></div>
+    ${tm.map((t, i) => { const tr = rows.filter((r) => (r.tuman || "Boshqa") === t), q = nfJami(tr);
       return `<div><div class="between small"><b>${esc(t)}</b><span>${N(q.a)} / ${q.n} · <b style="color:var(--blue)">${N(q.foiz, "%")}</b></span></div>
         <div class="track" style="margin-top:7px"><div class="fill" style="background:${NF_RANG[i % NF_RANG.length]}" data-w="${q.foiz}"></div></div></div>`; }).join("")}
     ${nfOtmishIzoh()}</section>`;
   const holat = {};
   rows.forEach((r) => { const k = r.aab ? "AAB (active)" : (r.status || "tekshirilmagan"); holat[k] = (holat[k] || 0) + 1; });
   const hl = Object.entries(holat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...hl.map((x) => x[1]));
-  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:10px"><div class="ttl">Holatlar</div>
+  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:10px"><div class="ttl">Ro'yxatdagilar holati</div>
     ${hl.map(([k, v]) => `<div><div class="between small"><span>${esc(k)}</span><b>${v}</b></div>
       <div class="track" style="height:7px;margin-top:5px"><div class="fill" style="background:${k.startsWith("AAB") ? "var(--green)" : k.startsWith("hisobotda") ? "var(--red)" : "var(--orange2)"}" data-w="${(v * 100 / mx).toFixed(1)}"></div></div></div>`).join("")}</section>`;
   return h;
@@ -531,35 +546,35 @@ function nfGrafik(tarix, tm) {
       <span>yuqorida — AAB'ga kirdi, pastda (och) — chiqdi</span></div>`;
 }
 
-// Admin: Reja
+// Admin: Reja — bog'lama AAB rejasi (AB bo'yicha)
 function sahifaNfReja() {
-  if (!nfBor()) return nfYoq();
-  const rows = nfRows(), J = nfJami(rows), reja = D.nf.reja, tarix = D.nf.tarix || [], tm = nfTumanlar();
+  const A = nfAB(), reja = D.nf ? D.nf.reja : 0, tarix = (D.nf && D.nf.tarix) || [], tm = nfABTumanlar();
   let h = sarlavha();
-  if (!reja) h += `<section class="card fade small muted">${esc(D.oy)} uchun nofaol (AAB) rejasi kiritilmagan — botda: 📊 Hisobotlar → 🎯 Oylik reja → 📵 Nofaol rejasi.</section>`;
+  if (!A) return h + nfABHero();
+  if (!reja) h += `<section class="card fade small muted">${esc(D.oy)} uchun bog'lama AAB rejasi kiritilmagan — botda: 📊 Hisobotlar → 🎯 Oylik reja → 📵 Nofaol rejasi.</section>`;
   else {
-    const qol = Math.max(0, reja - J.a), ish = qolganIshKuni() + bugunIsh(), f = pct(J.a, reja);
-    const oxirgi = tarix.slice(-10), surat = oxirgi.length ? oxirgi.reduce((x, e) => x + e.k - e.c, 0) / oxirgi.length : 0;
-    const prog = Math.max(0, Math.round(J.a + surat * qolganIshKuni()));
-    h += `<section class="card fade" style="text-align:center"><div class="lbl">AAB rejasi · ${esc(D.oy)}</div>
+    const qol = Math.max(0, reja - A.a), ish = qolganIshKuni() + bugunIsh(), f = pct(A.a, reja);
+    const so = tarix.slice(-11), kunlar = so.length > 1 ? Number(so[so.length - 1].s.slice(0, 2)) - Number(so[0].s.slice(0, 2)) : 0;
+    const surat = kunlar > 0 ? (so[so.length - 1].a - so[0].a) / kunlar : 0, prog = Math.max(0, Math.round(A.a + surat * qolganIshKuni()));
+    h += `<section class="card fade" style="text-align:center"><div class="lbl">Bog'lama AAB rejasi · ${esc(D.oy)}</div>
       <div style="position:relative;width:180px;height:180px;margin:12px auto 6px">${halqa(f, 180, 16, "#3B82F6")}
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <div style="font-weight:800;font-size:40px;line-height:1">${N(f, "%")}</div><div class="small muted" style="margin-top:4px">${fmt(J.a)} / ${fmt(reja)}</div></div></div>
+          <div style="font-weight:800;font-size:40px;line-height:1">${N(f, "%")}</div><div class="small muted" style="margin-top:4px">${fmt(A.a)} / ${fmt(reja)}</div></div></div>
       <div class="grid3" style="margin-top:8px">
         <div><div class="num" style="font-size:24px;color:var(--red)">${N(qol)}</div><div class="xs muted">qoldi</div></div>
         <div><div class="num" style="font-size:24px">${N(ish)}</div><div class="xs muted">ish kuni</div></div>
         <div><div class="num" style="font-size:24px;color:var(--blue)">${N(ish ? Math.ceil(qol / ish) : qol)}</div><div class="xs muted">kuniga kerak</div></div></div>
-      ${oxirgi.length ? `<p class="small" style="margin:12px 0 0;color:var(--soft)">🔮 Prognoz: hozirgi sur'atda (kuniga ${surat >= 0 ? "+" : ""}${surat.toFixed(1)}) oy oxiriga ~<b>${fmt(prog)}</b> — ${pct(prog, reja)}% reja</p>` : ""}
-      ${nfOtmishIzoh()}</section>`;
+      ${kunlar > 0 ? `<p class="small" style="margin:12px 0 0;color:var(--soft)">🔮 Prognoz: hozirgi sur'atda (kuniga ${surat >= 0 ? "+" : ""}${surat.toFixed(1)} AAB) oy oxiriga ~<b>${fmt(prog)}</b> — ${pct(prog, reja)}% reja</p>` : ""}</section>`;
   }
-  h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan va chiqqan abonentlar</div>
+  h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan (yuqorida) va chiqqan (pastda) abonentlar</div>
     ${tarix.length ? nfGrafik(tarix, tm) : `<p class="small muted" style="margin:10px 0 0">Bu oyda hali tekshiruv yo'q.</p>`}</section>`;
   if (tarix.length) {
     h += `<section class="card fade"><div class="ttl">Oy bo'yicha jami</div>
-      ${tm.map((t, i) => { let k = 0, c = 0; tarix.forEach((e) => { const q = (e.t || {})[t]; if (q) { k += q[2]; c += q[3]; } });
-        const tr = rows.filter((r) => (r.tuman || "Boshqa") === t), q = nfJami(tr, t);
+      ${tm.map((t, i) => { let k = 0, c = 0, o = 0; tarix.forEach((e) => { const q = (e.t || {})[t]; if (q) { k += q[2]; c += q[3]; o += q[4] || 0; } });
+        const q = A.T.t[t] || [0, 0];
         return `<div class="between small" style="padding:10px 0;border-top:${i ? "1px solid var(--line)" : "0"}"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
-          <span><b style="color:var(--green2)">+${k}</b> / <b style="color:var(--red)">−${c}</b> = <b>${k - c >= 0 ? "+" : ""}${k - c}</b> <span class="xs muted">· AAB ${q.a}/${q.n}</span></span></div>`; }).join("")}</section>`;
+          <span><b style="color:var(--green2)">+${k}</b> / <b style="color:var(--red)">−${c}</b> = <b>${k - c >= 0 ? "+" : ""}${k - c}</b>${o ? ` <span class="xs muted">· 🗑 ${o}</span>` : ""} <span class="xs muted">· AAB ${fmt(q[0])}</span></span></div>`; }).join("")}
+      <div class="xs muted" style="margin-top:6px">🗑 — SBMS hisobotidan yo'qolgan (o'chib ketgan) abonentlar</div></section>`;
   }
   return h;
 }
@@ -568,7 +583,7 @@ function sahifaNfReja() {
 let NF_XL = [];
 function sahifaNfXodim() {
   if (!nfBor()) return nfYoq();
-  const tm = nfTumanlar(), f = F.nfx;
+  const tm = nfTumanlarList(), f = F.nfx;
   const g = {};
   nfRows().forEach((r) => { const k = r.xodim || "—", o = g[k] || (g[k] = { nom: k, n: 0, a: 0, tuman: {} });
     o.n++; if (r.aab) o.a++; const t = r.tuman || "Boshqa"; o.tuman[t] = (o.tuman[t] || 0) + 1; });
@@ -597,7 +612,7 @@ function nfTurChips(key, rows) {
 }
 function sahifaNfAbon() {
   if (!nfBor()) return nfYoq();
-  const f = F.nfab, tm = nfTumanlar();
+  const f = F.nfab, tm = nfTumanlarList();
   const asos = nfRows().filter((r) => (f.tuman === "all" || (r.tuman || "Boshqa") === f.tuman) && (!f.xodim || r.xodim === f.xodim));
   return sarlavha() + `<section class="card fade" style="display:flex;flex-direction:column;gap:10px">
     <div class="ttl">Nofaol abonentlar</div>
@@ -627,8 +642,16 @@ function nfRoyxat(key) {
 }
 // Sotuv "Umumiy" sahifasidagi kichik kartochka
 function nfKartochka() {
+  if (D.admin && D.adm) {
+    const A = nfAB(); if (!A) return "";
+    const asos = D.nf.reja || A.j;
+    return `<button type="button" class="card fade xcard" style="padding:14px 16px" onclick="qismTanla('nofaol')">
+      <div class="between" style="width:100%"><div style="text-align:left"><div class="lbl">📶 Bog'lama AAB</div>
+        <div style="font-weight:800;font-size:22px;margin-top:4px">${fmt(A.a)} <span class="small muted">/ ${fmt(asos)}${D.nf.reja ? " reja" : ""}</span></div></div>
+        <div style="font-weight:800;font-size:22px;color:var(--blue)">${pct(A.a, asos)}% ›</div></div></button>`;
+  }
   if (!nfBor() || !nfRows().length) return "";
-  const J = nfJami(nfRows()), reja = D.admin ? D.nf.reja : 0, asos = reja || J.n;
+  const J = nfJami(nfRows()), reja = 0, asos = J.n;
   return `<button type="button" class="card fade xcard" style="padding:14px 16px" onclick="${D.admin && D.adm ? "qismTanla('nofaol')" : "tabga('nofaol')"}">
     <div class="between" style="width:100%"><div style="text-align:left"><div class="lbl">📵 Nofaol → AAB</div>
       <div style="font-weight:800;font-size:22px;margin-top:4px">${fmt(J.a)} <span class="small muted">/ ${fmt(asos)}${reja ? " reja" : ""}</span></div></div>
@@ -701,9 +724,10 @@ function demoMalumot(sana) {
         tarif: "Hammasi BIRGA " + (1 + i % 3), muddat: "3 month", manzil: "Namuna ko'chasi " + (i % 20), xodim: ism(i % 9), tuman: tm[i % 3],
         status: i % 3 === 0 || i % 7 === 0 ? "active" : st[i % 5], aab: i % 3 === 0 || i % 7 === 0, aabSana: i % 3 === 0 ? (1 + i % 26) + ".11.2026" : "" }));
       const tarix = Array.from({ length: 22 }, (_, i) => { const d = i + 4; if (new Date(2026, 10, d).getDay() === 0) return null;
-        const t = {}; tm.forEach((x, j) => { t[x] = [8 + j * 3 + i, 30, (i + j) % 4, (i * j) % 2]; });
-        return { s: ("0" + d).slice(-2) + ".11.2026", v: "18:30", a: 30 + i, j: 90, k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), t }; }).filter(Boolean);
-      return { bor: true, reja: 60, tarix, rows };
+        const t = {}; tm.forEach((x, j) => { t[x] = [4200 + j * 900 + i * 6, 8000 + j * 1000, 10 + (i + j) % 9, 5 + (i * j) % 6, i % 3]; });
+        return { s: ("0" + d).slice(-2) + ".11.2026", v: "18:30", a: Object.values(t).reduce((a, q) => a + q[0], 0), j: Object.values(t).reduce((a, q) => a + q[1], 0),
+          k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), o: Object.values(t).reduce((a, q) => a + q[4], 0), t }; }).filter(Boolean);
+      return { bor: true, reja: 16000, tarix, rows };
     })() };
 }
 
