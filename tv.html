@@ -52,6 +52,11 @@ body.yy{background:#071A33}
 .yy #yyTugma i{background:#DC2626}.yy #yyTugma i::after{left:15px}
 .chiroq{animation:yon 1.6s ease-in-out infinite alternate}
 @keyframes yon{from{opacity:.55;filter:none}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
+#qismTugma{position:fixed;right:64px;bottom:8px;z-index:10;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(15,23,42,.08);opacity:.5;transition:opacity .2s}
+#qismTugma:hover{opacity:1}.yy #qismTugma{background:rgba(255,255,255,.12)}
+#qismTugma button{border:0;border-radius:999px;padding:4px 10px;font:600 12px Inter,sans-serif;color:#475569;background:transparent;cursor:pointer}
+.yy #qismTugma button{color:#E2E8F0}
+#qismTugma button.on{background:#0F766E;color:#fff}#qismTugma button.on[data-q=nofaol]{background:#1D4ED8}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#475569;text-align:center;padding:80px}
 </style>
 </head>
@@ -71,6 +76,12 @@ const $ = (id) => document.getElementById(id), stage = $("stage");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("ru-RU"), pct = (a, b) => (b ? Math.round(a * 100 / b) : 0);
 let D = null, ESKI = {}, aloqa = true, oxirgiVaqt = "";
+// Ekran: "sotuv" yoki "nofaol" (?qism=nofaol yoki pastki o'ng burchakdagi tugmalar; tanlov shu brauzerda eslab qolinadi)
+let QISM = (() => { const q = Q.get("qism"); if (q === "sotuv" || q === "nofaol") return q;
+  try { return localStorage.getItem("tvQism") === "nofaol" ? "nofaol" : "sotuv"; } catch (e) { return "sotuv"; } })();
+function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
+function qismTugma() { const b = $("qismTugma"); if (!b) return;
+  b.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.q === QISM)); }
 
 // 1920x1080 sahna har qanday ekranga moslashadi
 function moslash() { const k = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -178,6 +189,8 @@ function qorYogsin() {
 qorYogsin();
 function yyAlmashtir() { YY = !YY; document.body.classList.toggle("yy", YY); if (D) chiz(); }
 document.body.insertAdjacentHTML("beforeend", `<button id="yyTugma" title="Yangi yil rejimi" onclick="yyAlmashtir()">🎄<i></i></button>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>`);
+qismTugma();
 
 function lenta() {
   return `<footer class="card" style="height:52px;display:flex;align-items:center;gap:18px;padding:0 0 0 22px;overflow:hidden;font-size:18px">
@@ -186,21 +199,14 @@ function lenta() {
   </footer>`;
 }
 
-function chiz() {
-  const U = D.umumiy, R = D.reja, k = U.kunlik;
-  const s7 = k.slice(Math.max(0, k.length - 8), k.length - 1).reduce((a, b) => a + b, 0), o7 = k.slice(Math.max(0, k.length - 15), Math.max(0, k.length - 8)).reduce((a, b) => a + b, 0);
-  const f7 = o7 ? Math.round((s7 - o7) * 100 / o7) : 0, P = R ? prognoz(R, U) : null;
-  const tm = (R && R.tumanlar.length ? R.tumanlar : D.tumanlar.map((t) => ({ nom: t.nom })));
-  const maxTop = Math.max(1, ...D.top.map((o) => o.son));
-  const med = [["#FEF3C7", "#B45309"], ["#F1F5F9", "#475569"], ["#FFEDD5", "#C2410C"]];
-  stage.innerHTML = (YY ? GIRLANDA : "") + `
-  <div id="toast"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+function tepa(nom, izoh) {
+  return `<div id="toast"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
     <div><div style="font-weight:800;font-size:26px;line-height:1.1" id="toast-t"></div><div style="font-size:16px;font-weight:600;opacity:.9" id="toast-s"></div></div></div>
   <header style="height:70px;display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:18px">
       <div style="position:relative;flex-shrink:0"><img src="belgi.png" alt="" style="width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(0,71,155,.25);display:block">${YY ? QALPOQ : ""}</div>
-      <div><div style="font-weight:800;font-size:36px;line-height:1.05">7-bog'lama sotuv</div>
-      <div style="font-size:19px;color:#64748B;margin-top:4px">${esc(D.oy)} · ${tm.map((t) => esc(t.nom)).join(", ")}</div></div>
+      <div><div style="font-weight:800;font-size:36px;line-height:1.05">${nom}</div>
+      <div style="font-size:19px;color:#64748B;margin-top:4px">${izoh}</div></div>
       <img src="uztelecom.png" alt="Uztelecom" style="height:30px;margin-left:26px;opacity:.95">
     </div>
     <div style="display:flex;align-items:center;gap:18px">
@@ -209,7 +215,19 @@ function chiz() {
       ${D.sbms ? `<div style="font-size:17px;color:#475569;background:#fff;border-radius:999px;padding:10px 18px;font-weight:600">SBMS: ${esc(D.sbms.slice(0, 5))}</div>` : ""}
       <div style="text-align:right"><div style="font-weight:800;font-size:52px;line-height:1" id="soat">--:--</div><div style="font-size:17px;color:#64748B" id="sana"></div></div>
     </div>
-  </header>
+  </header>`;
+}
+
+function chiz() {
+  if (QISM === "nofaol") return chizNf();
+  const U = D.umumiy, R = D.reja, k = U.kunlik;
+  const s7 = k.slice(Math.max(0, k.length - 8), k.length - 1).reduce((a, b) => a + b, 0), o7 = k.slice(Math.max(0, k.length - 15), Math.max(0, k.length - 8)).reduce((a, b) => a + b, 0);
+  const f7 = o7 ? Math.round((s7 - o7) * 100 / o7) : 0, P = R ? prognoz(R, U) : null;
+  const tm = (R && R.tumanlar.length ? R.tumanlar : D.tumanlar.map((t) => ({ nom: t.nom })));
+  const maxTop = Math.max(1, ...D.top.map((o) => o.son));
+  const med = [["#FEF3C7", "#B45309"], ["#F1F5F9", "#475569"], ["#FFEDD5", "#C2410C"]];
+  stage.innerHTML = (YY ? GIRLANDA : "") + `
+  ${tepa("7-bog'lama sotuv", `${esc(D.oy)} · ${tm.map((t) => esc(t.nom)).join(", ")}`)}
   <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
     <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0F766E,#0B5E58)"};color:#fff;position:relative">
       ${YY ? `<svg width="96" height="96" viewBox="0 0 24 24" style="position:absolute;right:10px;top:14px;opacity:.16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2M3 10.5l3.3-.5L5 7M21 13.5l-3.3.5L19 17M3 13.5l3.3.5L5 17M21 10.5l-3.3-.5L19 7"/></svg>` : ""}
@@ -271,6 +289,10 @@ function chiz() {
     </section>
   </div>
   ${YY ? poyezd(D.oxirgi, U.bugun) : lenta()}`;
+  jonlantir();
+}
+
+function jonlantir() {
   soat();
   const pz = $("poyezd"); if (pz) pz.style.setProperty("--t", Math.round((1960 + pz.scrollWidth) / 110) + "s");  // ~110 px/s
   // raqamlar eski qiymatdan yangisiga o'sadi, ustunlar va chiziqlar chiziladi
@@ -281,6 +303,134 @@ function chiz() {
     stage.querySelectorAll("[data-w]").forEach((el) => (el.style.width = el.dataset.w + "%"));
     stage.querySelectorAll(".grow").forEach((el, i) => setTimeout(() => (el.style.transform = "scaleY(1)"), i * 25));
   }));
+}
+
+// ================= 📵 NOFAOL (AAB) ekrani =================
+const NF_RANG = ["#2563EB", "#10B981", "#F59E0B", "#8B5CF6", "#EF4444"];
+function nfKun(s) { return Number(String(s || "").slice(0, 2)) || 0; }
+function nfTumanlar(T, B) {
+  const tartib = (D.tumanlar || []).map((t) => t.nom), bor = [...new Set([...Object.keys((T && T.t) || {}), ...Object.keys((B && B.tumanlar) || {})])];
+  return [...tartib.filter((t) => bor.includes(t)), ...bor.filter((t) => !tartib.includes(t))];
+}
+function nfQolganIsh() { // ertangi kundan oy oxirigacha (yakshanbasiz) + bugun (kun tugamagan)
+  const { k, o, y } = sq(), oxir = new Date(y, o, 0).getDate(); let n = 0;
+  for (let d = k; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++;
+  return n;
+}
+// AAB chizig'i (yuqorida) va kunlik +kirdi/−chiqdi ustunlari (pastda); x o'qi — oy kunlari
+function nfGrafik(tarix, reja) {
+  const W = 1300, H = 330, L = 70, R = 14, oxir = new Date(sq().y, sq().o, 0).getDate(), slot = (W - L - R) / oxir;
+  const kun = {}; tarix.forEach((e) => { kun[nfKun(e.s)] = e; });  // kuniga oxirgi tekshiruv
+  const kunlar = Object.keys(kun).map(Number).sort((a, b) => a - b);
+  const bo = {}; tarix.forEach((e) => { const d = nfKun(e.s); bo[d] = bo[d] || { k: 0, c: 0 }; bo[d].k += e.k || 0; bo[d].c += e.c || 0; });
+  const vals = kunlar.map((d) => kun[d].a), lo0 = Math.min(...vals), hi0 = Math.max(...vals, reja || 0);
+  const pad = Math.max(50, (hi0 - lo0) * .15), lo = Math.floor((lo0 - pad) / 50) * 50, hi = Math.ceil((hi0 + pad) / 50) * 50;
+  const T1 = 26, H1 = 170, y1 = (v) => T1 + H1 - (v - lo) / (hi - lo) * H1, x = (d) => L + (d - .5) * slot;
+  const T2 = T1 + H1 + 26, H2 = 70, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => H2 / 2 * v / mx, o2 = T2 + H2 / 2;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y1(v)}" y2="${y1(v)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 10}" y="${y1(v) + 5}" text-anchor="end" font-size="15" fill="#94A0B4">${fmt(Math.round(v))}</text>`; }
+  for (let d = 1; d <= oxir; d++) if (new Date(sq().y, sq().o - 1, d).getDay() === 0) s += `<rect x="${L + (d - 1) * slot}" y="${T1}" width="${slot}" height="${H - T1 - 22}" fill="#F3F5F9"/>`;
+  if (reja && reja >= lo && reja <= hi) s += `<line x1="${L}" x2="${W - R}" y1="${y1(reja)}" y2="${y1(reja)}" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="9 6"/>
+    <text x="${W - R - 4}" y="${y1(reja) - 8}" text-anchor="end" font-size="16" font-weight="700" fill="#E5484D">reja ${fmt(reja)}</text>`;
+  if (kunlar.length) {
+    const pts = kunlar.map((d) => `${x(d)},${y1(kun[d].a)}`).join(" ");
+    s += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="#DBEAFE" opacity=".7"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="#2563EB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    kunlar.forEach((d, i) => { const so = i === kunlar.length - 1;
+      s += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 8 : 5}" fill="${so ? "#1D4ED8" : "#fff"}" stroke="#2563EB" stroke-width="3"/>`;
+      if (so || kunlar.length <= 12) s += `<text x="${x(d)}" y="${y1(kun[d].a) - 14}" text-anchor="middle" font-size="${so ? 19 : 15}" font-weight="${so ? 800 : 600}" fill="#1E3A8A">${fmt(kun[d].a)}</text>`; });
+  }
+  s += `<line x1="${L}" x2="${W - R}" y1="${o2}" y2="${o2}" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="${L - 10}" y="${T2 + 12}" text-anchor="end" font-size="14" fill="#059669">+kirdi</text><text x="${L - 10}" y="${T2 + H2}" text-anchor="end" font-size="14" fill="#E5484D">−chiqdi</text>`;
+  Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2;
+    if (b.k) s += `<rect class="grow" x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="3" fill="#10B981"/>`;
+    if (b.c) s += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="#F87171"/>`; });
+  for (let d = 1; d <= oxir; d++) s += `<text x="${x(d)}" y="${H - 4}" text-anchor="middle" font-size="14" font-weight="${d === sq().k ? 800 : 500}" fill="${d === sq().k ? "#1D4ED8" : new Date(sq().y, sq().o - 1, d).getDay() === 0 ? "#E5484D" : "#94A0B4"}">${d}</text>`;
+  return s + "</svg>";
+}
+function chizNf() {
+  const F = D.nf || {}, tarix = (F.tarix || []).slice().sort((a, b) => nfKun(a.s) - nfKun(b.s)), T = tarix[tarix.length - 1], B = F.berilgan, reja = F.reja || 0;
+  const tm = nfTumanlar(T, B);
+  if (!T && !B) {
+    stage.innerHTML = tepa("7-bog'lama · Nofaol", `${esc(D.oy)} · AAB`) + `<section class="card" style="flex:1;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:30px;color:#475569;text-align:center;padding:80px">
+      <div>${F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${esc(D.oy)} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:22px;color:#94A0B4">Botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → tekshirish fayli</span>`}</div></section>`;
+    return jonlantir();
+  }
+  const a = T ? T.a : 0, f = reja ? pct(a, reja) : 0;
+  let K = 0, C = 0, O = 0; tarix.forEach((e) => { K += e.k || 0; C += e.c || 0; O += e.o || 0; });
+  const so = tarix.slice(-11), kunlar = so.length > 1 ? nfKun(so[so.length - 1].s) - nfKun(so[0].s) : 0;
+  const surat = kunlar > 0 ? (so[so.length - 1].a - so[0].a) / kunlar : 0, ish = nfQolganIsh();
+  const prog = T ? Math.max(0, Math.round(a + surat * Math.max(0, ish - 1))) : 0, qol = Math.max(0, reja - a);
+  const maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));
+  const ko = "#1D4ED8";
+  stage.innerHTML = (YY ? GIRLANDA : "") + tepa("7-bog'lama · Nofaol abonentlar", `${esc(D.oy)} · bog'lama AAB · ${tm.map(esc).join(", ")}`) + `
+  <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
+    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#1E3A8A,#1D4ED8)"};color:#fff">
+      <div class="lbl" style="color:#BFDBFE">Bog'lama AAB rejasi</div>
+      ${reja && T ? `<div style="display:flex;align-items:baseline;gap:14px"><span class="num">${N("nrf", f)}%</span><span style="font-size:22px;color:#DBEAFE">${fmt(a)} / ${fmt(reja)}</span></div>
+      <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:#93C5FD" data-w="${Math.min(100, f)}"></div></div>` : `<div style="font-size:20px">${reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan"}</div><div style="font-size:15px;color:#BFDBFE">${reja ? "" : "botda: 📵 Nofaol abonentlar → 🎯"}</div>`}
+    </div>
+    <div class="card kpi"><div class="lbl">Bog'lama AAB</div><div class="num" style="color:${ko}">${N("na", a)}</div><div class="sub">jami abonent: <b>${fmt(T ? T.j : 0)}</b></div></div>
+    <div class="card kpi"><div class="lbl">Oxirgi tekshiruv</div><div class="num" style="font-size:44px"><span style="color:#059669">+${N("nk", T ? T.k : 0)}</span> <span style="color:#E5484D">−${N("nc", T ? T.c : 0)}</span></div><div class="sub">${T ? `${esc(T.s.slice(0, 5))} ${esc(T.v || "")}` : "—"}</div></div>
+    <div class="card kpi"><div class="lbl">Oy davomida</div><div class="num" style="color:${K - C >= 0 ? "#059669" : "#E5484D"}">${K - C >= 0 ? "+" : "−"}${N("nn", Math.abs(K - C))}</div><div class="sub"><b style="color:#059669">+${fmt(K)}</b> kirdi · <b style="color:#E5484D">−${fmt(C)}</b> chiqdi</div></div>
+    <div class="card kpi"><div class="lbl">🗑 O'chib ketgan</div><div class="num" style="color:#64748B">${N("no", O)}</div><div class="sub">shu oy SBMS'dan yo'qolgan</div></div>
+    <div class="card kpi"><div class="lbl">Xodimlarga berilgan</div>${B ? `<div class="num" style="font-size:46px">${N("nb", B.aab)}<span style="font-size:24px;color:#64748B"> / ${fmt(B.jami)}</span></div><div class="sub"><b style="color:#059669">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</div>` : `<div style="font-size:19px;color:#64748B">ro'yxat yuklanmagan</div><div></div>`}</div>
+  </section>
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:18px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <section class="card" style="padding:22px 28px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-weight:800;font-size:28px">Bog'lama AAB — kunlik dinamika</div><div style="font-size:17px;color:#64748B;margin-top:2px">Chiziq — har kuni oxirgi tekshiruvdagi AAB; pastda — o'sha kuni AAB'ga kirgan va chiqqanlar</div></div>
+          <div style="display:flex;gap:20px;font-size:16px;color:#475569;align-items:center">
+            <span><span style="display:inline-block;width:22px;border-top:4px solid #2563EB;margin-right:7px;vertical-align:4px"></span>AAB</span>
+            ${reja ? `<span><span style="display:inline-block;width:22px;border-top:3px dashed #E5484D;margin-right:7px;vertical-align:4px"></span>reja</span>` : ""}
+            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#10B981;margin-right:7px;vertical-align:-2px"></span>kirdi</span>
+            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#F87171;margin-right:7px;vertical-align:-2px"></span>chiqdi</span></div></div>
+        <div style="margin-top:6px">${tarix.length ? nfGrafik(tarix, reja) : `<div style="height:330px;display:flex;align-items:center;justify-content:center;color:#94A0B4;font-size:22px">Bu oyda hali tekshiruv yo'q</div>`}</div>
+      </section>
+      <section class="card" style="flex:1;padding:20px 28px 10px;min-height:0">
+        <table style="width:100%;border-collapse:collapse">
+          <tr><th style="font-size:22px;letter-spacing:0;text-transform:none;color:#0F172A">Tumanlar</th><th>AAB</th><th style="text-align:left;width:260px">AAB ulushi</th><th>Oxirgi +/−</th><th>Oy +/−</th><th>🗑</th><th style="text-align:left;width:250px">Berilgan ro'yxat</th></tr>
+          ${tm.map((t, i) => { const q = (T && T.t && T.t[t]) || [0, 0, 0, 0, 0]; let k = 0, c = 0, o = 0;
+            tarix.forEach((e) => { const z = (e.t || {})[t]; if (z) { k += z[2] || 0; c += z[3] || 0; o += z[4] || 0; } });
+            const b = (B && B.tumanlar && B.tumanlar[t]) || null, ul = pct(q[0], q[1]);
+            return `<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${NF_RANG[i % NF_RANG.length]};margin-right:10px"></span><b>${esc(t)}</b></td>
+              <td style="color:${ko};font-weight:800">${fmt(q[0])}</td>
+              <td style="text-align:left"><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><div style="width:0;background:#3B82F6" data-w="${ul}"></div></div><span style="font-size:17px;color:#475569;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
+              <td><b style="color:#059669">+${q[2] || 0}</b> <b style="color:#E5484D">−${q[3] || 0}</b></td>
+              <td><b style="color:${k - c >= 0 ? "#059669" : "#E5484D"}">${k - c >= 0 ? "+" : "−"}${fmt(Math.abs(k - c))}</b></td>
+              <td style="color:#64748B">${o || "—"}</td>
+              <td style="text-align:left">${b ? `<div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><div style="width:0;background:#10B981" data-w="${pct(b[1], b[0])}"></div></div><span style="font-size:17px;color:#475569;white-space:nowrap">${b[1]}/${b[0]} · <b style="color:#059669">${pct(b[1], b[0])}%</b></span></div>` : "—"}</td></tr>`; }).join("")}
+        </table>
+      </section>
+    </div>
+    <section class="card" style="padding:22px 26px;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:800;font-size:28px">TOP 10 xodim</div><div style="font-size:16px;color:#64748B">nofaol ro'yxat → AAB</div></div>
+      <div style="display:flex;flex-direction:column;justify-content:${B && B.top.length >= 6 ? "space-between" : "flex-start"};flex:1;margin-top:6px;min-height:0">
+        ${B && B.top.length ? B.top.map((o, i) => `<div style="display:flex;align-items:center;gap:14px;padding:4px 0;${i ? "border-top:1px solid #EEF1F6;" : ""}">
+            <div style="width:38px;height:38px;border-radius:11px;background:${i < 3 ? "#DBEAFE" : "transparent"};color:${i < 3 ? "#1D4ED8" : "#64748B"};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">${i + 1}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:${i < 3 ? 700 : 600};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.nom)}</div>
+              <div class="bar" style="height:6px;margin-top:6px"><div style="width:0;background:${i < 3 ? "#2563EB" : "#60A5FA"}" data-w="${(o.aab * 100 / maxTop).toFixed(0)}"></div></div></div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:26px;line-height:1">${o.aab}</div><div style="font-size:14px;color:#64748B">/ ${o.jami} · ${pct(o.aab, o.jami)}%</div></div></div>`).join("")
+          : `<div style="color:#94A0B4;font-size:20px;margin-top:20px">${esc(D.oy)} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
+      </div>
+      ${reja && T ? `<div style="margin-top:10px;background:#EFF6FF;border-radius:16px;padding:12px 18px;color:#1E3A8A">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1D4ED8">Reja — oy oxiriga</span>
+          <span style="font-size:14px;color:#1D4ED8">${qol ? `${ish} ish kuni qoldi` : "Reja bajarildi! 🎉"}</span></div>
+        ${qol ? `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;gap:10px">
+          <span style="font-size:16px;color:#1D4ED8">Qoldi · kuniga kerak</span>
+          <span style="white-space:nowrap"><b style="font-size:26px;color:#E5484D">${fmt(qol)}</b> <b style="font-size:18px;color:#1D4ED8">· ~${fmt(Math.ceil(qol / Math.max(1, ish)))}</b></span></div>` : ""}
+        ${kunlar > 0 ? `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;gap:10px;border-top:1px dashed #BFDBFE;padding-top:6px">
+          <span style="font-size:16px;color:#1D4ED8">Hozirgi sur'atda (${surat >= 0 ? "+" : ""}${surat.toFixed(1)}/kun)</span>
+          <span style="white-space:nowrap"><b style="font-size:26px">${fmt(prog)}</b> <b style="font-size:18px;color:#1D4ED8">· ${pct(prog, reja)}%</b></span></div>` : ""}</div>` : ""}
+    </section>
+  </div>
+  <footer class="card" style="height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;font-size:18px;color:#475569">
+    <span style="background:${YY ? "#C81E1E" : "#1D4ED8"};color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;font-size:15px;letter-spacing:.05em;flex-shrink:0">📵 NOFAOL</span>
+    <span>Ma'lumot oxirgi SBMS tekshirish faylidan: <b>${T ? `${esc(T.s)} ${esc(T.v || "")}` : "—"}</b> · AAB = «Статус» ААБ yoki «Статус ЖЦ» active · 🗑 — SBMS hisobotidan yo'qolgan abonentlar</span>
+  </footer>`;
+  jonlantir();
 }
 
 function soat() { const d = new Date(), s = $("soat"), z = $("sana"); if (!s) return;
@@ -322,7 +472,12 @@ function demo() {
     tumanlar: [{ nom: tm[0], jami: 200, active: 165, idle: 35, puliYoq: 15 }, { nom: tm[1], jami: 70, active: 62, idle: 8, puliYoq: 4 }, { nom: tm[2], jami: 142, active: 103, idle: 39, puliYoq: 21 }],
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
-    oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })) };
+    oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
+    nf: { reja: 14500, tarix: [3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
+        return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4,
+          t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; }),
+      berilgan: { jami: 2480, aab: 312, xodimlar: 41, tumanlar: { [tm[0]]: [980, 140], [tm[1]]: [820, 98], [tm[2]]: [680, 74] },
+        top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], jami: 70 - i * 3, aab: 28 - i * 2 })) } } };
 }
 </script>
 </body>
