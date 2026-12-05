@@ -51,6 +51,14 @@ nav svg{width:22px;height:22px}
 .grow{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .chartbox{overflow-x:auto;scrollbar-width:thin;margin:6px -4px 0;padding:0 4px}
 .hidden{display:none!important}
+.xcard{display:block;width:100%;border:0;background:#fff;text-align:inherit;cursor:pointer;font:inherit;color:inherit;padding:10px 0;border-top:1px solid var(--line)}
+.card.xcard{border-top:0}
+.tel{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;margin-top:4px;padding:6px 12px;border-radius:999px;background:var(--bluebg);color:#1D4ED8;font-size:13px;font-weight:700;text-decoration:none}
+.seg{display:flex;background:#fff;border-radius:14px;padding:4px;gap:4px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.seg button{flex:1;border:0;border-radius:10px;padding:9px 6px;background:transparent;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff}.seg button.on.nf{background:#1D4ED8}
+.datechip{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;background:#fff;font-weight:700;font-size:13px;color:var(--soft);box-shadow:0 1px 2px rgba(15,23,42,.06);white-space:nowrap}
+.datechip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -73,7 +81,10 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
 let D = null, TAB = "umumiy";
-const F = { idle: { tur: "all", tuman: "all", q: "", n: 40 }, active: { tuman: "all", q: "", n: 40 }, reyt: { tuman: "all", q: "" } };
+const F = { idle: { tur: "all", tuman: "all", q: "", n: 40 }, active: { tuman: "all", q: "", n: 40 }, reyt: { tuman: "all", q: "" },
+  nfab: { tur: "emas", tuman: "all", xodim: "", q: "", n: 40 }, nfm: { tur: "emas", q: "", n: 40 }, nfx: { tuman: "all" } };
+let SANA = null;  // tanlangan sana "dd.mm.yyyy" (null — bugun)
+let QISM = (() => { try { return localStorage.getItem("qism") || "sotuv"; } catch (e) { return "sotuv"; } })();  // admin: sotuv | nofaol
 
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#EEF2F7"); tg.setBackgroundColor("#EEF2F7"); tg.setBottomBarColor && tg.setBottomBarColor("#EEF2F7"); } catch (e) {} }
 
@@ -86,7 +97,9 @@ const IC = {
   active: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   reyting: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   men: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  nofaol: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="m16 3 5 5M21 3l-5 5"/>',
 };
+IC.nf_umumiy = IC.umumiy; IC.nf_reja = IC.reja; IC.nf_xodim = IC.reyting; IC.nf_abon = IC.nofaol;
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
 // ---------- Animatsiyalar
@@ -174,7 +187,21 @@ function sarlavha() {
       <img src="belgi.png" alt="" style="width:42px;height:42px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,71,155,.25)">
       <div style="min-width:0"><div style="font-weight:800;font-size:17px;white-space:nowrap">7-bog'lama sotuv</div>
       <div class="xs muted" style="white-space:nowrap">${esc(D.oy)} · ${esc(D.sana.slice(0, 5))}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}</div></div></div>
-    <button class="iconbtn" type="button" onclick="yukla(true)" aria-label="Yangilash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></header>`;
+    <div class="row" style="gap:8px;flex-shrink:0">
+    <label class="datechip" aria-label="Sanani tanlash">📅 ${esc(D.sana.slice(0, 5))}<input type="date" value="${isoSana(D.sana)}" max="${isoSana(D.bugunSana || D.sana)}" onchange="sanaOzgar(this.value)"></label>
+    <button class="iconbtn" type="button" onclick="yukla(true)" aria-label="Yangilash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></div></header>
+    ${D.otmish ? `<div class="between fade small" style="background:#FEF3C7;color:#92400E;border-radius:14px;padding:9px 12px"><span>📅 <b>${esc(D.sana)}</b> holati ko'rsatilmoqda</span><button type="button" class="chip" onclick="sanaOzgar('')">Bugun</button></div>` : ""}
+    ${D.admin && D.adm ? `<div class="seg fade"><button type="button" class="${QISM === "sotuv" ? "on" : ""}" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" class="nf ${QISM === "nofaol" ? "on" : ""}" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>` : ""}`;
+}
+function isoSana(s) { const [d, m, y] = String(s || "").split("."); return y ? `${y}-${m}-${d}` : ""; }
+function sanaOzgar(v) {
+  SANA = v ? v.split("-").reverse().join(".") : null;
+  if (SANA && D && SANA === D.bugunSana) SANA = null;
+  yukla(true);
+}
+function qismTanla(q) {
+  QISM = q; try { localStorage.setItem("qism", q); } catch (e) {}
+  TAB = q === "nofaol" ? "nf_umumiy" : "umumiy"; window.scrollTo(0, 0); chiz();
 }
 function rejaHero(R) {
   if (!R) return `<section class="card fade small muted">Bu oy uchun reja hali kiritilmagan (botda: 📊 Hisobotlar → 🎯 Oylik reja).</section>`;
@@ -195,7 +222,7 @@ function yettiKun(k) { const s = k.slice(Math.max(0, k.length - 8), k.length - 1
 
 function sahifaUmumiy() {
   const U = D.umumiy, R = D.reja, y7 = yettiKun(U.kunlik);
-  let h = sarlavha() + rejaHero(R);
+  let h = sarlavha() + rejaHero(R) + nfKartochka();
   h += `<section class="grid2 fade">
     ${kpi("Bugun sotuv", U.bugun, `kecha: ${U.kecha}`)}
     ${kpi("Bugun ulandi", U.bugunUlangan, "active bo'ldi", "var(--green2)")}
@@ -366,7 +393,9 @@ function sahifaReyting() {
 function royxatChiz(key) {
   const box = $("royxat-" + key); if (!box) return;
   const f = F[key]; let h = "";
-  if (key === "idle") {
+  if (key === "nfab" || key === "nfm") {
+    h = nfRoyxat(key);
+  } else if (key === "idle") {
     const L = D.adm.idlelar.filter((a) => (f.tur === "all" || (f.tur === "yoq") === a.pulisiz) && (f.tuman === "all" || a.tuman === f.tuman) && mos(f.q, a.login, a.abonent, a.manzil, a.op));
     h = `<div class="xs muted">${L.length} ta topildi</div>` + L.slice(0, f.n).map(abonentQator).join("") + (L.length > f.n ? `<button class="more" type="button" onclick="F.idle.n+=40;royxatChiz('idle')">Yana ko'rsatish (${L.length - f.n})</button>` : "");
   } else if (key === "active") {
@@ -388,19 +417,241 @@ function royxatChiz(key) {
   requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll("[data-w]").forEach((el) => (el.style.width = el.dataset.w + "%"))));
 }
 
+// ---------- 📵 Nofaol abonentlar (AAB): admin uchun alohida qism, xodim uchun bitta tab
+const NF_RANG = ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6", "#EF4444"];
+function nfBor() { return D.nf && D.nf.bor; }
+function nfRows() { return (D.nf && D.nf.rows) || []; }
+function nfOxirgi() { const t = (D.nf && D.nf.tarix) || []; return t.length ? t[t.length - 1] : null; }
+// Tanlangan kun o'tmishda bo'lsa — o'sha kungi oxirgi tekshiruv natijasi, aks holda hozirgi statuslar
+function nfJami(rows, tuman) {
+  const n = rows.length, T = nfOxirgi();
+  let a = rows.filter((r) => r.aab).length;
+  if (D.otmish && T && D.admin) {
+    if (tuman) { const q = (T.t || {})[tuman]; if (q) a = q[0]; }
+    else if (rows === nfRows()) a = T.a;
+  }
+  return { n, a, foiz: pct(a, n) };
+}
+function nfTumanlar() {
+  const tartib = (D.tumanlar || []).map((t) => t.nom), bor = [...new Set(nfRows().map((r) => r.tuman || "Boshqa"))];
+  return [...tartib.filter((t) => bor.includes(t)), ...bor.filter((t) => !tartib.includes(t))];
+}
+function nfTel(t) { const d = String(t || "").replace(/\D/g, ""); return d.length === 9 ? "+998" + d : d.length === 12 ? "+" + d : d ? d : ""; }
+function nfHolatTeg(r) {
+  if (r.aab) return '<span class="tag t-gr">AAB</span>';
+  const s = String(r.status || "").toLowerCase();
+  if (!s) return '<span class="tag t-gy">tekshirilmagan</span>';
+  return `<span class="tag ${s.startsWith("hisobotda") ? "t-red" : "t-or"}">${esc(r.status)}</span>`;
+}
+function nfQator(r, adm) {
+  const tel = nfTel(r.tel);
+  return `<div class="item"><div class="between"><b class="small">${esc(r.login || "—")}</b>${nfHolatTeg(r)}</div>
+    <div class="small" style="color:var(--soft)">${esc(r.abonent || "")}${r.abonent && r.manzil ? " · " : ""}${esc(r.manzil || "")}</div>
+    <div class="xs muted">${[r.tarif, r.muddat ? "nofaol " + r.muddat : "", adm ? r.xodim : "", adm ? r.tuman : "", r.aabSana ? "AAB " + r.aabSana : ""].filter(Boolean).map(esc).join(" · ")}</div>
+    ${tel ? `<a class="tel" href="tel:${tel}">📞 ${esc(tel)}</a>` : ""}</div>`;
+}
+function nfOtmishIzoh() {
+  return D.otmish ? `<div class="xs muted" style="margin-top:8px">📅 ${esc(D.sana)} holati: soni oxirgi tekshiruv bo'yicha, abonentlar statusi — bugungi holat.</div>` : "";
+}
+function nfYoq() {
+  return sarlavha() + `<section class="card fade"><div class="ttl">📵 Nofaol abonentlar</div><p class="small muted" style="margin:8px 0 0">${esc(D.oy)} uchun nofaol ro'yxat hali yuklanmagan (botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari).</p></section>`;
+}
+function nfHero(J, reja) {
+  const asos = reja || J.n, f = pct(J.a, asos);
+  return `<section class="card fade row" style="background:linear-gradient(135deg,#1E3A8A,#1D4ED8);color:#fff;gap:16px">
+    <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(f, 116, 12, "#93C5FD", "rgba(255,255,255,.18)")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-weight:800;font-size:28px;line-height:1">${N(f, "%")}</div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
+    <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div class="lbl" style="color:#BFDBFE">${reja ? "AAB rejasi" : "AAB'ga o'tdi"}</div>
+      <div style="font-weight:800;font-size:26px;line-height:1">${N(J.a)} <span style="font-size:16px;color:#BFDBFE">/ ${fmt(asos)}</span></div>
+      <div class="xs" style="color:#DBEAFE">ro'yxatda ${fmt(J.n)} ta · AAB emas ${fmt(J.n - J.a)}</div>
+      ${reja ? `<div class="small" style="color:#DBEAFE">${J.a >= reja ? "<b>Reja bajarildi! 🎉</b>" : `Qolgan <b style="color:#fff">${fmt(reja - J.a)}</b> · ${kunMatni(qolganIshKuni() + bugunIsh())}`}</div>` : ""}</div></section>`;
+}
+function nfOzgarish() {
+  const T = nfOxirgi();
+  if (!T) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
+  const tm = nfTumanlar();
+  return `<section class="card fade"><div class="between"><div class="ttl">Oxirgi yangilanish</div><span class="tag t-bl">${esc(T.s.slice(0, 5))} ${esc(T.v || "")}</span></div>
+    <div class="grid3" style="margin-top:10px">
+      <div><div class="num" style="font-size:24px;color:var(--green2)">+${N(T.k)}</div><div class="xs muted">AAB'ga kirdi</div></div>
+      <div><div class="num" style="font-size:24px;color:var(--red)">−${N(T.c)}</div><div class="xs muted">AAB'dan chiqdi</div></div>
+      <div><div class="num" style="font-size:24px">${N(T.a)}</div><div class="xs muted">hozir AAB</div></div></div>
+    ${tm.map((t, i) => { const q = (T.t || {})[t]; if (!q) return "";
+      return `<div class="between small" style="padding:8px 0;border-top:1px solid var(--line);margin-top:${i ? 0 : 10}px"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
+        <span><b style="color:var(--green2)">+${q[2]}</b> / <b style="color:var(--red)">−${q[3]}</b> <span class="xs muted">· AAB ${q[0]} / ${q[1]}</span></span></div>`; }).join("")}</section>`;
+}
+
+// Admin: Umumiy
+function sahifaNfUmumiy() {
+  if (!nfBor()) return nfYoq();
+  const rows = nfRows(), J = nfJami(rows), reja = D.nf.reja;
+  let h = sarlavha() + nfHero(J, reja);
+  h += nfOzgarish();
+  const tm = nfTumanlar();
+  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:12px"><div class="ttl">Tumanlar bo'yicha AAB</div>
+    ${tm.map((t, i) => { const tr = rows.filter((r) => (r.tuman || "Boshqa") === t), q = nfJami(tr, t);
+      return `<div><div class="between small"><b>${esc(t)}</b><span>${N(q.a)} / ${q.n} · <b style="color:var(--blue)">${N(q.foiz, "%")}</b></span></div>
+        <div class="track" style="margin-top:7px"><div class="fill" style="background:${NF_RANG[i % NF_RANG.length]}" data-w="${q.foiz}"></div></div></div>`; }).join("")}
+    ${nfOtmishIzoh()}</section>`;
+  const holat = {};
+  rows.forEach((r) => { const k = r.aab ? "AAB (active)" : (r.status || "tekshirilmagan"); holat[k] = (holat[k] || 0) + 1; });
+  const hl = Object.entries(holat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...hl.map((x) => x[1]));
+  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:10px"><div class="ttl">Holatlar</div>
+    ${hl.map(([k, v]) => `<div><div class="between small"><span>${esc(k)}</span><b>${v}</b></div>
+      <div class="track" style="height:7px;margin-top:5px"><div class="fill" style="background:${k.startsWith("AAB") ? "var(--green)" : k.startsWith("hisobotda") ? "var(--red)" : "var(--orange2)"}" data-w="${(v * 100 / mx).toFixed(1)}"></div></div></div>`).join("")}</section>`;
+  return h;
+}
+
+// Kunlik dinamika: har kuni tumanlar bo'yicha AAB'ga kirgan (yuqoriga) va chiqqan (pastga) abonentlar
+function nfGrafik(tarix, tm) {
+  const { k: K } = sanaQism(), slot = 30, bw = 18, H = 230, T = 22, B = 44, ph = H - T - B, W = K * slot + 8;
+  const kun = {}; tarix.forEach((e) => { const d = Number(e.s.slice(0, 2)); kun[d] = e; });
+  let mxU = 1, mxD = 1;
+  for (let d = 1; d <= K; d++) { const e = kun[d]; if (e) { mxU = Math.max(mxU, e.k); mxD = Math.max(mxD, e.c); } }
+  const sc = ph / (mxU + mxD) * 0.88, y0 = T + mxU * sc + 4;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="AAB kunlik o'zgarishi" style="display:block">`;
+  for (let d = 1; d <= K; d++) if (haftaKuni(d) === 0) s += `<rect x="${(d - 1) * slot + 4}" y="${T - 6}" width="${slot}" height="${ph + 6}" fill="#F3F5F9" rx="4"/>`;
+  s += `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#CBD5E1" stroke-width="1.5"/>`;
+  for (let d = 1; d <= K; d++) {
+    const e = kun[d], x = (d - 1) * slot + 4 + (slot - bw) / 2, cx = (d - 1) * slot + 4 + slot / 2;
+    if (e) {
+      let yu = y0, yd = y0;
+      tm.forEach((t, i) => { const q = (e.t || {})[t]; if (!q) return; const rang = NF_RANG[i % NF_RANG.length];
+        if (q[2]) { const hh = q[2] * sc; yu -= hh; s += `<rect class="grow" x="${x}" y="${yu.toFixed(1)}" width="${bw}" height="${hh.toFixed(1)}" fill="${rang}"/>`; }
+        if (q[3]) { const hh = q[3] * sc; s += `<rect x="${x}" y="${yd.toFixed(1)}" width="${bw}" height="${hh.toFixed(1)}" fill="${rang}" opacity=".45"/>`; yd += hh; } });
+      if (e.k) s += `<text x="${cx}" y="${(yu - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">+${e.k}</text>`;
+      if (e.c) s += `<text x="${cx}" y="${(yd + 12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#B42318">−${e.c}</text>`;
+    } else s += `<text x="${cx}" y="${y0 - 5}" text-anchor="middle" font-size="11" fill="#CBD5E1">·</text>`;
+    s += `<text x="${cx}" y="${H - 24}" text-anchor="middle" font-size="12" font-weight="${d === K ? 800 : 600}" fill="${d === K ? "#1D4ED8" : "#334155"}">${d}</text>`;
+    s += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10" fill="${haftaKuni(d) === 0 ? "#E5484D" : "#94A0B4"}">${HK[haftaKuni(d)]}</text>`;
+  }
+  return `<div class="chartbox">${s}</svg></div>
+    <div class="row xs muted" style="flex-wrap:wrap;gap:12px;margin-top:8px">${tm.map((t, i) => `<span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span>${esc(t)}</span>`).join("")}
+      <span>yuqorida — AAB'ga kirdi, pastda (och) — chiqdi</span></div>`;
+}
+
+// Admin: Reja
+function sahifaNfReja() {
+  if (!nfBor()) return nfYoq();
+  const rows = nfRows(), J = nfJami(rows), reja = D.nf.reja, tarix = D.nf.tarix || [], tm = nfTumanlar();
+  let h = sarlavha();
+  if (!reja) h += `<section class="card fade small muted">${esc(D.oy)} uchun nofaol (AAB) rejasi kiritilmagan — botda: 📊 Hisobotlar → 🎯 Oylik reja → 📵 Nofaol rejasi.</section>`;
+  else {
+    const qol = Math.max(0, reja - J.a), ish = qolganIshKuni() + bugunIsh(), f = pct(J.a, reja);
+    const oxirgi = tarix.slice(-10), surat = oxirgi.length ? oxirgi.reduce((x, e) => x + e.k - e.c, 0) / oxirgi.length : 0;
+    const prog = Math.max(0, Math.round(J.a + surat * qolganIshKuni()));
+    h += `<section class="card fade" style="text-align:center"><div class="lbl">AAB rejasi · ${esc(D.oy)}</div>
+      <div style="position:relative;width:180px;height:180px;margin:12px auto 6px">${halqa(f, 180, 16, "#3B82F6")}
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-weight:800;font-size:40px;line-height:1">${N(f, "%")}</div><div class="small muted" style="margin-top:4px">${fmt(J.a)} / ${fmt(reja)}</div></div></div>
+      <div class="grid3" style="margin-top:8px">
+        <div><div class="num" style="font-size:24px;color:var(--red)">${N(qol)}</div><div class="xs muted">qoldi</div></div>
+        <div><div class="num" style="font-size:24px">${N(ish)}</div><div class="xs muted">ish kuni</div></div>
+        <div><div class="num" style="font-size:24px;color:var(--blue)">${N(ish ? Math.ceil(qol / ish) : qol)}</div><div class="xs muted">kuniga kerak</div></div></div>
+      ${oxirgi.length ? `<p class="small" style="margin:12px 0 0;color:var(--soft)">🔮 Prognoz: hozirgi sur'atda (kuniga ${surat >= 0 ? "+" : ""}${surat.toFixed(1)}) oy oxiriga ~<b>${fmt(prog)}</b> — ${pct(prog, reja)}% reja</p>` : ""}
+      ${nfOtmishIzoh()}</section>`;
+  }
+  h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan va chiqqan abonentlar</div>
+    ${tarix.length ? nfGrafik(tarix, tm) : `<p class="small muted" style="margin:10px 0 0">Bu oyda hali tekshiruv yo'q.</p>`}</section>`;
+  if (tarix.length) {
+    h += `<section class="card fade"><div class="ttl">Oy bo'yicha jami</div>
+      ${tm.map((t, i) => { let k = 0, c = 0; tarix.forEach((e) => { const q = (e.t || {})[t]; if (q) { k += q[2]; c += q[3]; } });
+        const tr = rows.filter((r) => (r.tuman || "Boshqa") === t), q = nfJami(tr, t);
+        return `<div class="between small" style="padding:10px 0;border-top:${i ? "1px solid var(--line)" : "0"}"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
+          <span><b style="color:var(--green2)">+${k}</b> / <b style="color:var(--red)">−${c}</b> = <b>${k - c >= 0 ? "+" : ""}${k - c}</b> <span class="xs muted">· AAB ${q.a}/${q.n}</span></span></div>`; }).join("")}</section>`;
+  }
+  return h;
+}
+
+// Admin: Xodimlar — bajarilish foizi bo'yicha
+let NF_XL = [];
+function sahifaNfXodim() {
+  if (!nfBor()) return nfYoq();
+  const tm = nfTumanlar(), f = F.nfx;
+  const g = {};
+  nfRows().forEach((r) => { const k = r.xodim || "—", o = g[k] || (g[k] = { nom: k, n: 0, a: 0, tuman: {} });
+    o.n++; if (r.aab) o.a++; const t = r.tuman || "Boshqa"; o.tuman[t] = (o.tuman[t] || 0) + 1; });
+  NF_XL = Object.values(g).map((o) => ({ ...o, t: Object.keys(o.tuman).sort((a, b) => o.tuman[b] - o.tuman[a])[0] }))
+    .filter((o) => f.tuman === "all" || o.t === f.tuman)
+    .sort((a, b) => b.a / b.n - a.a / a.n || b.a - a.a || (a.nom < b.nom ? -1 : 1));
+  const qisqa = (s) => String(s).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
+  return sarlavha() + `<section class="card fade" style="display:flex;flex-direction:column;gap:10px">
+    <div class="between"><div class="ttl">Xodimlar · AAB</div><span class="tag t-gy">${NF_XL.length} ta</span></div>
+    <div class="chips">${["all", ...tm].map((t) => `<button type="button" class="chip ${f.tuman === t ? "on" : ""}" onclick="F.nfx.tuman='${esc(t)}';chiz()">${t === "all" ? "Barcha tumanlar" : esc(t)}</button>`).join("")}</div>
+    ${NF_XL.map((o, i) => { const p = pct(o.a, o.n);
+      return `<button type="button" class="xcard" onclick="nfXodimga(${i})"><div class="row" style="gap:10px;width:100%">
+        <div class="medal" style="background:${i < 3 ? (medal[i] || [])[0] : "#F8FAFC"};color:${i < 3 ? (medal[i] || [])[1] : "#64748B"};width:32px;height:32px;font-size:13px">${i + 1}</div>
+        <div style="flex:1;min-width:0;text-align:left"><div class="between"><b class="small ellip">${esc(qisqa(o.nom))}</b><span class="small"><b>${o.a}</b> / ${o.n} · <b style="color:${p >= 50 ? "var(--green2)" : "var(--orange)"}">${p}%</b></span></div>
+          <div class="track" style="height:6px;margin-top:6px"><div class="fill" style="background:var(--blue)" data-w="${p}"></div></div>
+          <div class="xs muted" style="margin-top:4px">${esc(o.t)} · AAB emas ${o.n - o.a} ›</div></div></div></button>`; }).join("") || `<p class="small muted">Topilmadi.</p>`}
+    ${nfOtmishIzoh()}</section>`;
+}
+function nfXodimga(i) { const o = NF_XL[i]; if (!o) return; F.nfab.xodim = o.nom; F.nfab.tur = "all"; F.nfab.tuman = "all"; F.nfab.n = 40; tabga("nf_abon"); }
+
+// Admin: Abonentlar
+function nfTurChips(key, rows) {
+  const a = rows.filter((r) => r.aab).length;
+  return `<div class="chips">${[["emas", `AAB emas (${rows.length - a})`], ["aab", `AAB (${a})`], ["all", `Hammasi (${rows.length})`]]
+    .map(([k, t]) => `<button type="button" class="chip ${F[key].tur === k ? "on" : ""}" onclick="F.${key}.tur='${k}';F.${key}.n=40;chiz()">${t}</button>`).join("")}</div>`;
+}
+function sahifaNfAbon() {
+  if (!nfBor()) return nfYoq();
+  const f = F.nfab, tm = nfTumanlar();
+  const asos = nfRows().filter((r) => (f.tuman === "all" || (r.tuman || "Boshqa") === f.tuman) && (!f.xodim || r.xodim === f.xodim));
+  return sarlavha() + `<section class="card fade" style="display:flex;flex-direction:column;gap:10px">
+    <div class="ttl">Nofaol abonentlar</div>
+    ${f.xodim ? `<div class="between small" style="background:var(--bluebg);border-radius:12px;padding:8px 12px"><span class="ellip">👤 ${esc(f.xodim)}</span><button type="button" class="chip" onclick="F.nfab.xodim='';chiz()">✕</button></div>` : ""}
+    ${nfTurChips("nfab", asos)}
+    <div class="chips">${["all", ...tm].map((t) => `<button type="button" class="chip ${f.tuman === t ? "on" : ""}" onclick="F.nfab.tuman='${esc(t)}';F.nfab.n=40;chiz()">${t === "all" ? "Barcha tumanlar" : esc(t)}</button>`).join("")}</div>
+    ${qidiruv("nfab", "Login, abonent, manzil, telefon yoki xodim...")}
+    <div id="royxat-nfab"></div></section>`;
+}
+
+// Xodim: o'ziga biriktirilgan nofaol abonentlar
+function sahifaNofaol() {
+  if (!nfBor()) return nfYoq();
+  const rows = nfRows(), J = nfJami(rows);
+  if (!rows.length) return sarlavha() + `<section class="card fade"><div class="ttl">📵 Nofaol abonentlarim</div><p class="small muted" style="margin:8px 0 0">${esc(D.oy)} uchun sizga nofaol abonent biriktirilmagan.</p></section>`;
+  return sarlavha() + nfHero(J, 0) + `<section class="card fade" style="display:flex;flex-direction:column;gap:10px">
+    <div class="ttl">Abonentlarim</div>${nfTurChips("nfm", rows)}
+    ${qidiruv("nfm", "Login, abonent, manzil yoki telefon...")}<div id="royxat-nfm"></div>${nfOtmishIzoh()}</section>`;
+}
+function nfRoyxat(key) {
+  const f = F[key], adm = key === "nfab";
+  const L = nfRows().filter((r) => (f.tur === "all" || (f.tur === "aab") === !!r.aab)
+    && (!adm || ((f.tuman === "all" || (r.tuman || "Boshqa") === f.tuman) && (!f.xodim || r.xodim === f.xodim)))
+    && mos(f.q, r.login, r.abonent, r.manzil, r.tel, adm ? r.xodim : ""));
+  return `<div class="xs muted">${L.length} ta topildi</div>` + L.slice(0, f.n).map((r) => nfQator(r, adm)).join("")
+    + (L.length > f.n ? `<button class="more" type="button" onclick="F.${key}.n+=40;royxatChiz('${key}')">Yana ko'rsatish (${L.length - f.n})</button>` : "");
+}
+// Sotuv "Umumiy" sahifasidagi kichik kartochka
+function nfKartochka() {
+  if (!nfBor() || !nfRows().length) return "";
+  const J = nfJami(nfRows()), reja = D.admin ? D.nf.reja : 0, asos = reja || J.n;
+  return `<button type="button" class="card fade xcard" style="padding:14px 16px" onclick="${D.admin && D.adm ? "qismTanla('nofaol')" : "tabga('nofaol')"}">
+    <div class="between" style="width:100%"><div style="text-align:left"><div class="lbl">📵 Nofaol → AAB</div>
+      <div style="font-weight:800;font-size:22px;margin-top:4px">${fmt(J.a)} <span class="small muted">/ ${fmt(asos)}${reja ? " reja" : ""}</span></div></div>
+      <div style="font-weight:800;font-size:22px;color:var(--blue)">${pct(J.a, asos)}% ›</div></div></button>`;
+}
+
 // ---------- Navigatsiya
 function tablar() {
+  if (D.admin && D.adm && QISM === "nofaol")
+    return [["nf_umumiy", "Umumiy"], ["nf_reja", "Reja"], ["nf_xodim", "Xodimlar"], ["nf_abon", "Abonentlar"]];
   const t = [["umumiy", "Umumiy"]];
   if (D.admin && D.adm) t.push(["bugun", "Bugun"], ["reja", "Reja"], ["idle", "Idle"], ["active", "Active"], ["reyting", "Reyting"]);
+  else if (nfBor() && nfRows().length) t.push(["nofaol", "Nofaol"]);
   t.push(["men", D.admin && D.adm ? "Men" : "Mening sotuvlarim"]);
   return t;
 }
 function chiz() {
-  const sah = { umumiy: sahifaUmumiy, men: sahifaMen, bugun: sahifaBugun, reja: sahifaReja, idle: sahifaIdle, active: sahifaActive, reyting: sahifaReyting };
-  if (!tablar().some(([k]) => k === TAB)) TAB = "umumiy";
+  const sah = { umumiy: sahifaUmumiy, men: sahifaMen, bugun: sahifaBugun, reja: sahifaReja, idle: sahifaIdle, active: sahifaActive, reyting: sahifaReyting,
+    nofaol: sahifaNofaol, nf_umumiy: sahifaNfUmumiy, nf_reja: sahifaNfReja, nf_xodim: sahifaNfXodim, nf_abon: sahifaNfAbon };
+  if (!tablar().some(([k]) => k === TAB)) TAB = tablar()[0][0];
   const app = $("app");
   app.innerHTML = sah[TAB]();
-  ["idle", "active", "reyt"].forEach(royxatChiz);
+  ["idle", "active", "reyt", "nfab", "nfm"].forEach(royxatChiz);
   $("navin").innerHTML = tablar().map(([k, t]) => `<button type="button" class="${TAB === k ? "on" : ""}" onclick="tabga('${k}')" aria-label="${t}">${icon(k)}<span>${t}</span></button>`).join("");
   $("nav").classList.remove("hidden");
   animatsiya(app);
@@ -418,7 +669,7 @@ async function yukla(qayta) {
   const demo = new URLSearchParams(location.search).has("demo");
   if (!demo && !(tg && tg.initData)) return xato("Ilovani Telegram'dagi botning «📱 Ilova» tugmasi orqali oching.");
   try {
-    const res = demo ? demoMalumot() : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app", initData: tg.initData }) })).json();
+    const res = demo ? demoMalumot(SANA) : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app", initData: tg.initData, sana: SANA || "" }) })).json();
     if (!res.ok) return xato(res.error || "Ma'lumotni olib bo'lmadi.");
     D = res; $("app").style.opacity = "1"; chiz();
     if (tg && tg.HapticFeedback && qayta) tg.HapticFeedback.notificationOccurred("success");
@@ -426,7 +677,7 @@ async function yukla(qayta) {
 }
 
 // ?demo — brauzerda ko'rish uchun o'ylab topilgan namunaviy ma'lumot (haqiqiy emas)
-function demoMalumot() {
+function demoMalumot(sana) {
   const k = [0, 9, 18, 15, 14, 20, 8, 0, 17, 16, 17, 20, 15, 8, 3, 21, 17, 20, 20, 24, 13, 0, 25, 24, 28, 21, 12];
   const tm = ["Tuman A", "Tuman B", "Tuman C"], ism = (i) => "Operator " + (i + 1);
   const idl = Array.from({ length: 30 }, (_, i) => ({ login: "m00000" + (10 + i), abonent: "Namuna Abonent " + (i + 1), manzil: "Namuna ko'chasi " + (i + 1), op: ism(i % 12), tuman: tm[i % 3], sana: (1 + i % 26) + ".11.2026", tarif: "Tarif", pulisiz: i % 3 === 0 }));
@@ -442,7 +693,18 @@ function demoMalumot() {
     adm: { bugungi: Array.from({ length: 12 }, (_, i) => ({ op: ism(i), tuman: tm[i % 3], login: "m00002" + (10 + i), tarif: "Tarif", active: i % 4 === 0 })), kechagi: 21,
       ulangan: Array.from({ length: 9 }, (_, i) => ({ op: ism(i + 2), tuman: tm[i % 3], login: "m00003" + (10 + i) })),
       tumanKunlik: { [tm[0]]: k.map((v) => Math.round(v * .5)), [tm[1]]: k.map((v) => Math.round(v * .2)), [tm[2]]: k.map((v) => Math.round(v * .3)) },
-      idlelar: idl, activelar: act, reyting: Array.from({ length: 15 }, (_, i) => ({ nom: ism(i), tuman: tm[i % 3], son: 19 - i, active: 17 - i, idle: 2, puliYoq: i % 2, bugun: i % 3 === 0 ? 1 : 0 })) } };
+      idlelar: idl, activelar: act, reyting: Array.from({ length: 15 }, (_, i) => ({ nom: ism(i), tuman: tm[i % 3], son: 19 - i, active: 17 - i, idle: 2, puliYoq: i % 2, bugun: i % 3 === 0 ? 1 : 0 })) },
+    bugunSana: "27.11.2026", otmish: !!sana && sana !== "27.11.2026",
+    nf: (() => {
+      const st = ["suspend 3 month", "suspend 1 month", "predeactivation", "suspend 2 month", "hisobotda yo'q"];
+      const rows = Array.from({ length: 90 }, (_, i) => ({ login: "m7" + (100000 + i * 37), abonent: "Namuna Abonent " + (i + 1), tel: String(900000000 + i * 1234567 % 99999999),
+        tarif: "Hammasi BIRGA " + (1 + i % 3), muddat: "3 month", manzil: "Namuna ko'chasi " + (i % 20), xodim: ism(i % 9), tuman: tm[i % 3],
+        status: i % 3 === 0 || i % 7 === 0 ? "active" : st[i % 5], aab: i % 3 === 0 || i % 7 === 0, aabSana: i % 3 === 0 ? (1 + i % 26) + ".11.2026" : "" }));
+      const tarix = Array.from({ length: 22 }, (_, i) => { const d = i + 4; if (new Date(2026, 10, d).getDay() === 0) return null;
+        const t = {}; tm.forEach((x, j) => { t[x] = [8 + j * 3 + i, 30, (i + j) % 4, (i * j) % 2]; });
+        return { s: ("0" + d).slice(-2) + ".11.2026", v: "18:30", a: 30 + i, j: 90, k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), t }; }).filter(Boolean);
+      return { bor: true, reja: 60, tarix, rows };
+    })() };
 }
 
 yukla();
