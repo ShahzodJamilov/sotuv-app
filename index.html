@@ -476,6 +476,13 @@ function nfOxirgi() { const t = (D.nf && D.nf.tarix) || []; return t.length ? t[
 // Tanlangan kun o'tmishda bo'lsa — o'sha kungi oxirgi tekshiruv natijasi, aks holda hozirgi statuslar
 function nfJami(rows) { const n = rows.length, a = rows.filter((r) => r.aab).length; return { n, a, foiz: pct(a, n) }; }
 // Bog'lama AAB — butun AB bo'yicha, oxirgi tekshiruv (tanlangan kungacha)
+// Kunlik +/− qaysi davr uchun (T.d — kun boshidagi holat sanasi): "05.12–07.12" yoki "07.12"
+function nfDavr(T) {
+  if (!T) return "—";
+  const kun = (s) => { const m = String(s || "").match(/(\d{2})\.(\d{2})\.(\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) / 864e5 : null; };
+  const a = kun(T.d), b = kun(T.s);
+  return a !== null && b !== null && b - a > 1 ? `${T.d.slice(0, 5)}–${T.s.slice(0, 5)}` : T.s.slice(0, 5);
+}
 function nfAB() { const T = nfOxirgi(); return T ? { a: T.a, j: T.j, foiz: pct(T.a, D.nf.reja || T.j), T } : null; }
 function nfABTumanlar() { const T = nfOxirgi(); if (!T) return []; const tartib = (D.tumanlar || []).map((t) => t.nom), k = Object.keys(T.t || {});
   return [...tartib.filter((t) => k.includes(t)), ...k.filter((t) => !tartib.includes(t))]; }
@@ -533,7 +540,7 @@ function nfOzgarish() {
   const T = nfOxirgi();
   if (!T) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
   const tm = nfABTumanlar();
-  return `<section class="card fade"><div class="between"><div class="ttl">Oxirgi yangilanish</div><span class="tag t-bl">${esc(T.s.slice(0, 5))} ${esc(T.v || "")}</span></div>
+  return `<section class="card fade"><div class="between"><div class="ttl">Kunlik +/−</div><span class="tag t-bl">${esc(nfDavr(T))} · ${esc(T.v || "")}</span></div>
     <div class="grid3" style="margin-top:10px">
       <div><div class="num" style="font-size:24px;color:var(--green2)">+${N(T.k)}</div><div class="xs muted">AAB'ga kirdi</div></div>
       <div><div class="num" style="font-size:24px;color:var(--red)">−${N(T.c)}</div><div class="xs muted">AAB'dan chiqdi</div></div>
@@ -619,7 +626,7 @@ function sahifaNfReja() {
         <div><div class="num" style="font-size:24px;color:var(--blue)">${qol ? "+" : ""}${N(kuniga)}</div><div class="xs muted">kuniga kerak</div></div></div>
       ${!qol ? `<p class="small" style="margin:12px 0 0;color:var(--green2);font-weight:700">Reja bajarildi 🎉</p>`
         : `<p class="small" style="margin:12px 0 0;color:var(--soft)">🎯 Rejaga chiqish uchun ${ish === 1 ? "bugun" : `qolgan ${ish} ish kunida`} kuniga <b>+${fmt(kuniga)}</b> AAB kerak.
-          Oxirgi tekshiruv (${esc(A.T.s.slice(0, 5))}): <b style="color:var(--green2)">+${A.T.k || 0}</b> <b style="color:var(--red)">−${A.T.c || 0}</b> = sof <b>${sof >= 0 ? "+" : ""}${sof}</b> —
+          Kunlik +/− (${esc(nfDavr(A.T))}): <b style="color:var(--green2)">+${A.T.k || 0}</b> <b style="color:var(--red)">−${A.T.c || 0}</b> = sof <b>${sof >= 0 ? "+" : ""}${sof}</b> —
           ${kam > 0 ? `<b style="color:#D97706">⚠️ ${fmt(kam)} ta kam</b>` : `<b style="color:var(--green2)">✅ sur'at yetarli</b>`}</p>`}
       ${A.T.m && (A.T.m.tg || A.T.m.tgT) ? `<p class="small" style="margin:8px 0 0;color:#B45309">⚠️ Oy oxirigacha 30 kuni tugaydi: <b>${fmt(A.T.m.tg)}</b> ta${A.T.m.tgT ? ` (+ eski abonentlar ${fmt(A.T.m.tgT)} — sanasi taxminiy)` : ""} — to'lamasa AAB kamayadi</p>` : ""}</section>`;
   }
