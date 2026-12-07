@@ -121,6 +121,14 @@ function nfHolat() {
 }
 // "+473 −512" kabi uzun raqamlar kartaga sig'ishi uchun shrift o'lchami (belgilar soniga qarab kichrayadi)
 function tkShrift(T, katta) { const n = `+${fmt(T ? T.k : 0)} −${fmt(T ? T.c : 0)}`.length; return n <= 7 ? katta : Math.round(katta * 7.5 / n); }
+// Kunlik +/− qaysi davr uchun: T.d — kun boshidagi holat sanasi (oldingi tekshiruv kuni). Oraliq bir kundan ko'p bo'lsa
+// (oldingi kun fayl yuklanmagan) — "05.12–07.12", aks holda tekshiruv kuni "07.12".
+function nfDavr(T) {
+  if (!T) return "—";
+  const kun = (s) => { const m = String(s || "").match(/(\d{2})\.(\d{2})\.(\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) / 864e5 : null; };
+  const a = kun(T.d), b = kun(T.s);
+  return a !== null && b !== null && b - a > 1 ? `${T.d.slice(0, 5)}–${T.s.slice(0, 5)}` : T.s.slice(0, 5);
+}
 function nfKun(s) { return Number(String(s || "").slice(0, 2)) || 0; }
 
 // ---- Yangi yil bezaklari
@@ -250,7 +258,7 @@ function chizBosh() {
         ${H.reja && H.T ? katta("Bog'lama AAB rejasi", `${N("nrf", pct(H.a, H.reja))}%`, `${fmt(H.a)} / ${fmt(H.reja)}`, Math.min(100, pct(H.a, H.reja)), NOFAOL, kerakMatn(H.rk, "AAB") + muddatQator(H.T, false))
           : katta("Bog'lama AAB", H.T ? N("na", H.a) : "—", "", 0, NOFAOL, H.reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan")}
         <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
-          <div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">Oxirgi tekshiruv</span><span style="font-size:${tkShrift(H.T, 50)}px;font-weight:900;line-height:1.15;white-space:nowrap"><span style="color:${YASHIL}">+${fmt(H.T ? H.T.k : 0)}</span> <span style="color:${QIZIL}">−${fmt(H.T ? H.T.c : 0)}</span></span>
+          <div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">Kunlik +/− · ${esc(nfDavr(H.T))}</span><span style="font-size:${tkShrift(H.T, 50)}px;font-weight:900;line-height:1.15;white-space:nowrap"><span style="color:${YASHIL}">+${fmt(H.T ? H.T.k : 0)}</span> <span style="color:${QIZIL}">−${fmt(H.T ? H.T.c : 0)}</span></span>
             <span class="ell" style="font-size:20px;color:${!H.rk || H.rk.bajarildi ? XIRA : H.kam > 0 ? SARIQ : YASHIL}">sof ${ishora(H.sof)}${H.rk && !H.rk.bajarildi ? (H.kam > 0 ? ` · ${fmt(H.kam)} ta kam` : " · sur'at yetarli ✓") : ""}</span></div>
           ${kichik("Oy boshidan", `<span style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${ishora(H.oySof)}</span>`, H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da ${fmt(H.bosh.a)} edi` : `kirdi +${fmt(H.K)} · chiqdi −${fmt(H.C)}`)}
           ${H.B ? kichik("Xodimlarga berilgan", `${N("nb", H.B.aab)}<span style="font-size:26px;color:${XIRA}"> / ${fmt(H.B.jami)}</span>`, `<span style="color:${YASHIL}">${pct(H.B.aab, H.B.jami)}% AAB'ga o'tdi</span>`)
@@ -479,7 +487,7 @@ function chizNf() {
       <div class="bar" style="background:rgba(255,255,255,.2)"><div style="width:0;background:#A3BDFF" data-w="${Math.min(100, f)}"></div></div>` : `<div style="font-size:28px">${reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan"}</div><div style="font-size:20px;color:#C9D8FF">${reja ? "" : "botda: 📵 Nofaol abonentlar → 🎯"}</div>`}
     </div>
     <div class="blok kpi"><span class="lbl">Bog'lama AAB</span><span class="num" style="color:#A3BDFF">${N("na", a)}</span><span class="sub">jami abonent: <b style="color:#fff">${fmt(T ? T.j : 0)}</b></span></div>
-    <div class="blok kpi"><span class="lbl">Oxirgi tekshiruv</span><span class="num" style="font-size:${tkShrift(T, 60)}px;white-space:nowrap"><span style="color:${YASHIL}">+${N("nk", T ? T.k : 0)}</span> <span style="color:${QIZIL}">−${N("nc", T ? T.c : 0)}</span></span><span class="sub">sof <b style="color:${H.sof >= 0 ? YASHIL : QIZIL}">${ishora(H.sof)}</b> · ${T ? esc(T.s.slice(0, 5)) : "—"}</span></div>
+    <div class="blok kpi"><span class="lbl">Kunlik +/−</span><span class="num" style="font-size:${tkShrift(T, 60)}px;white-space:nowrap"><span style="color:${YASHIL}">+${N("nk", T ? T.k : 0)}</span> <span style="color:${QIZIL}">−${N("nc", T ? T.c : 0)}</span></span><span class="sub">sof <b style="color:${H.sof >= 0 ? YASHIL : QIZIL}">${ishora(H.sof)}</b> · ${esc(nfDavr(T))}</span></div>
     <div class="blok kpi"><span class="lbl">Oy boshidan</span><span class="num" style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${H.oySof >= 0 ? "+" : "−"}${N("nn", Math.abs(H.oySof))}</span><span class="sub">${H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da <b style="color:#fff">${fmt(H.bosh.a)}</b> edi` : `<b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi`}</span></div>
     <div class="blok kpi"><span class="lbl">O'chib ketgan</span><span class="num" style="color:${XIRA}">${N("no", H.O)}</span><span class="sub">shu oy SBMS'dan yo'qolgan</span></div>
     <div class="blok kpi"><span class="lbl">Xodimlarga berilgan</span>${B ? `<span class="num" style="font-size:64px">${N("nb", B.aab)}<span style="font-size:28px;color:${XIRA}"> / ${fmt(B.jami)}</span></span><span class="sub"><b style="color:${YASHIL}">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</span>` : `<span style="font-size:26px;color:${XIRA}">ro'yxat yuklanmagan</span><span></span>`}</div>
@@ -498,7 +506,7 @@ function chizNf() {
       </section>
       <section class="blok" style="padding:22px 36px 10px;flex-shrink:0">
         <table style="width:100%;border-collapse:collapse">
-          <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th><th style="text-align:left;width:340px">AAB ulushi</th><th>Oxirgi +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
+          <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th><th style="text-align:left;width:340px">AAB ulushi</th><th>Kunlik +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
           ${tm.map((t, i) => { const q = (T && T.t && T.t[t]) || [0, 0, 0, 0, 0]; let k = 0, c = 0, o = 0;
             tarix.forEach((e) => { const z = (e.t || {})[t]; if (z) { k += z[2] || 0; c += z[3] || 0; o += z[4] || 0; } });
             const bt = H.bosh && H.bosh.t && H.bosh.t[t], oy = bt ? q[0] - bt[0] : k - c;  // tuman oy boshi bo'lsa — shunga nisbatan
@@ -523,7 +531,7 @@ function chizNf() {
             <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:28px;line-height:1">${o.aab}</div><div style="font-size:17px;color:${XIRA}">/ ${o.jami} · ${pct(o.aab, o.jami)}%${o.m30 ? ` · <span style="color:${YASHIL}" title="30 kuni o'tganlardan to'lovni davom ettirganlar">💳 ${o.tol}/${o.m30}</span>` : ""}</div></div></div>`).join("")
           : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
       </div>
-      ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Oxirgi tekshiruv: sof ${ishora(H.sof)}`, muddatQator(T, true))}
+      ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Kunlik sof (${esc(nfDavr(T))}): ${ishora(H.sof)}`, muddatQator(T, true))}
     </section>
   </div>`;
   jonlantir();
