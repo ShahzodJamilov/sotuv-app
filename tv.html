@@ -6,38 +6,39 @@
 <meta name="robots" content="noindex">
 <title>7-bog'lama sotuv — TV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* Uztelecom brend ranglari: asosiy ko'k #004391, to'q fon #001431, sotuv — osmon ko'k #2FA8FF, nofaol — ko'k #6F9BFF */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#E6EBF2;overflow:hidden;font-family:Inter,sans-serif;color:#0F172A}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#EEF2F7;transform-origin:0 0;padding:26px 36px;display:flex;flex-direction:column;gap:18px}
-.card{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06)}
-.lbl{font-size:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748B}
-.kpi{padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between}
-.num{font-weight:800;font-size:54px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.sub{font-size:17px;color:#64748B}
-th{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;text-align:right;padding:0 14px 10px}
-td{font-size:21px;text-align:right;padding:11px 14px;border-top:1px solid #EEF1F6;font-variant-numeric:tabular-nums}
+html,body{margin:0;height:100%;background:#000E24;overflow:hidden;font-family:Inter,sans-serif;color:#EAF2FF}
+#stage{position:absolute;left:0;top:0;width:2560px;height:1440px;background:#001431;transform-origin:0 0;padding:40px 56px;display:flex;flex-direction:column;gap:28px;font-variant-numeric:tabular-nums}
+.blok{background:#002052;border:2px solid #0A3270;border-radius:28px;position:relative}
+.ichki{background:#01275F;border-radius:22px;padding:20px 24px;display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:22px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9DB4D8}
+.kpi{padding:28px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.num{font-weight:900;font-size:76px;line-height:1;letter-spacing:-.02em}
+.sub{font-size:24px;color:#9DB4D8}
+.sarl{font-weight:800;font-size:36px}
+.bos{cursor:pointer;transition:border-color .2s,transform .2s}.bos:hover{border-color:#2FA8FF}
+th{font-size:20px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9DB4D8;text-align:right;padding:0 16px 12px}
+td{font-size:28px;text-align:right;padding:14px 16px;border-top:1px solid #0A3270}
 th:first-child,td:first-child{text-align:left;padding-left:0}
-.bar{height:12px;background:#EEF1F6;border-radius:999px;overflow:hidden}.bar>div{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar{height:14px;background:#0A3270;border-radius:999px;overflow:hidden}.bar>div{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .grow{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-#toast{position:absolute;left:50%;top:26px;transform:translate(-50%,-220%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .4s;background:#10B981;color:#fff;border-radius:22px;padding:16px 30px;display:flex;align-items:center;gap:16px;box-shadow:0 14px 40px rgba(16,185,129,.4);z-index:5}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:absolute;left:50%;top:30px;transform:translate(-50%,-220%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .4s;background:#004391;border:2px solid #2FA8FF;color:#fff;border-radius:26px;padding:20px 36px;display:flex;align-items:center;gap:18px;box-shadow:0 14px 50px rgba(47,168,255,.45);z-index:5}
 #toast.on{transform:translate(-50%,0);opacity:1}
-.tick{display:flex;gap:34px;white-space:nowrap;animation:tick 40s linear infinite}
+.tick{display:flex;gap:40px;white-space:nowrap;animation:tick 50s linear infinite}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* ---- Yangi yil rejimi (1-dekabr – 10-yanvar yoki ?yangiyil) ---- */
-body.yy{background:#071A33}
-.yy #stage{background:radial-gradient(1200px 500px at 15% -10%,#1E4E8C 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#173F73 0%,transparent 55%),linear-gradient(180deg,#0B2447 0%,#0A1D3A 100%)}
-.yy header{color:#fff;position:relative;z-index:2}
-.yy header [style*="color:#64748B"]{color:#B9CDEB!important}
-.yy header img[alt=Uztelecom]{filter:brightness(0) invert(1)}
-.yy .card{position:relative;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-.yy .card::before{content:"";position:absolute;left:14px;right:14px;top:-11px;height:16px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'><path d='M0 24 C0 14 8 10 18 11 C26 4 40 3 50 9 C60 2 78 2 88 10 C98 5 112 6 120 12 C132 4 150 3 162 10 C172 3 190 4 200 11 C210 4 228 3 240 10 C250 5 266 5 276 12 C288 4 306 3 318 10 C328 4 344 5 354 11 C364 5 380 6 388 12 C396 12 400 16 400 24 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -2px 2px rgba(147,197,253,.35));pointer-events:none;z-index:1}
-.yy .archa{position:absolute;pointer-events:none;z-index:2}
-#poyezdYol{height:76px;margin:-20px -36px -26px;position:relative;overflow:hidden;flex-shrink:0}
+.orqa{border:0;border-radius:999px;padding:14px 28px;background:rgba(255,255,255,.12);color:#fff;font:600 24px Inter,sans-serif;cursor:pointer;flex-shrink:0}
+.orqa:hover{background:rgba(255,255,255,.22)}
+/* ---- Yangi yil rejimi (🎄 tugmacha yoki ?yangiyil) ---- */
+.yy #stage{background:radial-gradient(1500px 650px at 15% -10%,#0B3D85 0%,transparent 60%),radial-gradient(1200px 650px at 100% 0%,#0A3270 0%,transparent 55%),#001431}
+.yy .blok::before{content:"";position:absolute;left:18px;right:18px;top:-13px;height:18px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'><path d='M0 24 C0 14 8 10 18 11 C26 4 40 3 50 9 C60 2 78 2 88 10 C98 5 112 6 120 12 C132 4 150 3 162 10 C172 3 190 4 200 11 C210 4 228 3 240 10 C250 5 266 5 276 12 C288 4 306 3 318 10 C328 4 344 5 354 11 C364 5 380 6 388 12 C396 12 400 16 400 24 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -2px 2px rgba(147,197,253,.35));pointer-events:none;z-index:1}
+#poyezdYol{height:84px;margin:-16px -56px -40px;position:relative;overflow:hidden;flex-shrink:0}
 #poyezd{position:absolute;left:0;bottom:27px;display:flex;align-items:flex-end;gap:10px;will-change:transform;animation:yur var(--t,60s) linear infinite}
-@keyframes yur{from{transform:translateX(1960px)}to{transform:translateX(calc(-100% - 40px))}}
-.vagon{position:relative;height:40px;border-radius:9px;padding:0 16px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff;font-size:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18)}
+@keyframes yur{from{transform:translateX(2600px)}to{transform:translateX(calc(-100% - 40px))}}
+.vagon{position:relative;height:44px;border-radius:9px;padding:0 18px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff;font-size:21px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18)}
 .vagon::before{content:"";position:absolute;left:-11px;bottom:12px;width:12px;height:4px;background:#334155}
 .vagon i{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#1E293B;border:3px solid #94A3B8}
 .vagon i:nth-of-type(1){left:14px}.vagon i:nth-of-type(2){right:14px}
@@ -45,19 +46,18 @@ body.yy{background:#071A33}
 @keyframes tutun{0%{transform:translate(0,0) scale(.4);opacity:.9}100%{transform:translate(18px,-26px) scale(1.6);opacity:0}}
 .gildirak{animation:aylan .6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes aylan{to{transform:rotate(-360deg)}}
 #qor{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}.yy #qor{display:block}
-#yyTugma{position:fixed;right:10px;bottom:8px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border:0;border-radius:999px;background:rgba(15,23,42,.08);cursor:pointer;opacity:.45;transition:opacity .2s;font:600 12px Inter,sans-serif;color:#475569}
-#yyTugma:hover{opacity:1}.yy #yyTugma{background:rgba(255,255,255,.12);color:#E2E8F0}
-#yyTugma i{position:relative;width:30px;height:17px;border-radius:999px;background:#CBD5E1;transition:background .2s}
+#yyTugma{position:fixed;right:10px;bottom:8px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border:0;border-radius:999px;background:rgba(255,255,255,.1);cursor:pointer;opacity:.45;transition:opacity .2s;font:600 12px Inter,sans-serif;color:#C5D6F0}
+#yyTugma:hover{opacity:1}
+#yyTugma i{position:relative;width:30px;height:17px;border-radius:999px;background:#3E5578;transition:background .2s}
 #yyTugma i::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s}
 .yy #yyTugma i{background:#DC2626}.yy #yyTugma i::after{left:15px}
 .chiroq{animation:yon 1.6s ease-in-out infinite alternate}
 @keyframes yon{from{opacity:.55;filter:none}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
-#qismTugma{position:fixed;right:64px;bottom:8px;z-index:10;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(15,23,42,.08);opacity:.5;transition:opacity .2s}
-#qismTugma:hover{opacity:1}.yy #qismTugma{background:rgba(255,255,255,.12)}
-#qismTugma button{border:0;border-radius:999px;padding:4px 10px;font:600 12px Inter,sans-serif;color:#475569;background:transparent;cursor:pointer}
-.yy #qismTugma button{color:#E2E8F0}
-#qismTugma button.on{background:#0F766E;color:#fff}#qismTugma button.on[data-q=nofaol]{background:#1D4ED8}
-.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#475569;text-align:center;padding:80px}
+#qismTugma{position:fixed;right:64px;bottom:8px;z-index:10;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);opacity:.5;transition:opacity .2s}
+#qismTugma:hover{opacity:1}
+#qismTugma button{border:0;border-radius:999px;padding:4px 10px;font:600 12px Inter,sans-serif;color:#C5D6F0;background:transparent;cursor:pointer}
+#qismTugma button.on{background:#004391;color:#fff}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:#9DB4D8;text-align:center;padding:100px}
 </style>
 </head>
 <body>
@@ -65,6 +65,7 @@ body.yy{background:#071A33}
 
 <script>
 // Ofis TV dashboardi. Ma'lumot: Google Apps Script ("tv" amali), maxfiy kalit havolada (?kalit=...).
+// Ekranlar: Bosh (sotuv + nofaol bir qarashda), Sotuv batafsil, Nofaol (AAB) batafsil.
 const Q = new URLSearchParams(location.search);
 const API = (() => { const a = Q.get("api") || ""; return a.startsWith("https://script.google.com/macros/s/") ? a
   : "https://script.google.com/macros/s/AKfycbwzYvqVeXlT8yr7LS5olddyPID1VxpMOBnCCNQYV5ewXdUc8lO2KWO35JTY0_zz-cUe/exec"; })();
@@ -75,17 +76,21 @@ if (YY) document.body.classList.add("yy");
 const $ = (id) => document.getElementById(id), stage = $("stage");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("ru-RU"), pct = (a, b) => (b ? Math.round(a * 100 / b) : 0);
-let D = null, ESKI = {}, aloqa = true, oxirgiVaqt = "";
-// Ekran: "sotuv" yoki "nofaol" (?qism=nofaol yoki pastki o'ng burchakdagi tugmalar; tanlov shu brauzerda eslab qolinadi)
-let QISM = (() => { const q = Q.get("qism"); if (q === "sotuv" || q === "nofaol") return q;
-  try { return localStorage.getItem("tvQism") === "nofaol" ? "nofaol" : "sotuv"; } catch (e) { return "sotuv"; } })();
+const ishora = (n) => (n >= 0 ? "+" : "−") + fmt(Math.abs(n));
+let D = null, ESKI = {}, aloqa = true;
+const SOTUV = "#2FA8FF", NOFAOL = "#6F9BFF", YASHIL = "#4ADE80", QIZIL = "#F87171", SARIQ = "#FBBF24", XIRA = "#9DB4D8";
+
+// Ekran: "bosh" (asosiy), "sotuv" yoki "nofaol" (?qism=... yoki ekrandagi bloklar/tugmalar; tanlov shu brauzerda eslab qolinadi)
+const QISMLAR = ["bosh", "sotuv", "nofaol"];
+let QISM = (() => { const q = Q.get("qism"); if (QISMLAR.includes(q)) return q;
+  try { const s = localStorage.getItem("tvQism"); return QISMLAR.includes(s) ? s : "bosh"; } catch (e) { return "bosh"; } })();
 function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
 function qismTugma() { const b = $("qismTugma"); if (!b) return;
   b.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.q === QISM)); }
 
-// 1920x1080 sahna har qanday ekranga moslashadi
-function moslash() { const k = Math.min(innerWidth / 1920, innerHeight / 1080);
-  stage.style.transform = `scale(${k})`; stage.style.left = (innerWidth - 1920 * k) / 2 + "px"; stage.style.top = (innerHeight - 1080 * k) / 2 + "px"; }
+// 2560x1440 sahna (27" monitor) har qanday ekranga moslashadi
+function moslash() { const k = Math.min(innerWidth / 2560, innerHeight / 1440);
+  stage.style.transform = `scale(${k})`; stage.style.left = (innerWidth - 2560 * k) / 2 + "px"; stage.style.top = (innerHeight - 1440 * k) / 2 + "px"; }
 addEventListener("resize", moslash); moslash();
 
 const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"], OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
@@ -93,50 +98,36 @@ const sq = () => { const [k, o, y] = D.sana.split(".").map(Number); return { k, 
 const hk = (d) => { const { o, y } = sq(); return new Date(y, o - 1, d).getDay(); };
 const N = (key, v) => `<span data-k="${key}" data-n="${Number(v) || 0}">${fmt(ESKI[key] ?? 0)}</span>`;
 
-function grafik(k, ortacha) {
-  const W = 1300, H = 300, L = 44, T = 30, B = 64, ph = H - T - B, ymax = Math.max(10, Math.ceil(Math.max(...k) * 1.12));
-  const slot = (W - L - 10) / k.length, bw = slot * 0.62, y = (v) => T + ph - (v / ymax) * ph, rek = Math.max(...k);
-  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${YY ? "#fff" : "#D1FAE5"}"/><rect width="4" height="10" fill="${YY ? "#DC2626" : "#10B981"}"/></pattern></defs>`;
-  const step = ymax > 40 ? 20 : 10;
-  for (let g = 0; g <= ymax; g += step) s += `<line x1="${L}" x2="${W - 6}" y1="${y(g)}" y2="${y(g)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 12}" y="${y(g) + 6}" text-anchor="end" font-size="16" fill="#94A0B4">${g}</text>`;
-  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="#F3F5F9"/>`; });
-  k.forEach((v, i) => {
-    const d = i + 1, x = L + i * slot + (slot - bw) / 2, cx = L + i * slot + slot / 2, bugun = d === k.length, yak = hk(d) === 0, isRek = v === rek && v > 0;
-    if (v) {
-      s += `<rect class="grow" x="${x}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" rx="6" fill="${bugun ? "url(#chiz)" : isRek ? "#F59E0B" : "#10B981"}"${bugun ? ` stroke="${YY ? "#DC2626" : "#10B981"}" stroke-width="2"` : ""}/>`;
-      s += `<text x="${cx}" y="${y(v) - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="${isRek ? "#B45309" : "#1E293B"}">${v}</text>`;
-      if (YY && isRek) s += `<text x="${cx}" y="${y(v) - 28}" text-anchor="middle" font-size="18" fill="#F59E0B">★</text>`;
-    } else s += `<text x="${cx}" y="${T + ph - 8}" text-anchor="middle" font-size="14" fill="#B4BDCC">–</text>`;
-    s += `<text x="${cx}" y="${T + ph + 22}" text-anchor="middle" font-size="16" font-weight="${bugun ? 800 : 600}" fill="${bugun ? "#0F766E" : "#334155"}">${d}</text>`;
-    s += `<text x="${cx}" y="${T + ph + 42}" text-anchor="middle" font-size="13" fill="${yak ? "#E5484D" : "#94A0B4"}">${HK[hk(d)]}</text>`;
-  });
-  if (ortacha) s += `<line x1="${L}" x2="${W - 6}" y1="${y(ortacha)}" y2="${y(ortacha)}" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="8 6"/>`;
-  return s + "</svg>";
+// ---- Rejaga chiqish uchun: qancha qoldi va qolgan ish kunlarida kuniga qancha kerak
+// Ish kunlari: bugundan (kun tugamagan) oy oxirigacha, yakshanbalarsiz.
+function qolganIsh() {
+  const { k, o, y } = sq(), oxir = new Date(y, o, 0).getDate(); let n = 0;
+  for (let d = k; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++;
+  return n;
 }
-function haftalar(k) {
-  const h = []; let j = null;
-  k.forEach((v, i) => { const d = i + 1; if (!j || hk(d) === 1) { j = { b: d, o: d, s: 0 }; h.push(j); } j.o = d; j.s += v; });
-  if (h.length > 1 && h[0].o === h[0].b) { h[1].b = h[0].b; h[1].s += h[0].s; h.shift(); }
-  const eng = Math.max(...h.map((x) => x.s)), oy = OYLAR[sq().o - 1];
-  return h.map((x, i) => { const so = i === h.length - 1, e = x.s === eng && !so;
-    return `<div style="background:${e ? "#FEF3C7" : so ? "#ECFDF5" : "#F6F8FB"};border-radius:14px;padding:10px 16px;font-size:17px;color:${e ? "#92400E" : so ? "#047857" : "#475569"}">${x.b}–${x.o} ${oy}: <b style="font-size:22px;color:#0F172A">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
+function rejaKerak(reja, joriy) {
+  if (!reja) return null;
+  const qoldi = Math.max(0, reja - joriy), ish = qolganIsh();
+  return { reja, joriy, qoldi, ish, kuniga: qoldi ? Math.ceil(qoldi / Math.max(1, ish)) : 0, bajarildi: joriy >= reja };
 }
-function prognoz(R, U) {
-  const ish = R.ishKunlari ?? 0, surat = R.surat ?? U.ortacha ?? 0, pY = R.puliYoq || 0;
-  const asos = R.bajarildi + Math.round(surat * ish * R.bajarildi / Math.max(1, U.jami));
-  const { k, o, y } = sq(), qol = ish + (new Date(y, o - 1, k).getDay() !== 0 ? 1 : 0); // bugun ham (kun tugamagan)
-  return { asos, past: asos + Math.round(pY * .7), yuqori: asos + Math.round(pY * .8), pY, ish, qol };
+// Nofaol: oxirgi tekshiruvdagi sof o'zgarish (+kirdi −chiqdi) kuniga kerak bo'lgan bilan solishtiriladi
+function nfHolat() {
+  const F = D.nf || {}, tarix = (F.tarix || []).slice().sort((a, b) => nfKun(a.s) - nfKun(b.s)), T = tarix[tarix.length - 1];
+  const reja = F.reja || 0, a = T ? T.a : 0, rk = T ? rejaKerak(reja, a) : null, sof = T ? (T.k || 0) - (T.c || 0) : 0;
+  let K = 0, C = 0, O = 0; tarix.forEach((e) => { K += e.k || 0; C += e.c || 0; O += e.o || 0; });
+  return { F, tarix, T, B: F.berilgan, reja, a, rk, sof, kam: rk && !rk.bajarildi ? rk.kuniga - sof : 0, K, C, O };
 }
+function nfKun(s) { return Number(String(s || "").slice(0, 2)) || 0; }
 
 // ---- Yangi yil bezaklari
 const QALPOQ = `<svg width="46" height="40" viewBox="0 0 46 40" style="position:absolute;right:-14px;top:-22px;transform:rotate(18deg)">
   <path d="M6 30 C10 14 22 4 34 6 C38 7 41 12 40 18 L36 16 C34 26 30 30 30 30 Z" fill="#DC2626"/>
   <rect x="2" y="27" width="34" height="9" rx="4.5" fill="#fff"/><circle cx="40" cy="19" r="5" fill="#fff"/></svg>`;
-const GIRLANDA = (() => { const n = 26, w = 1920, rang = ["#F43F5E", "#FBBF24", "#34D399", "#60A5FA", "#F472B6"]; let sim = "", ch = "";
+const GIRLANDA = (() => { const n = 34, w = 2560, rang = ["#F43F5E", "#FBBF24", "#34D399", "#60A5FA", "#F472B6"]; let sim = "", ch = "";
   for (let i = 0; i < n; i++) { const x0 = i * w / n, x1 = (i + 1) * w / n; sim += `M${x0} 2 Q${(x0 + x1) / 2} 22 ${x1} 2 `; }
   for (let i = 0; i < n; i++) { const x = (i + .5) * w / n, c = rang[i % rang.length];
     ch += `<g class="chiroq" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${x - 4}" y="11" width="8" height="6" rx="1.5" fill="#64748B"/><ellipse cx="${x}" cy="26" rx="7.5" ry="11" fill="${c}"/><ellipse cx="${x - 2.5}" cy="22" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
-  return `<svg width="1920" height="40" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
+  return `<svg width="2560" height="40" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
 // Archa shoxchasi va o'yinchoqlar (kartalar burchagiga osiladi)
 const ARCHA = (o) => `<svg class="archa" width="150" height="96" viewBox="0 0 150 96" style="${o}">
   <path d="M4 14 Q75 2 146 12" stroke="#7C4A1E" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -189,103 +180,206 @@ function qorYogsin() {
 qorYogsin();
 function yyAlmashtir() { YY = !YY; document.body.classList.toggle("yy", YY); if (D) chiz(); }
 document.body.insertAdjacentHTML("beforeend", `<button id="yyTugma" title="Yangi yil rejimi" onclick="yyAlmashtir()">🎄<i></i></button>`);
-document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="bosh" onclick="qismTanla('bosh')">🏠 Bosh</button><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>`);
 qismTugma();
 
 function lenta() {
-  return `<footer class="card" style="height:52px;display:flex;align-items:center;gap:18px;padding:0 0 0 22px;overflow:hidden;font-size:18px">
-    <span style="background:${YY ? "#C81E1E" : "#0F766E"};color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;font-size:15px;letter-spacing:.05em;flex-shrink:0;z-index:1">${YY ? "❄ " : ""}BUGUNGI SOTUVLAR</span>
-    <div style="overflow:hidden;flex:1">${D.oxirgi.length ? `<div class="tick">${[0, 1].map(() => D.oxirgi.map((s) => `<span><b>${esc(s.op)}</b> · ${esc(s.tuman)}</span><span style="color:#CBD5E1">●</span>`).join("")).join("")}</div>` : `<span style="color:#64748B">Bugun hali sotuv kiritilmagan</span>`}</div>
+  return `<footer class="blok" style="height:64px;display:flex;align-items:center;gap:22px;padding:0 0 0 22px;overflow:hidden;font-size:24px;flex-shrink:0">
+    <span style="background:${YY ? "#C81E1E" : "#004391"};color:#fff;font-weight:700;border-radius:12px;padding:8px 14px;font-size:19px;letter-spacing:.05em;flex-shrink:0;z-index:1">${YY ? "❄ " : ""}BUGUNGI SOTUVLAR</span>
+    <div style="overflow:hidden;flex:1">${D.oxirgi.length ? `<div class="tick">${[0, 1].map(() => D.oxirgi.map((s) => `<span><b>${esc(s.op)}</b> · <span style="color:${XIRA}">${esc(s.tuman)}</span></span><span style="color:#1A4585">●</span>`).join("")).join("")}</div>` : `<span style="color:${XIRA}">Bugun hali sotuv kiritilmagan</span>`}</div>
   </footer>`;
 }
 
 function tepa(nom, izoh) {
-  return `<div id="toast"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-    <div><div style="font-weight:800;font-size:26px;line-height:1.1" id="toast-t"></div><div style="font-size:16px;font-weight:600;opacity:.9" id="toast-s"></div></div></div>
-  <header style="height:70px;display:flex;align-items:center;justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:18px">
-      <div style="position:relative;flex-shrink:0"><img src="belgi.png" alt="" style="width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(0,71,155,.25);display:block">${YY ? QALPOQ : ""}</div>
-      <div><div style="font-weight:800;font-size:36px;line-height:1.05">${nom}</div>
-      <div style="font-size:19px;color:#64748B;margin-top:4px">${izoh}</div></div>
-      <img src="uztelecom.png" alt="Uztelecom" style="height:30px;margin-left:26px;opacity:.95">
-    </div>
-    <div style="display:flex;align-items:center;gap:18px">
-      ${YY ? `<div style="font-size:18px;font-weight:700;border-radius:999px;padding:10px 20px;background:linear-gradient(135deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:0 6px 18px rgba(245,158,11,.35)">${yyMatn()}</div>` : ""}
-      <div style="font-size:17px;font-weight:600;border-radius:999px;padding:10px 18px;${aloqa ? "color:#047857;background:#D1FAE5" : "color:#B42318;background:#FEF0F0"}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${aloqa ? "#10B981" : "#E5484D"};margin-right:8px"></span>${aloqa ? `Jonli · ${esc(D.vaqt || "")} da yangilandi` : "Aloqa yo'q — oxirgi ma'lumot"}</div>
-      ${D.sbms ? `<div style="font-size:17px;color:#475569;background:#fff;border-radius:999px;padding:10px 18px;font-weight:600">SBMS: ${esc(D.sbms.slice(0, 5))}</div>` : ""}
-      <div style="text-align:right"><div style="font-weight:800;font-size:52px;line-height:1" id="soat">--:--</div><div style="font-size:17px;color:#64748B" id="sana"></div></div>
-    </div>
+  const bosh = QISM === "bosh";
+  return `<div id="toast"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <div><div style="font-weight:800;font-size:32px;line-height:1.1" id="toast-t"></div><div style="font-size:20px;font-weight:600;opacity:.9" id="toast-s"></div></div></div>
+  <header style="display:flex;align-items:center;gap:28px;flex-shrink:0;min-width:0">
+    <div style="position:relative;flex-shrink:0${bosh ? "" : ";cursor:pointer"}"${bosh ? "" : ` onclick="qismTanla('bosh')"`}><img src="belgi.png" alt="" style="width:88px;height:88px;border-radius:22px;display:block">${YY ? QALPOQ : ""}</div>
+    <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex-shrink:1"><div class="ell" style="font-size:52px;font-weight:800;line-height:1.1">${nom}</div><div class="ell" style="font-size:26px;color:${XIRA}">${izoh}</div></div>
+    <div style="width:2px;height:96px;background:#1A4585;margin:0 16px;flex-shrink:0"></div>
+    <img src="uztelecom.png" alt="Uztelecom" style="height:100px;width:auto;display:block;flex-shrink:0;filter:brightness(0) invert(1)">
+    <div style="flex:1"></div>
+    ${bosh ? "" : `<button class="orqa" onclick="qismTanla('bosh')">← Bosh ekran</button>`}
+    ${YY ? `<div style="font-size:22px;font-weight:700;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#FDE68A,#F59E0B);color:#7C2D12;flex-shrink:0">${yyMatn()}</div>` : ""}
+    <span style="display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;flex-shrink:0;font-weight:700;font-size:24px;${aloqa ? "background:#062E66;color:#6CC4FF" : "background:#3B1219;color:#FCA5A5"}"><span style="width:14px;height:14px;border-radius:50%;background:${aloqa ? SOTUV : QIZIL}"></span>${aloqa ? `Jonli · ${esc(D.vaqt || "")}` : "Aloqa yo'q"}</span>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0"><span style="font-size:76px;font-weight:800;line-height:1" id="soat">--:--</span><span style="font-size:22px;color:${XIRA}" id="sana"></span></div>
   </header>`;
 }
 
 function chiz() {
   if (QISM === "nofaol") return chizNf();
+  if (QISM === "sotuv") return chizSotuv();
+  return chizBosh();
+}
+
+// ================= 🏠 BOSH EKRAN: sotuv va nofaol bir qarashda =================
+const MEDAL = [["#3B2F0B", "#FBBF24"], ["#1B2B4A", "#DCE7F7"], ["#3B2F0B", "#F59E0B"]];
+function oyIzoh() { return esc((D.oy || "").replace(/^./, (c) => c.toUpperCase())); }
+function chizBosh() {
+  const U = D.umumiy, R = D.reja, k = U.kunlik, s7 = k.slice(Math.max(0, k.length - 7)).reduce((a, b) => a + b, 0);
+  const rs = R ? rejaKerak(R.jami, R.bajarildi) : null, H = nfHolat(), tmNom = D.tumanlar.map((t) => t.nom);
+  const tmR = (R && R.tumanlar) || [], tmNf = nfTumanlar(H.T, H.B), barcha = [...new Set([...tmNom, ...tmNf])];
+  const kichik = (lbl, son, sub, rang) => `<div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">${lbl}</span><span style="font-size:60px;font-weight:900;line-height:1.05;white-space:nowrap${rang ? ";color:" + rang : ""}">${son}</span><span class="ell" style="font-size:20px;color:${XIRA}">${sub}</span></div>`;
+  const katta = (lbl, f, joriy, reja, rang, izoh) => `<div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:0">
+      <span class="lbl">${lbl}</span>
+      <div style="display:flex;align-items:baseline;gap:18px"><span style="font-size:112px;font-weight:900;line-height:1;color:${rang}">${f}</span><span style="font-size:32px;color:#C5D6F0;white-space:nowrap">${joriy}</span></div>
+      <div class="bar" style="height:16px"><div style="width:0;background:${rang}" data-w="${reja}"></div></div>
+      <span style="font-size:26px;color:#C5D6F0">${izoh}</span></div>`;
+  const kerakMatn = (rk, birlik) => !rk ? "Reja kiritilmagan" : rk.bajarildi ? `<b style="color:${YASHIL}">Reja bajarildi 🎉</b>`
+    : `Qoldi <b style="color:#FCA5A5">${fmt(rk.qoldi)}</b> · kuniga <b style="color:#fff">${birlik === "AAB" ? "+" : "~"}${fmt(rk.kuniga)} ${birlik}</b> kerak`;
+  const sotuvBlok = `<div class="blok bos" onclick="qismTanla('sotuv')" style="border-color:#1F5FB8;border-radius:32px;padding:34px 40px;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:40px;font-weight:800;color:#6CC4FF">Sotuv</span><span style="font-size:24px;font-weight:700;color:#6CC4FF">Batafsil →</span></div>
+      <div style="display:flex;align-items:center;gap:40px">
+        ${R ? katta("Oylik reja", `${N("rf", R.foiz)}%`, `${fmt(R.bajarildi)} / ${fmt(R.jami)}`, Math.min(100, R.foiz), SOTUV, kerakMatn(rs, "sotuv"))
+          : katta("Oylik reja", "—", "", 0, SOTUV, "Reja kiritilmagan")}
+        <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
+          ${kichik("Bugun", N("bs", U.bugun), `kecha ${fmt(U.kecha)}`)}
+          ${kichik("Oy bo'yicha", N("oj", U.jami), `7 kunda ${fmt(s7)}`)}
+          ${kichik("Active", N("ac", U.active), `bugun +${fmt(U.bugunUlangan)}`, YASHIL)}
+          ${kichik("Idle", N("id", U.idle), `${fmt(U.puliYoq)} puli yo'q`, SARIQ)}
+        </div></div></div>`;
+  const nfBlok = `<div class="blok bos" onclick="qismTanla('nofaol')" style="border-color:#1B3F9E;border-radius:32px;padding:34px 40px;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:40px;font-weight:800;color:#A3BDFF">Nofaol · AAB</span><span style="font-size:24px;font-weight:700;color:#A3BDFF">Batafsil →</span></div>
+      ${!H.T && !H.B ? `<div style="font-size:30px;color:${XIRA};padding:60px 0;text-align:center">${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q`}</div>` : `
+      <div style="display:flex;align-items:center;gap:40px">
+        ${H.reja && H.T ? katta("Bog'lama AAB rejasi", `${N("nrf", pct(H.a, H.reja))}%`, `${fmt(H.a)} / ${fmt(H.reja)}`, Math.min(100, pct(H.a, H.reja)), NOFAOL, kerakMatn(H.rk, "AAB"))
+          : katta("Bog'lama AAB", H.T ? N("na", H.a) : "—", "", 0, NOFAOL, H.reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan")}
+        <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
+          <div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">Oxirgi tekshiruv</span><span style="font-size:50px;font-weight:900;line-height:1.15;white-space:nowrap"><span style="color:${YASHIL}">+${fmt(H.T ? H.T.k : 0)}</span> <span style="color:${QIZIL}">−${fmt(H.T ? H.T.c : 0)}</span></span>
+            <span class="ell" style="font-size:20px;color:${!H.rk || H.rk.bajarildi ? XIRA : H.kam > 0 ? SARIQ : YASHIL}">sof ${ishora(H.sof)}${H.rk && !H.rk.bajarildi ? (H.kam > 0 ? ` · ${fmt(H.kam)} ta kam` : " · sur'at yetarli ✓") : ""}</span></div>
+          ${kichik("Oy davomida (sof)", `<span style="color:${H.K - H.C >= 0 ? YASHIL : QIZIL}">${ishora(H.K - H.C)}</span>`, `kirdi +${fmt(H.K)} · chiqdi −${fmt(H.C)}`)}
+          ${H.B ? kichik("Xodimlarga berilgan", `${N("nb", H.B.aab)}<span style="font-size:26px;color:${XIRA}"> / ${fmt(H.B.jami)}</span>`, `<span style="color:${YASHIL}">${pct(H.B.aab, H.B.jami)}% AAB'ga o'tdi</span>`)
+            : kichik("Xodimlarga berilgan", "—", "ro'yxat yuklanmagan")}
+          ${kichik("O'chib ketgan", `<span style="color:${XIRA}">${N("no", H.O)}</span>`, "shu oy SBMS'dan")}
+        </div></div>`}</div>`;
+  const tumanQator = barcha.map((t) => { const r = tmR.find((x) => x.nom === t), q = (H.T && H.T.t && H.T.t[t]) || null;
+    const f = r && r.reja ? r.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ, d = q ? (q[2] || 0) - (q[3] || 0) : null;
+    return `<div style="display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 0">
+      <span class="ell" style="font-size:30px;font-weight:800">${esc(t)}</span>
+      <div style="display:flex;align-items:center;gap:14px">${f === null ? `<span style="color:${XIRA};font-size:24px">—</span>` : `<div class="bar" style="flex:1"><div style="width:0;background:${rang}" data-w="${Math.min(100, f)}"></div></div><b style="font-size:28px;color:${rang};width:76px;text-align:right">${f}%</b>`}</div>
+      <span style="font-size:28px;text-align:right">${q ? `<b>${fmt(q[0])}</b> <span style="color:${d >= 0 ? YASHIL : QIZIL};font-size:22px;font-weight:700">${ishora(d)}</span>` : `<span style="color:${XIRA}">—</span>`}</span></div>`; }).join("");
+  const top = D.top.slice(0, 8), bugungi = D.oxirgi.slice(0, 10);
+  stage.innerHTML = (YY ? GIRLANDA : "") + tepa(`7-bog'lama · ${oyIzoh()}`, `Sotuv va nofaol abonentlar · ${barcha.map(esc).join(", ")}`) + `
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;flex-shrink:0">${sotuvBlok}${nfBlok}</div>
+  <div style="flex:1;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:28px;min-height:0">
+    <div class="blok bos" onclick="qismTanla('sotuv')" style="border-radius:32px;padding:30px 36px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sarl">Tumanlar</span><span style="font-size:22px;font-weight:700;color:${XIRA}">Batafsil →</span></div>
+      <div style="display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${XIRA};padding-bottom:8px;border-bottom:1px solid #0A3270"><span>Tuman</span><span>Sotuv rejasi</span><span style="text-align:right">AAB · oxirgi</span></div>
+      ${tumanQator}</div>
+    <div class="blok bos" onclick="qismTanla('sotuv')" style="border-radius:32px;padding:30px 36px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="sarl">TOP sotuvchilar</span><span style="font-size:22px;font-weight:700;color:${XIRA}">TOP 10 →</span></div>
+      ${top.length ? top.map((o, i) => `<div style="display:flex;align-items:center;gap:18px;padding:9px 0;border-top:1px solid #0A3270">
+        <span style="width:48px;height:48px;border-radius:12px;background:${i < 3 ? MEDAL[i][0] : "#01275F"};color:${i < 3 ? MEDAL[i][1] : XIRA};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex-shrink:0">${i + 1}</span>
+        <span class="ell" style="flex:1;font-size:26px;font-weight:600">${esc(o.nom)}</span>${o.bugun ? `<span style="font-size:18px;font-weight:700;color:${YASHIL};background:#0B3B2A;border-radius:999px;padding:4px 12px">+${o.bugun}</span>` : ""}
+        <span style="font-size:32px;font-weight:900">${o.son}</span></div>`).join("") : `<div style="color:${XIRA};font-size:24px">Hali sotuv yo'q</div>`}</div>
+    <div class="blok bos" onclick="qismTanla('sotuv')" style="border-radius:32px;padding:30px 36px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="sarl">Bugungi sotuvlar</span><span style="font-size:22px;font-weight:700;color:${XIRA}">${fmt(U.bugun)} ta →</span></div>
+      ${bugungi.length ? bugungi.map((b, i) => `<div style="display:flex;align-items:center;gap:16px;padding:9px 0;border-top:1px solid #0A3270">
+        <span style="width:12px;height:12px;border-radius:50%;background:${i ? "#1F5FB8" : SOTUV};flex-shrink:0${i ? "" : ";box-shadow:0 0 14px " + SOTUV}"></span>
+        <span class="ell" style="flex:1;font-size:26px;font-weight:600">${esc(b.op)}</span><span style="font-size:22px;color:${XIRA}">${esc(b.tuman)}</span></div>`).join("")
+        : `<div style="color:${XIRA};font-size:24px">Bugun hali sotuv kiritilmagan</div>`}</div>
+  </div>`;
+  jonlantir();
+}
+
+// ================= 📈 SOTUV batafsil =================
+function grafik(k, ortacha, W, H) {
+  const L = 56, T = 40, B = 72, ph = H - T - B, ymax = Math.max(10, Math.ceil(Math.max(...k) * 1.12));
+  const slot = (W - L - 10) / k.length, bw = slot * 0.62, y = (v) => T + ph - (v / ymax) * ph, rek = Math.max(...k);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="chiz" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${YY ? "#fff" : "#0A3A80"}"/><rect width="5" height="12" fill="${YY ? "#DC2626" : SOTUV}"/></pattern></defs>`;
+  const step = ymax > 40 ? 20 : 10;
+  k.forEach((v, i) => { if (hk(i + 1) === 0) s += `<rect x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="#00245A"/>`; });
+  for (let g = 0; g <= ymax; g += step) s += `<line x1="${L}" x2="${W - 6}" y1="${y(g)}" y2="${y(g)}" stroke="#0A3270" stroke-width="2"/><text x="${L - 14}" y="${y(g) + 7}" text-anchor="end" font-size="20" fill="${XIRA}">${g}</text>`;
+  k.forEach((v, i) => {
+    const d = i + 1, x = L + i * slot + (slot - bw) / 2, cx = L + i * slot + slot / 2, bugun = d === k.length, yak = hk(d) === 0, isRek = v === rek && v > 0;
+    if (v) {
+      s += `<rect class="grow" x="${x}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" rx="8" fill="${bugun ? "url(#chiz)" : isRek ? "#F59E0B" : "#1F5FB8"}"${bugun ? ` stroke="${YY ? "#DC2626" : SOTUV}" stroke-width="3" style="filter:drop-shadow(0 0 12px ${SOTUV})"` : ""}/>`;
+      s += `<text x="${cx}" y="${y(v) - 10}" text-anchor="middle" font-size="21" font-weight="700" fill="${isRek ? SARIQ : "#C5D6F0"}">${v}</text>`;
+      if (YY && isRek) s += `<text x="${cx}" y="${y(v) - 36}" text-anchor="middle" font-size="22" fill="#F59E0B">★</text>`;
+    } else s += `<text x="${cx}" y="${T + ph - 10}" text-anchor="middle" font-size="18" fill="#3E5578">–</text>`;
+    s += `<text x="${cx}" y="${T + ph + 28}" text-anchor="middle" font-size="20" font-weight="${bugun ? 800 : 600}" fill="${bugun ? SOTUV : "#C5D6F0"}">${d}</text>`;
+    s += `<text x="${cx}" y="${T + ph + 54}" text-anchor="middle" font-size="17" fill="${yak ? QIZIL : "#5F7AA3"}">${HK[hk(d)]}</text>`;
+  });
+  if (ortacha) s += `<line x1="${L}" x2="${W - 6}" y1="${y(ortacha)}" y2="${y(ortacha)}" stroke="#A9DCFF" stroke-width="3" stroke-dasharray="10 8"/>`;
+  return s + "</svg>";
+}
+function haftalar(k) {
+  const h = []; let j = null;
+  k.forEach((v, i) => { const d = i + 1; if (!j || hk(d) === 1) { j = { b: d, o: d, s: 0 }; h.push(j); } j.o = d; j.s += v; });
+  if (h.length > 1 && h[0].o === h[0].b) { h[1].b = h[0].b; h[1].s += h[0].s; h.shift(); }
+  const eng = Math.max(...h.map((x) => x.s)), oy = OYLAR[sq().o - 1];
+  return h.map((x, i) => { const so = i === h.length - 1, e = x.s === eng && !so;
+    return `<div style="background:${e ? "#3B2F0B" : so ? "#062E66" : "#01275F"};border-radius:16px;padding:12px 18px;font-size:21px;color:${e ? SARIQ : so ? "#6CC4FF" : XIRA}">${x.b}–${x.o} ${oy}: <b style="font-size:28px;color:#fff">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
+}
+function kerakQuti(rk, birlik, solishtir, solMatn) {
+  // "Rejaga chiqish uchun" qutisi: qoldi, ish kunlari, kuniga kerak va hozirgi sur'at bilan solishtirish
+  if (!rk) return "";
+  const yetarli = solishtir !== null && solishtir >= rk.kuniga;
+  return `<div style="margin-top:14px;background:#062E66;border:2px solid #1F5FB8;border-radius:22px;padding:18px 24px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A9DCFF">Rejaga chiqish uchun</span>
+      <span style="font-size:19px;color:#A9DCFF">${rk.bajarildi ? "" : rk.ish === 1 ? "bugun oxirgi ish kuni" : `${rk.ish} ish kuni qoldi`}</span></div>
+    ${rk.bajarildi ? `<div style="font-size:34px;font-weight:800;color:${YASHIL}">Reja bajarildi 🎉 <span style="font-size:24px;color:#C5D6F0;font-weight:600">${fmt(rk.joriy)} / ${fmt(rk.reja)}</span></div>` : `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:22px;color:#C5D6F0">Qoldi · kuniga kerak</span>
+      <span style="white-space:nowrap"><b style="font-size:34px;color:#FCA5A5">${fmt(rk.qoldi)}</b> <b style="font-size:34px;color:#fff">· ${birlik === "AAB" ? "+" : "~"}${fmt(rk.kuniga)}</b> <span style="font-size:20px;color:#A9DCFF">${birlik}</span></span></div>
+    ${solishtir !== null ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed #1F5FB8;padding-top:8px">
+      <span style="font-size:22px;color:#C5D6F0">${solMatn}</span>
+      <b style="font-size:26px;white-space:nowrap;color:${yetarli ? YASHIL : SARIQ}">${yetarli ? "✓ yetarli" : `⚠ ${fmt(rk.kuniga - solishtir)} ta kam`}</b></div>` : ""}`}
+  </div>`;
+}
+function chizSotuv() {
   const U = D.umumiy, R = D.reja, k = U.kunlik;
   const s7 = k.slice(Math.max(0, k.length - 8), k.length - 1).reduce((a, b) => a + b, 0), o7 = k.slice(Math.max(0, k.length - 15), Math.max(0, k.length - 8)).reduce((a, b) => a + b, 0);
-  const f7 = o7 ? Math.round((s7 - o7) * 100 / o7) : 0, P = R ? prognoz(R, U) : null;
+  const f7 = o7 ? Math.round((s7 - o7) * 100 / o7) : 0, rs = R ? rejaKerak(R.jami, R.bajarildi) : null, H = nfHolat();
   const tm = (R && R.tumanlar.length ? R.tumanlar : D.tumanlar.map((t) => ({ nom: t.nom })));
   const maxTop = Math.max(1, ...D.top.map((o) => o.son));
-  const med = [["#FEF3C7", "#B45309"], ["#F1F5F9", "#475569"], ["#FFEDD5", "#C2410C"]];
-  stage.innerHTML = (YY ? GIRLANDA : "") + `
-  ${tepa("7-bog'lama sotuv", `${esc(D.oy)} · ${tm.map((t) => esc(t.nom)).join(", ")}`)}
-  <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
-    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0F766E,#0B5E58)"};color:#fff;position:relative">
-      ${YY ? `<svg width="96" height="96" viewBox="0 0 24 24" style="position:absolute;right:10px;top:14px;opacity:.16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2M3 10.5l3.3-.5L5 7M21 13.5l-3.3.5L19 17M3 13.5l3.3.5L5 17M21 10.5l-3.3-.5L19 7"/></svg>` : ""}
-      <div class="lbl" style="color:${YY ? "#FECACA" : "#A7F3D0"}">Oylik reja</div>
-      ${R ? `<div style="display:flex;align-items:baseline;gap:14px"><span class="num">${N("rf", R.foiz)}%</span><span style="font-size:22px;color:#CCFBF1">${fmt(R.bajarildi)} / ${fmt(R.jami)}</span></div>
-      <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:${YY ? "linear-gradient(90deg,#FDE68A,#F59E0B)" : "#5EEAD4"}" data-w="${Math.min(100, R.foiz)}"></div></div>` : `<div style="font-size:20px">Reja kiritilmagan</div><div></div>`}
+  const hf = haftalar(k), hn = hf.split("</div>").length - 1;
+  stage.innerHTML = (YY ? GIRLANDA : "") + tepa("7-bog'lama sotuv", `${oyIzoh()} · ${tm.map((t) => esc(t.nom)).join(", ")}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}`) + `
+  <section style="display:grid;grid-template-columns:1.4fr repeat(5,minmax(0,1fr));gap:24px;flex-shrink:0">
+    <div class="blok kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0A3A80,#062E66)"};border-color:#1F5FB8">
+      <span class="lbl" style="color:#A9DCFF">Oylik reja</span>
+      ${R ? `<div style="display:flex;align-items:baseline;gap:18px"><span class="num" style="font-size:96px;color:${YY ? "#fff" : SOTUV}">${N("rf", R.foiz)}%</span><span style="font-size:32px;color:#DCEFFF">${fmt(R.bajarildi)} / ${fmt(R.jami)}</span></div>
+      <div class="bar" style="background:#00245A"><div style="width:0;background:${YY ? "linear-gradient(90deg,#FDE68A,#F59E0B)" : SOTUV}" data-w="${Math.min(100, R.foiz)}"></div></div>` : `<div style="font-size:28px">Reja kiritilmagan</div><div></div>`}
     </div>
-    <div class="card kpi"><div class="lbl">Bugun sotuv</div><div class="num">${N("bs", U.bugun)}</div><div class="sub">kecha: ${U.kecha}</div></div>
-    <div class="card kpi"><div class="lbl">Bugun ulandi</div><div class="num" style="color:#059669">${N("bu", U.bugunUlangan)}</div><div class="sub">active bo'ldi</div></div>
-    <div class="card kpi"><div class="lbl">Oxirgi 7 kun</div><div class="num">${N("s7", s7)}</div><div class="sub">${o7 ? `<b style="color:${f7 >= 0 ? "#059669" : "#E5484D"}">${f7 >= 0 ? "▲" : "▼"} ${Math.abs(f7)}%</b> oldingi 7 kundan` : "sotuv"}</div></div>
-    <div class="card kpi"><div class="lbl">Oy bo'yicha sotuv</div><div class="num">${N("oj", U.jami)}</div><div class="sub">active: <b style="color:#059669">${fmt(U.active)}</b></div></div>
-    <div class="card kpi"><div class="lbl">Idle</div><div class="num" style="color:#D97706">${N("id", U.idle)}</div><div class="sub"><b style="color:#E5484D">${U.puliYoq}</b> puli yo'q · <b style="color:#D97706">${U.idle - U.puliYoq}</b> puli bor</div></div>
+    <div class="blok kpi"><span class="lbl">Bugun sotuv</span><span class="num">${N("bs", U.bugun)}</span><span class="sub">kecha: ${fmt(U.kecha)}</span></div>
+    <div class="blok kpi"><span class="lbl">Bugun ulandi</span><span class="num" style="color:${YASHIL}">${N("bu", U.bugunUlangan)}</span><span class="sub">active bo'ldi</span></div>
+    <div class="blok kpi"><span class="lbl">Oxirgi 7 kun</span><span class="num">${N("s7", s7)}</span><span class="sub">${o7 ? `<b style="color:${f7 >= 0 ? YASHIL : QIZIL}">${f7 >= 0 ? "▲" : "▼"} ${Math.abs(f7)}%</b> oldingi 7 kundan` : "sotuv"}</span></div>
+    <div class="blok kpi"><span class="lbl">Oy bo'yicha</span><span class="num">${N("oj", U.jami)}</span><span class="sub">active: <b style="color:${YASHIL}">${fmt(U.active)}</b></span></div>
+    <div class="blok kpi"><span class="lbl">Idle</span><span class="num" style="color:${SARIQ}">${N("id", U.idle)}</span><span class="sub"><b style="color:${QIZIL}">${fmt(U.puliYoq)}</b> puli yo'q · <b style="color:${SARIQ}">${fmt(U.idle - U.puliYoq)}</b> puli bor</span></div>
   </section>
-  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:18px;min-height:0">
-    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-      <section class="card" style="padding:22px 28px 18px">
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 720px;gap:24px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:24px;min-width:0;min-height:0">
+      <section class="blok" style="flex:1;padding:28px 36px 22px;display:flex;flex-direction:column;min-height:0">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
-          <div><div style="font-weight:800;font-size:28px">Kunlik sotuvlar</div><div style="font-size:17px;color:#64748B;margin-top:2px">Har bir ustun — o'sha kuni kiritilgan sotuvlar soni</div></div>
-          <div style="display:flex;gap:20px;font-size:16px;color:#475569;align-items:center">
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#10B981;margin-right:7px;vertical-align:-2px"></span>sotuvlar</span>
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#F59E0B;margin-right:7px;vertical-align:-2px"></span>rekord kun</span>
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(45deg,#10B981 0 3px,#D1FAE5 3px 7px);margin-right:7px;vertical-align:-2px"></span>bugun</span>
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#E9EDF3;margin-right:7px;vertical-align:-2px"></span>yakshanba</span>
-            ${U.ortacha ? `<span><span style="display:inline-block;width:22px;border-top:3px dashed #3B82F6;margin-right:7px;vertical-align:4px"></span>o'rtacha: <b>${U.ortacha}</b> / kun</span>` : ""}</div></div>
-        <div style="margin-top:8px">${grafik(k, U.ortacha)}</div>
-        <div style="display:grid;grid-template-columns:repeat(${Math.min(5, haftalar(k).split("</div>").length - 1)},minmax(0,1fr));gap:12px;margin-top:4px">${haftalar(k)}</div>
+          <div><div class="sarl">Kunlik sotuvlar</div><div style="font-size:22px;color:${XIRA};margin-top:4px">Har bir ustun — o'sha kuni kiritilgan sotuvlar soni</div></div>
+          <div style="display:flex;gap:26px;font-size:21px;color:#C5D6F0;align-items:center">
+            <span><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#1F5FB8;margin-right:8px;vertical-align:-3px"></span>sotuvlar</span>
+            <span><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#F59E0B;margin-right:8px;vertical-align:-3px"></span>rekord kun</span>
+            <span><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:${SOTUV};margin-right:8px;vertical-align:-3px;box-shadow:0 0 10px ${SOTUV}"></span>bugun</span>
+            ${U.ortacha ? `<span><span style="display:inline-block;width:28px;border-top:3px dashed #A9DCFF;margin-right:8px;vertical-align:5px"></span>o'rtacha: <b style="color:#fff">${U.ortacha}</b> / kun</span>` : ""}</div></div>
+        <div style="margin-top:10px">${grafik(k, U.ortacha, 1680, 470)}</div>
+        <div style="display:grid;grid-template-columns:repeat(${Math.min(5, hn)},minmax(0,1fr));gap:14px;margin-top:6px">${hf}</div>
       </section>
-      <section class="card" style="flex:1;padding:20px 28px 10px;min-height:0">
-        <table style="width:100%;border-collapse:collapse">
-          <tr><th style="font-size:22px;letter-spacing:0;text-transform:none;color:#0F172A">Tumanlar</th><th style="text-align:left;width:330px">Reja bajarilishi</th><th>Qoldi</th><th>Sotuv</th><th>Active</th><th>Idle</th><th>Puli yo'q</th><th>Bugun</th></tr>
-          ${tm.map((t) => { const h = D.tumanlar.find((x) => x.nom === t.nom) || {}, ok = (t.foiz ?? 0) >= 80;
-            return `<tr><td><b>${esc(t.nom)}</b></td><td style="text-align:left">${t.reja ? `<div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><div style="width:0;background:${ok ? "#10B981" : "#F59E0B"}" data-w="${Math.min(100, t.son * 100 / t.reja).toFixed(1)}"></div></div><span style="font-size:18px;color:#475569;white-space:nowrap">${t.son}/${t.reja}</span><b style="color:${ok ? "#059669" : "#D97706"};width:58px;text-align:right">${t.foiz}%</b></div>` : "—"}</td>
-              <td>${t.reja ? (t.reja - t.son > 0 ? `<b style="color:#E5484D">${fmt(t.reja - t.son)}</b>${P && P.qol ? `<div style="font-size:14px;color:#64748B">kuniga ~${Math.ceil((t.reja - t.son) / P.qol)}</div>` : ""}` : `<b style="color:#059669">✓ bajarildi</b>`) : "—"}</td>
-              <td>${fmt(h.jami)}</td><td style="color:#059669;font-weight:700">${fmt(h.active)}</td><td style="color:#D97706;font-weight:700">${fmt(h.idle)}</td><td style="color:#E5484D">${fmt(h.puliYoq)}</td><td><b>${D.bugunTuman[t.nom] || 0}</b>${D.ulanganTuman[t.nom] ? ` <span style="font-size:15px;color:#059669">+${D.ulanganTuman[t.nom]} ulandi</span>` : ""}</td></tr>`; }).join("")}
-        </table>
+      <section class="blok" style="padding:24px 36px;display:grid;grid-template-columns:repeat(${Math.max(1, Math.min(4, tm.length))},minmax(0,1fr));gap:40px;flex-shrink:0">
+        ${tm.map((t) => { const h = D.tumanlar.find((x) => x.nom === t.nom) || {}, f = t.reja ? t.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ;
+          const qol = t.reja ? t.reja - t.son : 0, ish = rs ? rs.ish : qolganIsh();
+          return `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ell" style="font-size:32px;font-weight:800">${esc(t.nom)}</span><span style="font-size:40px;font-weight:900;color:${rang}">${f === null ? "—" : f + "%"}</span></div>
+            <div class="bar"><div style="width:0;background:${rang}" data-w="${t.reja ? Math.min(100, t.son * 100 / t.reja).toFixed(1) : 0}"></div></div>
+            <span style="font-size:22px;color:${XIRA}">${t.reja ? `${t.son} / ${t.reja} · ${qol > 0 ? `qoldi <b style="color:#FCA5A5">${qol}</b> · kuniga ~${Math.ceil(qol / Math.max(1, ish))}` : `<b style="color:${YASHIL}">✓ bajarildi</b>`}` : `sotuv: ${fmt(h.jami)}`}</span>
+            <span style="font-size:21px;color:${XIRA}">bugun <b style="color:#fff">${D.bugunTuman[t.nom] || 0}</b>${D.ulanganTuman[t.nom] ? ` · <span style="color:${YASHIL}">+${D.ulanganTuman[t.nom]} ulandi</span>` : ""} · active <b style="color:${YASHIL}">${fmt(h.active)}</b> · idle <b style="color:${SARIQ}">${fmt(h.idle)}</b></span></div>`; }).join("")}
       </section>
     </div>
-    <section class="card" style="padding:22px 26px;display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:800;font-size:28px">TOP 10 sotuvchi</div><div style="font-size:16px;color:#64748B">shu oy shartnomalari</div></div>
-      <div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;margin-top:6px;min-height:0">
-        ${D.top.map((o, i) => { const [bg, fg] = med[i] || ["transparent", "#64748B"];
-          return `<div style="display:flex;align-items:center;gap:14px;padding:4px 0;${i ? "border-top:1px solid #EEF1F6;" : ""}">
-            ${YY && i < 3 ? `<div style="position:relative;width:38px;height:38px;flex-shrink:0"><div style="position:absolute;left:14px;top:-3px;width:10px;height:6px;border-radius:2px;background:#CBD5E1"></div>
-              <div style="position:absolute;inset:3px 1px 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 12%,transparent 13%),${["linear-gradient(135deg,#FCD34D,#D97706)", "linear-gradient(135deg,#E2E8F0,#94A3B8)", "linear-gradient(135deg,#F87171,#B91C1C)"][i]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px #0005">${i + 1}</div></div>`
-            : `<div style="width:38px;height:38px;border-radius:11px;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">${i + 1}</div>`}
-            <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:${i < 3 ? 700 : 600};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.nom)}${o.bugun ? `<span style="font-size:14px;font-weight:700;color:#047857;background:#D1FAE5;border-radius:999px;padding:3px 9px;margin-left:8px">+${o.bugun} bugun</span>` : ""}</div>
-              <div class="bar" style="height:6px;margin-top:6px"><div style="width:0;background:${i < 3 ? fg : "#10B981"}" data-w="${(o.son * 100 / maxTop).toFixed(0)}"></div></div></div>
-            <div style="font-weight:800;font-size:26px;width:44px;text-align:right">${o.son}</div></div>`; }).join("")}
+    <section class="blok" style="padding:28px 34px;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sarl">TOP 10 sotuvchi</span><span style="font-size:20px;color:${XIRA}">shu oy shartnomalari</span></div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;margin-top:10px;min-height:0">
+        ${D.top.map((o, i) => `<div style="display:flex;align-items:center;gap:18px;padding:6px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
+            <span style="width:50px;height:50px;border-radius:14px;background:${i < 3 ? MEDAL[i][0] : "#01275F"};color:${i < 3 ? MEDAL[i][1] : XIRA};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex-shrink:0">${i + 1}</span>
+            <div style="flex:1;min-width:0"><div class="ell" style="font-size:26px;font-weight:${i < 3 ? 700 : 600}">${esc(o.nom)}${o.bugun ? `<span style="font-size:18px;font-weight:700;color:${YASHIL};background:#0B3B2A;border-radius:999px;padding:3px 10px;margin-left:10px">+${o.bugun} bugun</span>` : ""}</div>
+              <div class="bar" style="height:8px;margin-top:8px"><div style="width:0;background:${i < 3 ? MEDAL[i][1] : "#1F5FB8"}" data-w="${(o.son * 100 / maxTop).toFixed(0)}"></div></div></div>
+            <span style="font-size:34px;font-weight:900;width:60px;text-align:right">${o.son}</span></div>`).join("")}
       </div>
-      ${P ? `<div style="margin-top:10px;background:#ECFDF5;border-radius:16px;padding:12px 18px;color:#065F46">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#047857">Prognoz — oy oxiriga</span>
-          <span style="font-size:14px;color:#047857">${R.qolgan > 0 ? (P.qol === 1 ? "bugun oxirgi ish kuni" : `${P.qol} ish kuni qoldi`) : "Reja bajarildi! 🎉"}</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;gap:10px">
-          <span style="font-size:16px;color:#047857">Hozirgi sur'atda</span>
-          <span style="white-space:nowrap"><b style="font-size:26px">${fmt(P.asos)}</b> <b style="font-size:18px;color:#047857">· ${pct(P.asos, R.jami)}%</b></span></div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;gap:10px;border-top:1px dashed #A7F3D0;padding-top:6px">
-          <span style="font-size:16px;color:#047857">+ puli yo'qlar 70–80% to'lasa</span>
-          <span style="white-space:nowrap"><b style="font-size:26px">${fmt(P.past)}–${fmt(P.yuqori)}</b> <b style="font-size:18px;color:#047857">· ${pct(P.past, R.jami) === pct(P.yuqori, R.jami) ? pct(P.past, R.jami) : pct(P.past, R.jami) + "–" + pct(P.yuqori, R.jami)}%</b></span></div></div>` : ""}
+      ${kerakQuti(rs, "sotuv", U.ortacha || null, `O'rtacha sur'at: ${U.ortacha || 0} / kun`)}
     </section>
   </div>
   ${YY ? poyezd(D.oxirgi, U.bugun) : lenta()}`;
@@ -294,7 +388,7 @@ function chiz() {
 
 function jonlantir() {
   soat();
-  const pz = $("poyezd"); if (pz) pz.style.setProperty("--t", Math.round((1960 + pz.scrollWidth) / 110) + "s");  // ~110 px/s
+  const pz = $("poyezd"); if (pz) pz.style.setProperty("--t", Math.round((2600 + pz.scrollWidth) / 130) + "s");  // ~130 px/s
   // raqamlar eski qiymatdan yangisiga o'sadi, ustunlar va chiziqlar chiziladi
   stage.querySelectorAll("[data-n]").forEach((el) => { const a = ESKI[el.dataset.k] ?? 0, b = Number(el.dataset.n), t0 = performance.now();
     const st = (t) => { const q = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - q, 3); el.textContent = fmt(Math.round(a + (b - a) * e)); if (q < 1) requestAnimationFrame(st); else ESKI[el.dataset.k] = b; };
@@ -305,131 +399,106 @@ function jonlantir() {
   }));
 }
 
-// ================= 📵 NOFAOL (AAB) ekrani =================
-const NF_RANG = ["#2563EB", "#10B981", "#F59E0B", "#8B5CF6", "#EF4444"];
-function nfKun(s) { return Number(String(s || "").slice(0, 2)) || 0; }
+// ================= 📵 NOFAOL (AAB) batafsil =================
+const NF_RANG = ["#2FA8FF", "#6F9BFF", "#A3BDFF", "#4ADE80", "#FBBF24"];
 function nfTumanlar(T, B) {
   const tartib = (D.tumanlar || []).map((t) => t.nom), bor = [...new Set([...Object.keys((T && T.t) || {}), ...Object.keys((B && B.tumanlar) || {})])];
   return [...tartib.filter((t) => bor.includes(t)), ...bor.filter((t) => !tartib.includes(t))];
 }
-function nfQolganIsh() { // ertangi kundan oy oxirigacha (yakshanbasiz) + bugun (kun tugamagan)
-  const { k, o, y } = sq(), oxir = new Date(y, o, 0).getDate(); let n = 0;
-  for (let d = k; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++;
-  return n;
-}
 // AAB chizig'i (yuqorida) va kunlik +kirdi/−chiqdi ustunlari (pastda); x o'qi — oy kunlari
-function nfGrafik(tarix, reja) {
-  const W = 1300, H = 330, L = 70, R = 14, oxir = new Date(sq().y, sq().o, 0).getDate(), slot = (W - L - R) / oxir;
+function nfGrafik(tarix, reja, W, H) {
+  const L = 96, R = 18, oxir = new Date(sq().y, sq().o, 0).getDate(), slot = (W - L - R) / oxir;
   const kun = {}; tarix.forEach((e) => { kun[nfKun(e.s)] = e; });  // kuniga oxirgi tekshiruv
   const kunlar = Object.keys(kun).map(Number).sort((a, b) => a - b);
   const bo = {}; tarix.forEach((e) => { const d = nfKun(e.s); bo[d] = bo[d] || { k: 0, c: 0 }; bo[d].k += e.k || 0; bo[d].c += e.c || 0; });
   const vals = kunlar.map((d) => kun[d].a), lo0 = Math.min(...vals), hi0 = Math.max(...vals, reja || 0);
   const pad = Math.max(50, (hi0 - lo0) * .15), lo = Math.floor((lo0 - pad) / 50) * 50, hi = Math.ceil((hi0 + pad) / 50) * 50;
-  const T1 = 26, H1 = 170, y1 = (v) => T1 + H1 - (v - lo) / (hi - lo) * H1, x = (d) => L + (d - .5) * slot;
-  const T2 = T1 + H1 + 26, H2 = 70, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => H2 / 2 * v / mx, o2 = T2 + H2 / 2;
+  const T1 = 34, H1 = Math.round((H - 34 - 34 - 30) * .7), y1 = (v) => T1 + H1 - (v - lo) / (hi - lo) * H1, x = (d) => L + (d - .5) * slot;
+  const T2 = T1 + H1 + 30, H2 = H - T2 - 34, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => H2 / 2 * v / mx, o2 = T2 + H2 / 2;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for (let d = 1; d <= oxir; d++) if (new Date(sq().y, sq().o - 1, d).getDay() === 0) s += `<rect x="${L + (d - 1) * slot}" y="${T1}" width="${slot}" height="${H - T1 - 30}" fill="#00245A"/>`;
   for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4;
-    s += `<line x1="${L}" x2="${W - R}" y1="${y1(v)}" y2="${y1(v)}" stroke="#E6EAF2" stroke-width="1.5"/><text x="${L - 10}" y="${y1(v) + 5}" text-anchor="end" font-size="15" fill="#94A0B4">${fmt(Math.round(v))}</text>`; }
-  for (let d = 1; d <= oxir; d++) if (new Date(sq().y, sq().o - 1, d).getDay() === 0) s += `<rect x="${L + (d - 1) * slot}" y="${T1}" width="${slot}" height="${H - T1 - 22}" fill="#F3F5F9"/>`;
-  if (reja && reja >= lo && reja <= hi) s += `<line x1="${L}" x2="${W - R}" y1="${y1(reja)}" y2="${y1(reja)}" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="9 6"/>
-    <text x="${W - R - 4}" y="${y1(reja) - 8}" text-anchor="end" font-size="16" font-weight="700" fill="#E5484D">reja ${fmt(reja)}</text>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y1(v)}" y2="${y1(v)}" stroke="#0A3270" stroke-width="2"/><text x="${L - 14}" y="${y1(v) + 7}" text-anchor="end" font-size="20" fill="${XIRA}">${fmt(Math.round(v))}</text>`; }
+  if (reja && reja >= lo && reja <= hi) s += `<line x1="${L}" x2="${W - R}" y1="${y1(reja)}" y2="${y1(reja)}" stroke="${QIZIL}" stroke-width="3" stroke-dasharray="12 8"/>
+    <text x="${W - R - 4}" y="${y1(reja) - 10}" text-anchor="end" font-size="21" font-weight="700" fill="${QIZIL}">reja ${fmt(reja)}</text>`;
   if (kunlar.length) {
     const pts = kunlar.map((d) => `${x(d)},${y1(kun[d].a)}`).join(" ");
-    s += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="#DBEAFE" opacity=".7"/>`;
-    s += `<polyline points="${pts}" fill="none" stroke="#2563EB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="#1B3F9E" opacity=".45"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="${NOFAOL}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
     kunlar.forEach((d, i) => { const so = i === kunlar.length - 1;
-      s += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 8 : 5}" fill="${so ? "#1D4ED8" : "#fff"}" stroke="#2563EB" stroke-width="3"/>`;
-      if (so || kunlar.length <= 12) s += `<text x="${x(d)}" y="${y1(kun[d].a) - 14}" text-anchor="middle" font-size="${so ? 19 : 15}" font-weight="${so ? 800 : 600}" fill="#1E3A8A">${fmt(kun[d].a)}</text>`; });
+      s += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 11 : 7}" fill="${so ? NOFAOL : "#002052"}" stroke="${NOFAOL}" stroke-width="4"${so ? ` style="filter:drop-shadow(0 0 10px ${NOFAOL})"` : ""}/>`;
+      if (so || kunlar.length <= 12) s += `<text x="${x(d)}" y="${y1(kun[d].a) - 18}" text-anchor="middle" font-size="${so ? 25 : 19}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${fmt(kun[d].a)}</text>`; });
   }
-  s += `<line x1="${L}" x2="${W - R}" y1="${o2}" y2="${o2}" stroke="#CBD5E1" stroke-width="1.5"/>
-    <text x="${L - 10}" y="${T2 + 12}" text-anchor="end" font-size="14" fill="#059669">+kirdi</text><text x="${L - 10}" y="${T2 + H2}" text-anchor="end" font-size="14" fill="#E5484D">−chiqdi</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${o2}" y2="${o2}" stroke="#1A4585" stroke-width="2"/>
+    <text x="${L - 14}" y="${T2 + 16}" text-anchor="end" font-size="18" fill="${YASHIL}">+kirdi</text><text x="${L - 14}" y="${T2 + H2}" text-anchor="end" font-size="18" fill="${QIZIL}">−chiqdi</text>`;
   Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2;
-    if (b.k) s += `<rect class="grow" x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="3" fill="#10B981"/>`;
-    if (b.c) s += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="#F87171"/>`; });
-  for (let d = 1; d <= oxir; d++) s += `<text x="${x(d)}" y="${H - 4}" text-anchor="middle" font-size="14" font-weight="${d === sq().k ? 800 : 500}" fill="${d === sq().k ? "#1D4ED8" : new Date(sq().y, sq().o - 1, d).getDay() === 0 ? "#E5484D" : "#94A0B4"}">${d}</text>`;
+    if (b.k) s += `<rect class="grow" x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="4" fill="${YASHIL}"/>`;
+    if (b.c) s += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="4" fill="${QIZIL}"/>`; });
+  for (let d = 1; d <= oxir; d++) s += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="18" font-weight="${d === sq().k ? 800 : 500}" fill="${d === sq().k ? "#fff" : new Date(sq().y, sq().o - 1, d).getDay() === 0 ? QIZIL : "#5F7AA3"}">${d}</text>`;
   return s + "</svg>";
 }
 function chizNf() {
-  const F = D.nf || {}, tarix = (F.tarix || []).slice().sort((a, b) => nfKun(a.s) - nfKun(b.s)), T = tarix[tarix.length - 1], B = F.berilgan, reja = F.reja || 0;
-  const tm = nfTumanlar(T, B);
+  const H = nfHolat(), { tarix, T, B, reja, a } = H, tm = nfTumanlar(T, B);
   if (!T && !B) {
-    stage.innerHTML = tepa("7-bog'lama · Nofaol", `${esc(D.oy)} · AAB`) + `<section class="card" style="flex:1;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:30px;color:#475569;text-align:center;padding:80px">
-      <div>${F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${esc(D.oy)} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:22px;color:#94A0B4">Botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → tekshirish fayli</span>`}</div></section>`;
+    stage.innerHTML = tepa("Nofaol · bog'lama AAB", `${oyIzoh()} · AAB`) + `<section class="blok" style="flex:1;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0;text-align:center;padding:100px">
+      <div>${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → tekshirish fayli</span>`}</div></section>`;
     return jonlantir();
   }
-  const a = T ? T.a : 0, f = reja ? pct(a, reja) : 0;
-  let K = 0, C = 0, O = 0; tarix.forEach((e) => { K += e.k || 0; C += e.c || 0; O += e.o || 0; });
-  const so = tarix.slice(-11), kunlar = so.length > 1 ? nfKun(so[so.length - 1].s) - nfKun(so[0].s) : 0;
-  const surat = kunlar > 0 ? (so[so.length - 1].a - so[0].a) / kunlar : 0, ish = nfQolganIsh();
-  const prog = T ? Math.max(0, Math.round(a + surat * Math.max(0, ish - 1))) : 0, qol = Math.max(0, reja - a);
-  const maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));
-  const ko = "#1D4ED8";
-  stage.innerHTML = (YY ? GIRLANDA : "") + tepa("7-bog'lama · Nofaol abonentlar", `${esc(D.oy)} · bog'lama AAB · ${tm.map(esc).join(", ")}`) + `
-  <section style="height:138px;display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));gap:18px">
-    <div class="card kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#1E3A8A,#1D4ED8)"};color:#fff">
-      <div class="lbl" style="color:#BFDBFE">Bog'lama AAB rejasi</div>
-      ${reja && T ? `<div style="display:flex;align-items:baseline;gap:14px"><span class="num">${N("nrf", f)}%</span><span style="font-size:22px;color:#DBEAFE">${fmt(a)} / ${fmt(reja)}</span></div>
-      <div class="bar" style="height:10px;background:rgba(255,255,255,.2)"><div style="width:0;background:#93C5FD" data-w="${Math.min(100, f)}"></div></div>` : `<div style="font-size:20px">${reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan"}</div><div style="font-size:15px;color:#BFDBFE">${reja ? "" : "botda: 📵 Nofaol abonentlar → 🎯"}</div>`}
+  const f = reja ? pct(a, reja) : 0, maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));
+  stage.innerHTML = (YY ? GIRLANDA : "") + tepa("Nofaol · bog'lama AAB", `${oyIzoh()} · oxirgi SBMS tekshiruvi ${T ? `${esc(T.s.slice(0, 5))} ${esc(T.v || "")}` : "—"} · ${tm.map(esc).join(", ")}`) + `
+  <section style="display:grid;grid-template-columns:1.4fr repeat(5,minmax(0,1fr));gap:22px;flex-shrink:0">
+    <div class="blok kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#1B3F9E,#004391)"};border-color:#1B3F9E">
+      <span class="lbl" style="color:#C9D8FF">Bog'lama AAB rejasi</span>
+      ${reja && T ? `<div style="display:flex;align-items:baseline;gap:16px"><span class="num" style="font-size:84px">${N("nrf", f)}%</span><span style="font-size:26px;color:#E3EBFF;white-space:nowrap">${fmt(a)} / ${fmt(reja)}</span></div>
+      <div class="bar" style="background:rgba(255,255,255,.2)"><div style="width:0;background:#A3BDFF" data-w="${Math.min(100, f)}"></div></div>` : `<div style="font-size:28px">${reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan"}</div><div style="font-size:20px;color:#C9D8FF">${reja ? "" : "botda: 📵 Nofaol abonentlar → 🎯"}</div>`}
     </div>
-    <div class="card kpi"><div class="lbl">Bog'lama AAB</div><div class="num" style="color:${ko}">${N("na", a)}</div><div class="sub">jami abonent: <b>${fmt(T ? T.j : 0)}</b></div></div>
-    <div class="card kpi"><div class="lbl">Oxirgi tekshiruv</div><div class="num" style="font-size:44px"><span style="color:#059669">+${N("nk", T ? T.k : 0)}</span> <span style="color:#E5484D">−${N("nc", T ? T.c : 0)}</span></div><div class="sub">${T ? `${esc(T.s.slice(0, 5))} ${esc(T.v || "")}` : "—"}</div></div>
-    <div class="card kpi"><div class="lbl">Oy davomida</div><div class="num" style="color:${K - C >= 0 ? "#059669" : "#E5484D"}">${K - C >= 0 ? "+" : "−"}${N("nn", Math.abs(K - C))}</div><div class="sub"><b style="color:#059669">+${fmt(K)}</b> kirdi · <b style="color:#E5484D">−${fmt(C)}</b> chiqdi</div></div>
-    <div class="card kpi"><div class="lbl">🗑 O'chib ketgan</div><div class="num" style="color:#64748B">${N("no", O)}</div><div class="sub">shu oy SBMS'dan yo'qolgan</div></div>
-    <div class="card kpi"><div class="lbl">Xodimlarga berilgan</div>${B ? `<div class="num" style="font-size:46px">${N("nb", B.aab)}<span style="font-size:24px;color:#64748B"> / ${fmt(B.jami)}</span></div><div class="sub"><b style="color:#059669">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</div>` : `<div style="font-size:19px;color:#64748B">ro'yxat yuklanmagan</div><div></div>`}</div>
+    <div class="blok kpi"><span class="lbl">Bog'lama AAB</span><span class="num" style="color:#A3BDFF">${N("na", a)}</span><span class="sub">jami abonent: <b style="color:#fff">${fmt(T ? T.j : 0)}</b></span></div>
+    <div class="blok kpi"><span class="lbl">Oxirgi tekshiruv</span><span class="num" style="font-size:60px"><span style="color:${YASHIL}">+${N("nk", T ? T.k : 0)}</span> <span style="color:${QIZIL}">−${N("nc", T ? T.c : 0)}</span></span><span class="sub">sof <b style="color:${H.sof >= 0 ? YASHIL : QIZIL}">${ishora(H.sof)}</b> · ${T ? esc(T.s.slice(0, 5)) : "—"}</span></div>
+    <div class="blok kpi"><span class="lbl">Oy davomida</span><span class="num" style="color:${H.K - H.C >= 0 ? YASHIL : QIZIL}">${H.K - H.C >= 0 ? "+" : "−"}${N("nn", Math.abs(H.K - H.C))}</span><span class="sub"><b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi</span></div>
+    <div class="blok kpi"><span class="lbl">O'chib ketgan</span><span class="num" style="color:${XIRA}">${N("no", H.O)}</span><span class="sub">shu oy SBMS'dan yo'qolgan</span></div>
+    <div class="blok kpi"><span class="lbl">Xodimlarga berilgan</span>${B ? `<span class="num" style="font-size:64px">${N("nb", B.aab)}<span style="font-size:28px;color:${XIRA}"> / ${fmt(B.jami)}</span></span><span class="sub"><b style="color:${YASHIL}">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</span>` : `<span style="font-size:26px;color:${XIRA}">ro'yxat yuklanmagan</span><span></span>`}</div>
   </section>
-  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:18px;min-height:0">
-    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-      <section class="card" style="padding:22px 28px 14px">
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 700px;gap:28px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:28px;min-width:0;min-height:0">
+      <section class="blok" style="flex:1;padding:28px 36px 18px;display:flex;flex-direction:column;min-height:0">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
-          <div><div style="font-weight:800;font-size:28px">Bog'lama AAB — kunlik dinamika</div><div style="font-size:17px;color:#64748B;margin-top:2px">Chiziq — har kuni oxirgi tekshiruvdagi AAB; pastda — o'sha kuni AAB'ga kirgan va chiqqanlar</div></div>
-          <div style="display:flex;gap:20px;font-size:16px;color:#475569;align-items:center">
-            <span><span style="display:inline-block;width:22px;border-top:4px solid #2563EB;margin-right:7px;vertical-align:4px"></span>AAB</span>
-            ${reja ? `<span><span style="display:inline-block;width:22px;border-top:3px dashed #E5484D;margin-right:7px;vertical-align:4px"></span>reja</span>` : ""}
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#10B981;margin-right:7px;vertical-align:-2px"></span>kirdi</span>
-            <span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#F87171;margin-right:7px;vertical-align:-2px"></span>chiqdi</span></div></div>
-        <div style="margin-top:6px">${tarix.length ? nfGrafik(tarix, reja) : `<div style="height:330px;display:flex;align-items:center;justify-content:center;color:#94A0B4;font-size:22px">Bu oyda hali tekshiruv yo'q</div>`}</div>
+          <div><div class="sarl">AAB — kunlik dinamika</div><div style="font-size:22px;color:${XIRA};margin-top:4px">Chiziq — har kuni oxirgi tekshiruvdagi AAB; pastda — o'sha kuni AAB'ga kirgan va chiqqanlar</div></div>
+          <div style="display:flex;gap:26px;font-size:21px;color:#C5D6F0;align-items:center">
+            <span><span style="display:inline-block;width:28px;border-top:5px solid ${NOFAOL};margin-right:8px;vertical-align:5px"></span>AAB</span>
+            ${reja ? `<span><span style="display:inline-block;width:28px;border-top:3px dashed ${QIZIL};margin-right:8px;vertical-align:5px"></span>reja</span>` : ""}
+            <span><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:${YASHIL};margin-right:8px;vertical-align:-3px"></span>kirdi</span>
+            <span><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:${QIZIL};margin-right:8px;vertical-align:-3px"></span>chiqdi</span></div></div>
+        <div style="margin-top:8px;flex:1;min-height:0">${tarix.length ? nfGrafik(tarix, reja, 1700, 500) : `<div style="height:500px;display:flex;align-items:center;justify-content:center;color:${XIRA};font-size:28px">Bu oyda hali tekshiruv yo'q</div>`}</div>
       </section>
-      <section class="card" style="flex:1;padding:20px 28px 10px;min-height:0">
+      <section class="blok" style="padding:22px 36px 10px;flex-shrink:0">
         <table style="width:100%;border-collapse:collapse">
-          <tr><th style="font-size:22px;letter-spacing:0;text-transform:none;color:#0F172A">Tumanlar</th><th>AAB</th><th style="text-align:left;width:260px">AAB ulushi</th><th>Oxirgi +/−</th><th>Oy +/−</th><th>🗑</th><th style="text-align:left;width:250px">Berilgan ro'yxat</th></tr>
+          <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th><th style="text-align:left;width:340px">AAB ulushi</th><th>Oxirgi +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
           ${tm.map((t, i) => { const q = (T && T.t && T.t[t]) || [0, 0, 0, 0, 0]; let k = 0, c = 0, o = 0;
             tarix.forEach((e) => { const z = (e.t || {})[t]; if (z) { k += z[2] || 0; c += z[3] || 0; o += z[4] || 0; } });
             const b = (B && B.tumanlar && B.tumanlar[t]) || null, ul = pct(q[0], q[1]);
-            return `<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${NF_RANG[i % NF_RANG.length]};margin-right:10px"></span><b>${esc(t)}</b></td>
-              <td style="color:${ko};font-weight:800">${fmt(q[0])}</td>
-              <td style="text-align:left"><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><div style="width:0;background:#3B82F6" data-w="${ul}"></div></div><span style="font-size:17px;color:#475569;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
-              <td><b style="color:#059669">+${q[2] || 0}</b> <b style="color:#E5484D">−${q[3] || 0}</b></td>
-              <td><b style="color:${k - c >= 0 ? "#059669" : "#E5484D"}">${k - c >= 0 ? "+" : "−"}${fmt(Math.abs(k - c))}</b></td>
-              <td style="color:#64748B">${o || "—"}</td>
-              <td style="text-align:left">${b ? `<div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><div style="width:0;background:#10B981" data-w="${pct(b[1], b[0])}"></div></div><span style="font-size:17px;color:#475569;white-space:nowrap">${b[1]}/${b[0]} · <b style="color:#059669">${pct(b[1], b[0])}%</b></span></div>` : "—"}</td></tr>`; }).join("")}
+            return `<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${NF_RANG[i % NF_RANG.length]};margin-right:12px"></span><b>${esc(t)}</b></td>
+              <td style="color:#A3BDFF;font-weight:800">${fmt(q[0])}</td>
+              <td style="text-align:left"><div style="display:flex;align-items:center;gap:14px"><div class="bar" style="flex:1"><div style="width:0;background:${NOFAOL}" data-w="${ul}"></div></div><span style="font-size:22px;color:#C5D6F0;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
+              <td><b style="color:${YASHIL}">+${q[2] || 0}</b> <b style="color:${QIZIL}">−${q[3] || 0}</b></td>
+              <td><b style="color:${k - c >= 0 ? YASHIL : QIZIL}">${ishora(k - c)}</b></td>
+              <td style="color:${XIRA}">${o || "—"}</td>
+              <td style="text-align:left">${b ? `<div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><div style="width:0;background:${YASHIL}" data-w="${pct(b[1], b[0])}"></div></div><span style="font-size:22px;color:#C5D6F0;white-space:nowrap">${b[1]}/${b[0]} · <b style="color:${YASHIL}">${pct(b[1], b[0])}%</b></span></div>` : "—"}</td></tr>`; }).join("")}
         </table>
       </section>
     </div>
-    <section class="card" style="padding:22px 26px;display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:800;font-size:28px">TOP 10 xodim</div><div style="font-size:16px;color:#64748B">nofaol ro'yxat → AAB</div></div>
-      <div style="display:flex;flex-direction:column;justify-content:${B && B.top.length >= 6 ? "space-between" : "flex-start"};flex:1;margin-top:6px;min-height:0">
-        ${B && B.top.length ? B.top.map((o, i) => `<div style="display:flex;align-items:center;gap:14px;padding:4px 0;${i ? "border-top:1px solid #EEF1F6;" : ""}">
-            <div style="width:38px;height:38px;border-radius:11px;background:${i < 3 ? "#DBEAFE" : "transparent"};color:${i < 3 ? "#1D4ED8" : "#64748B"};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">${i + 1}</div>
-            <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:${i < 3 ? 700 : 600};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.nom)}</div>
-              <div class="bar" style="height:6px;margin-top:6px"><div style="width:0;background:${i < 3 ? "#2563EB" : "#60A5FA"}" data-w="${(o.aab * 100 / maxTop).toFixed(0)}"></div></div></div>
-            <div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:26px;line-height:1">${o.aab}</div><div style="font-size:14px;color:#64748B">/ ${o.jami} · ${pct(o.aab, o.jami)}%</div></div></div>`).join("")
-          : `<div style="color:#94A0B4;font-size:20px;margin-top:20px">${esc(D.oy)} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
+    <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;min-height:0">
+      <div class="sarl">TOP 10 xodim</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">nofaol ro'yxatdan AAB'ga o'tkazganlar</div>
+      <div style="display:flex;flex-direction:column;justify-content:${B && B.top.length >= 6 ? "space-between" : "flex-start"};flex:1;min-height:0">
+        ${B && B.top.length ? B.top.map((o, i) => `<div style="display:flex;align-items:center;gap:18px;padding:5px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
+            <span style="width:48px;height:48px;border-radius:12px;background:${i < 3 ? MEDAL[i][0] : "#01275F"};color:${i < 3 ? MEDAL[i][1] : XIRA};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex-shrink:0">${i + 1}</span>
+            <div style="flex:1;min-width:0"><div class="ell" style="font-size:26px;font-weight:${i < 3 ? 700 : 600}">${esc(o.nom)}</div>
+              <div class="bar" style="height:8px;margin-top:8px"><div style="width:0;background:${i < 3 ? NOFAOL : "#1B3F9E"}" data-w="${(o.aab * 100 / maxTop).toFixed(0)}"></div></div></div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:32px;line-height:1">${o.aab}</div><div style="font-size:18px;color:${XIRA}">/ ${o.jami} · ${pct(o.aab, o.jami)}%</div></div></div>`).join("")
+          : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
       </div>
-      ${reja && T ? `<div style="margin-top:10px;background:#EFF6FF;border-radius:16px;padding:12px 18px;color:#1E3A8A">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1D4ED8">Reja — oy oxiriga</span>
-          <span style="font-size:14px;color:#1D4ED8">${qol ? `${ish} ish kuni qoldi` : "Reja bajarildi! 🎉"}</span></div>
-        ${qol ? `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;gap:10px">
-          <span style="font-size:16px;color:#1D4ED8">Qoldi · kuniga kerak</span>
-          <span style="white-space:nowrap"><b style="font-size:26px;color:#E5484D">${fmt(qol)}</b> <b style="font-size:18px;color:#1D4ED8">· ~${fmt(Math.ceil(qol / Math.max(1, ish)))}</b></span></div>` : ""}
-        ${kunlar > 0 ? `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;gap:10px;border-top:1px dashed #BFDBFE;padding-top:6px">
-          <span style="font-size:16px;color:#1D4ED8">Hozirgi sur'atda (${surat >= 0 ? "+" : ""}${surat.toFixed(1)}/kun)</span>
-          <span style="white-space:nowrap"><b style="font-size:26px">${fmt(prog)}</b> <b style="font-size:18px;color:#1D4ED8">· ${pct(prog, reja)}%</b></span></div>` : ""}</div>` : ""}
+      ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Oxirgi tekshiruv: sof ${ishora(H.sof)}`)}
     </section>
-  </div>
-  <footer class="card" style="height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;font-size:18px;color:#475569">
-    <span style="background:${YY ? "#C81E1E" : "#1D4ED8"};color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;font-size:15px;letter-spacing:.05em;flex-shrink:0">📵 NOFAOL</span>
-    <span>Ma'lumot oxirgi SBMS tekshirish faylidan: <b>${T ? `${esc(T.s)} ${esc(T.v || "")}` : "—"}</b> · AAB = «Статус» ААБ yoki «Статус ЖЦ» active · 🗑 — SBMS hisobotidan yo'qolgan abonentlar</span>
-  </footer>`;
+  </div>`;
   jonlantir();
 }
 
