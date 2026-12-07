@@ -16,8 +16,9 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,syst
 button,input{font:inherit;color:inherit}
 .wrap{max-width:520px;margin:0 auto;padding:14px 14px 104px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06)}
-.ttl{font-weight:800;font-size:17px;letter-spacing:-.01em}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ttl{font-weight:800;font-size:17px;letter-spacing:-.01em;text-transform:capitalize}
+.tc{text-transform:capitalize}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.01em;text-transform:capitalize;color:var(--muted)}
 .num{font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;gap:10px}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}.xs{font-size:12px}
@@ -71,9 +72,21 @@ nav svg{width:22px;height:22px}
 .kal-tor button.bugun{box-shadow:inset 0 0 0 1.5px var(--teal)}
 .kal-tor button.tan{background:var(--teal);color:#fff}
 .kal-past{display:flex;gap:8px;margin-top:12px}.kal-past button{flex:1;height:42px;border-radius:12px;border:0;font-weight:700;cursor:pointer;font-family:inherit}
+.muzB{position:relative;display:inline-block;font-weight:900;letter-spacing:-.01em;background:linear-gradient(180deg,#F4FBFF 0%,#BFE6FF 35%,#6FBEFF 70%,#2E7FD6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);filter:drop-shadow(0 0 18px rgba(140,205,255,.6)) drop-shadow(0 5px 0 rgba(0,30,80,.4))}
+.qor{position:absolute;left:-2%;right:-2%;top:-.16em;height:.3em;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 40 C0 22 10 14 24 16 C34 4 54 2 66 12 C78 2 100 2 112 14 C124 6 140 6 150 16 C164 4 186 2 198 14 C210 4 230 4 242 15 C254 6 272 6 282 17 C296 5 318 3 330 14 C342 6 360 6 370 16 C384 10 400 18 400 40 C380 30 360 34 340 30 C320 36 300 32 280 34 C260 30 240 36 220 32 C200 36 180 30 160 34 C140 30 120 36 100 32 C80 36 60 30 40 34 C20 30 10 36 0 40 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,40,100,.35));pointer-events:none}
+.qor.k{top:-.11em;height:.22em}
+
+.oqfon.muzB{background:linear-gradient(180deg,#A8DBFF 0%,#4FA3F0 45%,#1D5FC0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 3px rgba(29,78,216,.35))}
+.qor.k{top:-.12em;height:.24em}
+.card{position:relative}
+.card::before{content:"";position:absolute;left:14px;right:14px;top:-8px;height:13px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'><path d='M0 24 C0 14 8 10 18 11 C26 4 40 3 50 9 C60 2 78 2 88 10 C98 5 112 6 120 12 C132 4 150 3 162 10 C172 3 190 4 200 11 C210 4 228 3 240 10 C250 5 266 5 276 12 C288 4 306 3 318 10 C328 4 344 5 354 11 C364 5 380 6 388 12 C396 12 400 16 400 24 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -1px 2px rgba(29,78,216,.28));pointer-events:none;z-index:2}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='%231D4ED8' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") left top/70px 70px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='%231D4ED8' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") right bottom/70px 70px no-repeat;opacity:.09}
+#manzara{position:fixed;left:0;right:0;bottom:0;width:100%;height:170px;pointer-events:none;z-index:0;opacity:.55}
+#app{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<svg id="manzara" viewBox="0 0 1000 170" preserveAspectRatio="none"><path d="M0 100 C120 60 220 90 320 72 C430 54 520 96 640 80 C760 62 860 92 1000 70 L1000 170 L0 170 Z" fill="#BFD6F5"/><path d="M0 130 C120 108 240 124 380 112 C520 100 640 128 780 116 C880 108 950 120 1000 112 L1000 170 L0 170 Z" fill="#DCE9FA"/><g fill="#8FB2E3"><path d="M90 112 l16 -40 l16 40 z M95 92 l11 -28 l11 28 z"/><path d="M140 118 l12 -30 l12 30 z"/><path d="M470 100 l18 -46 l18 46 z M476 78 l12 -32 l12 32 z"/><path d="M860 96 l16 -42 l16 42 z M865 76 l11 -28 l11 28 z"/></g></svg>
 <div class="wrap" id="app">
   <div class="sk" style="height:52px"></div><div class="sk" style="height:150px"></div>
   <div class="sk" style="height:180px"></div><div class="sk" style="height:240px"></div>
@@ -197,7 +210,7 @@ function sarlavha() {
     <header class="between fade">
     <div class="row" style="gap:10px;min-width:0">
       <img src="belgi.png" alt="" style="width:42px;height:42px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,71,155,.25)">
-      <div style="min-width:0"><div style="font-weight:800;font-size:17px;white-space:nowrap">7-bog'lama sotuv</div>
+      <div style="min-width:0"><div style="font-weight:900;font-size:19px;white-space:nowrap;padding-top:4px"><span class="muzB oqfon tc"><span class="qor k"></span>7-bog'lama sotuv</span></div>
       <div class="xs muted" style="white-space:nowrap">${esc(D.oy)} · ${esc(D.sana.slice(0, 5))}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}</div></div></div>
     <div class="row" style="gap:8px;flex-shrink:0">
     <button type="button" class="datechip" aria-label="Sanani tanlash" onclick="kalOch()">📅 ${esc(D.sana.slice(0, 5))}</button>
@@ -258,7 +271,7 @@ function rejaHero(R) {
   return `<section class="card fade row" style="background:linear-gradient(135deg,#0F766E,#0B5E58);color:#fff;gap:16px">
     <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(R.foiz, 116, 12, "#5EEAD4", "rgba(255,255,255,.18)")}
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div style="font-weight:800;font-size:28px;line-height:1">${N(R.foiz, "%")}</div><div class="xs" style="color:#CCFBF1;margin-top:3px">bajarildi</div></div></div>
+        <div style="font-size:30px;line-height:1;padding-top:6px"><span class="muzB"><span class="qor k"></span>${N(R.foiz, "%")}</span></div><div class="xs" style="color:#CCFBF1;margin-top:3px">bajarildi</div></div></div>
     <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
       <div class="lbl" style="color:#A7F3D0">Oylik reja</div>
       <div style="font-weight:800;font-size:26px;line-height:1">${N(R.bajarildi)} <span style="font-size:16px;color:#99F6E4">/ ${fmt(R.jami)}</span>${bugunPlus(R.bugun, true)}</div>
@@ -515,7 +528,7 @@ function nfHero(J, reja) {
   return `<section class="card fade row" style="background:linear-gradient(135deg,#1E3A8A,#1D4ED8);color:#fff;gap:16px">
     <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(f, 116, 12, "#93C5FD", "rgba(255,255,255,.18)")}
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div style="font-weight:800;font-size:28px;line-height:1">${N(f, "%")}</div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
+        <div style="font-size:30px;line-height:1;padding-top:6px"><span class="muzB"><span class="qor k"></span>${N(f, "%")}</span></div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
     <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
       <div class="lbl" style="color:#BFDBFE">${reja ? "AAB rejasi" : "AAB'ga o'tdi"}</div>
       <div style="font-weight:800;font-size:26px;line-height:1">${N(J.a)} <span style="font-size:16px;color:#BFDBFE">/ ${fmt(asos)}</span></div>
@@ -529,7 +542,7 @@ function nfABHero() {
   return `<section class="card fade row" style="background:linear-gradient(135deg,#1E3A8A,#1D4ED8);color:#fff;gap:16px">
     <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(f, 116, 12, "#93C5FD", "rgba(255,255,255,.18)")}
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div style="font-weight:800;font-size:28px;line-height:1">${N(f, "%")}</div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
+        <div style="font-size:30px;line-height:1;padding-top:6px"><span class="muzB"><span class="qor k"></span>${N(f, "%")}</span></div><div class="xs" style="color:#DBEAFE;margin-top:3px">${reja ? "reja" : "AAB"}</div></div></div>
     <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
       <div class="lbl" style="color:#BFDBFE">Bog'lama AAB${reja ? " rejasi" : ""}</div>
       <div style="font-weight:800;font-size:26px;line-height:1">${N(A.a)} <span style="font-size:16px;color:#BFDBFE">/ ${fmt(reja || A.j)}</span></div>
