@@ -601,9 +601,11 @@ function sahifaNfReja() {
   if (!A) return h + nfABHero();
   if (!reja) h += `<section class="card fade small muted">${esc(D.oy)} uchun bog'lama AAB rejasi kiritilmagan — botda: 📊 Hisobotlar → 🎯 Oylik reja → 📵 Nofaol rejasi.</section>`;
   else {
+    // Rejaga chiqish uchun: qoldi = reja − AAB; ish kunlari bugundan (yakshanbasiz); kuniga kerak = qoldi / ish kunlari.
+    // AAB ba'zi kun kamayadi, ba'zi kun ko'payadi — shuning uchun trend emas, rejaga yetish uchun kerakli sur'at ko'rsatiladi
+    // va u oxirgi tekshiruvdagi sof o'zgarish (+kirdi −chiqdi) bilan solishtiriladi.
     const qol = Math.max(0, reja - A.a), ish = qolganIshKuni() + bugunIsh(), f = pct(A.a, reja);
-    const so = tarix.slice(-11), kunlar = so.length > 1 ? Number(so[so.length - 1].s.slice(0, 2)) - Number(so[0].s.slice(0, 2)) : 0;
-    const surat = kunlar > 0 ? (so[so.length - 1].a - so[0].a) / kunlar : 0, prog = Math.max(0, Math.round(A.a + surat * qolganIshKuni()));
+    const kuniga = qol ? Math.ceil(qol / Math.max(1, ish)) : 0, sof = (A.T.k || 0) - (A.T.c || 0), kam = kuniga - sof;
     h += `<section class="card fade" style="text-align:center"><div class="lbl">Bog'lama AAB rejasi · ${esc(D.oy)}</div>
       <div style="position:relative;width:180px;height:180px;margin:12px auto 6px">${halqa(f, 180, 16, "#3B82F6")}
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
@@ -611,8 +613,11 @@ function sahifaNfReja() {
       <div class="grid3" style="margin-top:8px">
         <div><div class="num" style="font-size:24px;color:var(--red)">${N(qol)}</div><div class="xs muted">qoldi</div></div>
         <div><div class="num" style="font-size:24px">${N(ish)}</div><div class="xs muted">ish kuni</div></div>
-        <div><div class="num" style="font-size:24px;color:var(--blue)">${N(ish ? Math.ceil(qol / ish) : qol)}</div><div class="xs muted">kuniga kerak</div></div></div>
-      ${kunlar > 0 ? `<p class="small" style="margin:12px 0 0;color:var(--soft)">🔮 Prognoz: hozirgi sur'atda (kuniga ${surat >= 0 ? "+" : ""}${surat.toFixed(1)} AAB) oy oxiriga ~<b>${fmt(prog)}</b> — ${pct(prog, reja)}% reja</p>` : ""}</section>`;
+        <div><div class="num" style="font-size:24px;color:var(--blue)">${qol ? "+" : ""}${N(kuniga)}</div><div class="xs muted">kuniga kerak</div></div></div>
+      ${!qol ? `<p class="small" style="margin:12px 0 0;color:var(--green2);font-weight:700">Reja bajarildi 🎉</p>`
+        : `<p class="small" style="margin:12px 0 0;color:var(--soft)">🎯 Rejaga chiqish uchun ${ish === 1 ? "bugun" : `qolgan ${ish} ish kunida`} kuniga <b>+${fmt(kuniga)}</b> AAB kerak.
+          Oxirgi tekshiruv (${esc(A.T.s.slice(0, 5))}): <b style="color:var(--green2)">+${A.T.k || 0}</b> <b style="color:var(--red)">−${A.T.c || 0}</b> = sof <b>${sof >= 0 ? "+" : ""}${sof}</b> —
+          ${kam > 0 ? `<b style="color:#D97706">⚠️ ${fmt(kam)} ta kam</b>` : `<b style="color:var(--green2)">✅ sur'at yetarli</b>`}</p>`}</section>`;
   }
   h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan (yuqorida) va chiqqan (pastda) abonentlar</div>
     ${tarix.length ? nfGrafik(tarix, tm) : `<p class="small muted" style="margin:10px 0 0">Bu oyda hali tekshiruv yo'q.</p>`}</section>`;
