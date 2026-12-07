@@ -622,7 +622,11 @@ function sahifaNfReja() {
   h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan (yuqorida) va chiqqan (pastda) abonentlar</div>
     ${tarix.length ? nfGrafik(tarix, tm) : `<p class="small muted" style="margin:10px 0 0">Bu oyda hali tekshiruv yo'q.</p>`}</section>`;
   if (tarix.length) {
+    // Oy boshi: botdan kelgan 1-sana yozuvi (bosh) — bog'lama AAB o'zgarishi shunga nisbatan
+    const bosh = tarix.length > 1 && tarix[0].bosh ? tarix[0] : null, oySof = bosh ? A.a - bosh.a : null;
     h += `<section class="card fade"><div class="ttl">Oy bo'yicha jami</div>
+      ${bosh ? `<div class="between small" style="padding:4px 0 10px"><span>📅 <b>Bog'lama — oy boshidan</b> <span class="xs muted">(01.${esc(bosh.s.slice(3, 5))}: ${fmt(bosh.a)})</span></span>
+        <b style="color:${oySof >= 0 ? "var(--green2)" : "var(--red)"}">${oySof >= 0 ? "+" : "−"}${fmt(Math.abs(oySof))} AAB</b></div>` : ""}
       ${tm.map((t, i) => { let k = 0, c = 0, o = 0; tarix.forEach((e) => { const q = (e.t || {})[t]; if (q) { k += q[2]; c += q[3]; o += q[4] || 0; } });
         const q = A.T.t[t] || [0, 0];
         return `<div class="between small" style="padding:10px 0;border-top:${i ? "1px solid var(--line)" : "0"}"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>

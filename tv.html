@@ -115,7 +115,9 @@ function nfHolat() {
   const F = D.nf || {}, tarix = (F.tarix || []).slice().sort((a, b) => nfKun(a.s) - nfKun(b.s)), T = tarix[tarix.length - 1];
   const reja = F.reja || 0, a = T ? T.a : 0, rk = T ? rejaKerak(reja, a) : null, sof = T ? (T.k || 0) - (T.c || 0) : 0;
   let K = 0, C = 0, O = 0; tarix.forEach((e) => { K += e.k || 0; C += e.c || 0; O += e.o || 0; });
-  return { F, tarix, T, B: F.berilgan, reja, a, rk, sof, kam: rk && !rk.bajarildi ? rk.kuniga - sof : 0, K, C, O };
+  // Oy boshi: botdan kelgan 1-sana yozuvi (bosh) — "oy boshidan" o'zgarish shunga nisbatan; bo'lmasa — tekshiruvlar yig'indisi
+  const bosh = tarix.length > 1 && tarix[0].bosh ? tarix[0] : null, oySof = bosh && T ? a - bosh.a : K - C;
+  return { F, tarix, T, B: F.berilgan, reja, a, rk, sof, kam: rk && !rk.bajarildi ? rk.kuniga - sof : 0, K, C, O, bosh, oySof };
 }
 function nfKun(s) { return Number(String(s || "").slice(0, 2)) || 0; }
 
@@ -248,7 +250,7 @@ function chizBosh() {
         <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
           <div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">Oxirgi tekshiruv</span><span style="font-size:50px;font-weight:900;line-height:1.15;white-space:nowrap"><span style="color:${YASHIL}">+${fmt(H.T ? H.T.k : 0)}</span> <span style="color:${QIZIL}">−${fmt(H.T ? H.T.c : 0)}</span></span>
             <span class="ell" style="font-size:20px;color:${!H.rk || H.rk.bajarildi ? XIRA : H.kam > 0 ? SARIQ : YASHIL}">sof ${ishora(H.sof)}${H.rk && !H.rk.bajarildi ? (H.kam > 0 ? ` · ${fmt(H.kam)} ta kam` : " · sur'at yetarli ✓") : ""}</span></div>
-          ${kichik("Oy davomida (sof)", `<span style="color:${H.K - H.C >= 0 ? YASHIL : QIZIL}">${ishora(H.K - H.C)}</span>`, `kirdi +${fmt(H.K)} · chiqdi −${fmt(H.C)}`)}
+          ${kichik("Oy boshidan", `<span style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${ishora(H.oySof)}</span>`, H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da ${fmt(H.bosh.a)} edi` : `kirdi +${fmt(H.K)} · chiqdi −${fmt(H.C)}`)}
           ${H.B ? kichik("Xodimlarga berilgan", `${N("nb", H.B.aab)}<span style="font-size:26px;color:${XIRA}"> / ${fmt(H.B.jami)}</span>`, `<span style="color:${YASHIL}">${pct(H.B.aab, H.B.jami)}% AAB'ga o'tdi</span>`)
             : kichik("Xodimlarga berilgan", "—", "ro'yxat yuklanmagan")}
           ${kichik("O'chib ketgan", `<span style="color:${XIRA}">${N("no", H.O)}</span>`, "shu oy SBMS'dan")}
@@ -454,7 +456,7 @@ function chizNf() {
     </div>
     <div class="blok kpi"><span class="lbl">Bog'lama AAB</span><span class="num" style="color:#A3BDFF">${N("na", a)}</span><span class="sub">jami abonent: <b style="color:#fff">${fmt(T ? T.j : 0)}</b></span></div>
     <div class="blok kpi"><span class="lbl">Oxirgi tekshiruv</span><span class="num" style="font-size:60px"><span style="color:${YASHIL}">+${N("nk", T ? T.k : 0)}</span> <span style="color:${QIZIL}">−${N("nc", T ? T.c : 0)}</span></span><span class="sub">sof <b style="color:${H.sof >= 0 ? YASHIL : QIZIL}">${ishora(H.sof)}</b> · ${T ? esc(T.s.slice(0, 5)) : "—"}</span></div>
-    <div class="blok kpi"><span class="lbl">Oy davomida</span><span class="num" style="color:${H.K - H.C >= 0 ? YASHIL : QIZIL}">${H.K - H.C >= 0 ? "+" : "−"}${N("nn", Math.abs(H.K - H.C))}</span><span class="sub"><b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi</span></div>
+    <div class="blok kpi"><span class="lbl">Oy boshidan</span><span class="num" style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${H.oySof >= 0 ? "+" : "−"}${N("nn", Math.abs(H.oySof))}</span><span class="sub">${H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da <b style="color:#fff">${fmt(H.bosh.a)}</b> edi` : `<b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi`}</span></div>
     <div class="blok kpi"><span class="lbl">O'chib ketgan</span><span class="num" style="color:${XIRA}">${N("no", H.O)}</span><span class="sub">shu oy SBMS'dan yo'qolgan</span></div>
     <div class="blok kpi"><span class="lbl">Xodimlarga berilgan</span>${B ? `<span class="num" style="font-size:64px">${N("nb", B.aab)}<span style="font-size:28px;color:${XIRA}"> / ${fmt(B.jami)}</span></span><span class="sub"><b style="color:${YASHIL}">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</span>` : `<span style="font-size:26px;color:${XIRA}">ro'yxat yuklanmagan</span><span></span>`}</div>
   </section>
@@ -475,12 +477,13 @@ function chizNf() {
           <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th><th style="text-align:left;width:340px">AAB ulushi</th><th>Oxirgi +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
           ${tm.map((t, i) => { const q = (T && T.t && T.t[t]) || [0, 0, 0, 0, 0]; let k = 0, c = 0, o = 0;
             tarix.forEach((e) => { const z = (e.t || {})[t]; if (z) { k += z[2] || 0; c += z[3] || 0; o += z[4] || 0; } });
+            const bt = H.bosh && H.bosh.t && H.bosh.t[t], oy = bt ? q[0] - bt[0] : k - c;  // tuman oy boshi bo'lsa — shunga nisbatan
             const b = (B && B.tumanlar && B.tumanlar[t]) || null, ul = pct(q[0], q[1]);
             return `<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${NF_RANG[i % NF_RANG.length]};margin-right:12px"></span><b>${esc(t)}</b></td>
               <td style="color:#A3BDFF;font-weight:800">${fmt(q[0])}</td>
               <td style="text-align:left"><div style="display:flex;align-items:center;gap:14px"><div class="bar" style="flex:1"><div style="width:0;background:${NOFAOL}" data-w="${ul}"></div></div><span style="font-size:22px;color:#C5D6F0;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
               <td><b style="color:${YASHIL}">+${q[2] || 0}</b> <b style="color:${QIZIL}">−${q[3] || 0}</b></td>
-              <td><b style="color:${k - c >= 0 ? YASHIL : QIZIL}">${ishora(k - c)}</b></td>
+              <td><b style="color:${oy >= 0 ? YASHIL : QIZIL}">${ishora(oy)}</b></td>
               <td style="color:${XIRA}">${o || "—"}</td>
               <td style="text-align:left">${b ? `<div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><div style="width:0;background:${YASHIL}" data-w="${pct(b[1], b[0])}"></div></div><span style="font-size:22px;color:#C5D6F0;white-space:nowrap">${b[1]}/${b[0]} · <b style="color:${YASHIL}">${pct(b[1], b[0])}%</b></span></div>` : "—"}</td></tr>`; }).join("")}
         </table>
@@ -542,9 +545,9 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
-    nf: { reja: 14500, tarix: [3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
+    nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4,
-          t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; }),
+          t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; })),
       berilgan: { jami: 2480, aab: 312, xodimlar: 41, tumanlar: { [tm[0]]: [980, 140], [tm[1]]: [820, 98], [tm[2]]: [680, 74] },
         top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], jami: 70 - i * 3, aab: 28 - i * 2 })) } } };
 }
