@@ -122,15 +122,23 @@ function qolganIsh() {
   for (let d = k; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++;
   return n;
 }
-function rejaKerak(reja, joriy) {
+// Nofaol (bog'lama AAB) uchun — bugundan oy oxirigacha barcha kunlar, yakshanba ham (bot va ilova bilan bir xil)
+function qolganKun() { const { k, o, y } = sq(); return new Date(y, o, 0).getDate() - k + 1; }
+function rejaKerak(reja, joriy, hammaKun) {
   if (!reja) return null;
-  const qoldi = Math.max(0, reja - joriy), ish = qolganIsh();
-  return { reja, joriy, qoldi, ish, kuniga: qoldi ? Math.ceil(qoldi / Math.max(1, ish)) : 0, bajarildi: joriy >= reja };
+  const qoldi = Math.max(0, reja - joriy), ish = hammaKun ? qolganKun() : qolganIsh();
+  return { reja, joriy, qoldi, ish, hammaKun: !!hammaKun, kuniga: qoldi ? Math.ceil(qoldi / Math.max(1, ish)) : 0, bajarildi: joriy >= reja };
+}
+// O'chadiganlar ro'yxati (30 kunlik to'lov muddati tugaydiganlar): bugungi reja = kuniga kerak AAB + bugun o'chadiganlar
+function ochHolat(rk) {
+  const o = D.och; if (!o || !o.bor) return null;
+  const n = (o.bugun && o.bugun.n) || 0, kuniga = rk && !rk.bajarildi ? rk.kuniga : 0;
+  return { n, kuniga, reja: kuniga + n, k: o.kecha || {}, o };
 }
 // Nofaol: oxirgi tekshiruvdagi sof o'zgarish (+kirdi −chiqdi) kuniga kerak bo'lgan bilan solishtiriladi
 function nfHolat() {
   const F = D.nf || {}, tarix = (F.tarix || []).slice().sort((a, b) => nfKun(a.s) - nfKun(b.s)), T = tarix[tarix.length - 1];
-  const reja = F.reja || 0, a = T ? T.a : 0, rk = T ? rejaKerak(reja, a) : null, sof = T ? (T.k || 0) - (T.c || 0) : 0;
+  const reja = F.reja || 0, a = T ? T.a : 0, rk = T ? rejaKerak(reja, a, true) : null, sof = T ? (T.k || 0) - (T.c || 0) : 0;
   let K = 0, C = 0, O = 0; tarix.forEach((e) => { K += e.k || 0; C += e.c || 0; O += e.o || 0; });
   // Oy boshi: botdan kelgan 1-sana yozuvi (bosh) — "oy boshidan" o'zgarish shunga nisbatan; bo'lmasa — tekshiruvlar yig'indisi
   const bosh = tarix.length > 1 && tarix[0].bosh ? tarix[0] : null, oySof = bosh && T ? a - bosh.a : K - C;
@@ -297,7 +305,7 @@ function chizBosh() {
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:40px;font-weight:800;color:#A3BDFF">Nofaol · AAB</span><span style="font-size:24px;font-weight:700;color:#A3BDFF">Batafsil →</span></div>
       ${!H.T && !H.B ? `<div style="font-size:30px;color:${XIRA};padding:60px 0;text-align:center">${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q`}</div>` : `
       <div style="display:flex;align-items:center;gap:40px">
-        ${H.reja && H.T ? katta("Bog'lama AAB rejasi", `${N("nrf", pct(H.a, H.reja))}%`, `${fmt(H.a)} / ${fmt(H.reja)}`, Math.min(100, pct(H.a, H.reja)), NOFAOL, kerakMatn(H.rk, "AAB") + muddatQator(H.T, false))
+        ${H.reja && H.T ? katta("Bog'lama AAB rejasi", `${N("nrf", pct(H.a, H.reja))}%`, `${fmt(H.a)} / ${fmt(H.reja)}`, Math.min(100, pct(H.a, H.reja)), NOFAOL, kerakMatn(H.rk, "AAB") + ochQator(H.rk, false))
           : katta("Bog'lama AAB", H.T ? N("na", H.a) : "—", "", 0, NOFAOL, H.reja ? "Tekshiruv hali yo'q" : "Reja kiritilmagan")}
         <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
           <div class="ichki"><span class="ell" style="font-size:22px;color:${XIRA}">Kunlik +/− · ${esc(nfDavr(H.T))}</span><span style="font-size:${tkShrift(H.T, 50)}px;font-weight:900;line-height:1.15;white-space:nowrap"><span style="color:${YASHIL}">+${fmt(H.T ? H.T.k : 0)}</span> <span style="color:${QIZIL}">−${fmt(H.T ? H.T.c : 0)}</span></span>
@@ -366,14 +374,20 @@ function haftalar(k) {
   return h.map((x, i) => { const so = i === h.length - 1, e = x.s === eng && !so;
     return `<div style="background:${e ? "#3B2F0B" : so ? "#062E66" : "#01275F"};border-radius:16px;padding:12px 18px;font-size:21px;color:${e ? SARIQ : so ? "#6CC4FF" : XIRA}">${x.b}–${x.o} ${oy}: <b style="font-size:28px;color:#fff">${x.s}</b> ta${e ? " · eng yaxshi" : so ? " · hozircha" : ""}</div>`; }).join("");
 }
-// AAB'ga kirgan abonent 30 kun active turadi, keyin to'lamasa suspendga tushadi: oy oxirigacha 30 kuni tugaydiganlar (T.m.tg;
-// tgT — eski abonentlar, sanasi taxminiy)
-function muddatQator(T, katta) {
-  const m = T && T.m; if (!m || !(m.tg || m.tgT)) return "";
-  return katta ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed #1F5FB8;padding-top:8px">
-      <span style="font-size:22px;color:#C5D6F0">⚠ Oy oxirigacha 30 kuni tugaydi${m.tgT ? `<br><span style="font-size:18px;color:${XIRA}">+ eski abonentlar ${fmt(m.tgT)} (sanasi taxminiy)</span>` : ""}</span>
-      <b style="font-size:30px;white-space:nowrap;color:${SARIQ}">${fmt(m.tg)} ta</b></div>`
-    : `<br><span style="color:${SARIQ}">⚠ oy oxirigacha 30 kuni tugaydi: <b>${fmt(m.tg)}</b>${m.tgT ? ` (+${fmt(m.tgT)} taxminiy)` : ""}</span>`;
+// O'chadiganlar: bugun o'chadi (30 kuni tugaydi) va bugungi reja = kuniga kerak + bugun o'chadiganlar
+function ochQator(rk, katta) {
+  const h = ochHolat(rk); if (!h) return "";
+  const k = h.k, kut = (k.n || 0) - (k.t || 0) - (k.c || 0);
+  if (!katta) return `<br><span style="color:${SARIQ}">⏳ bugun o'chadi <b>${fmt(h.n)}</b> · bugungi reja <b style="color:#fff">${fmt(h.reja)}</b></span>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed #1F5FB8;padding-top:8px">
+      <span style="font-size:22px;color:#C5D6F0">⏳ Bugun o'chadi <span style="font-size:18px;color:${XIRA}">(30 kuni tugaydi)</span></span>
+      <b style="font-size:30px;white-space:nowrap;color:${SARIQ}">${fmt(h.n)} ta</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+      <span style="font-size:22px;color:#C5D6F0">Bugungi Reja <span style="font-size:18px;color:${XIRA}">+${fmt(h.kuniga)} AAB + ${fmt(h.n)} saqlab qolish</span></span>
+      <b style="font-size:34px;white-space:nowrap;color:#fff">${fmt(h.reja)}</b></div>
+    ${k.n ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+      <span style="font-size:20px;color:${XIRA};white-space:nowrap">Kecha ${fmt(k.n)}:</span>
+      <span style="font-size:22px;white-space:nowrap"><b style="color:${YASHIL}">✓ to'ladi ${fmt(k.t || 0)}</b> · <b style="color:${QIZIL}">✕ o'chdi ${fmt(k.c || 0)}</b>${kut > 0 ? ` <span style="color:${XIRA}">· kutilmoqda ${fmt(kut)}</span>` : ""}</span></div>` : ""}`;
 }
 function kerakQuti(rk, birlik, solishtir, solMatn, qoshimcha) {
   // "Rejaga chiqish uchun" qutisi: qoldi, ish kunlari, kuniga kerak va hozirgi sur'at bilan solishtirish
@@ -381,7 +395,7 @@ function kerakQuti(rk, birlik, solishtir, solMatn, qoshimcha) {
   const yetarli = solishtir !== null && solishtir >= rk.kuniga;
   return `<div style="margin-top:14px;background:#062E66;border:2px solid #1F5FB8;border-radius:22px;padding:18px 24px;display:flex;flex-direction:column;gap:8px">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:19px;font-weight:700;letter-spacing:.01em;text-transform:capitalize;color:#A9DCFF">Rejaga chiqish uchun</span>
-      <span style="font-size:19px;color:#A9DCFF">${rk.bajarildi ? "" : rk.ish === 1 ? "bugun oxirgi ish kuni" : `${rk.ish} ish kuni qoldi`}</span></div>
+      <span style="font-size:19px;color:#A9DCFF">${rk.bajarildi ? "" : rk.ish === 1 ? `bugun oxirgi ${rk.hammaKun ? "kun" : "ish kuni"}` : `${rk.ish} ${rk.hammaKun ? "kun" : "ish kuni"} qoldi`}</span></div>
     ${rk.bajarildi ? `<div style="font-size:34px;font-weight:800;color:${YASHIL}">Reja bajarildi 🎉 <span style="font-size:24px;color:#C5D6F0;font-weight:600">${fmt(rk.joriy)} / ${fmt(rk.reja)}</span></div>` : `
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:22px;color:#C5D6F0">Qoldi · kuniga kerak</span>
       <span style="white-space:nowrap"><b style="font-size:34px;color:#FCA5A5">${fmt(rk.qoldi)}</b> <b style="font-size:34px;color:#fff">· ${birlik === "AAB" ? "+" : "~"}${fmt(rk.kuniga)}</b> <span style="font-size:20px;color:#A9DCFF">${birlik}</span></span></div>
@@ -564,16 +578,16 @@ function chizNf() {
       </section>
     </div>
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;min-height:0">
-      <div class="sarl">TOP 10 xodim</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">nofaol ro'yxatdan AAB'ga o'tkazganlar · 💳 30 kundan keyin to'laganlar</div>
+      <div class="sarl">TOP 10 xodim</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">nofaol ro'yxatdan AAB'ga o'tkazganlar</div>
       <div style="display:flex;flex-direction:column;justify-content:${B && B.top.length >= 6 ? "space-between" : "flex-start"};flex:1;min-height:0">
-        ${B && B.top.length ? B.top.map((o, i) => `<div style="display:flex;align-items:center;gap:16px;padding:2px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
+        ${B && B.top.length ? B.top.slice(0, ochHolat(H.rk) ? 7 : 10).map((o, i) => `<div style="display:flex;align-items:center;gap:16px;padding:2px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
             <span style="width:40px;height:40px;border-radius:12px;background:${i < 3 ? MEDAL[i][0] : "#01275F"};color:${i < 3 ? MEDAL[i][1] : XIRA};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex-shrink:0">${i + 1}</span>
             <div style="flex:1;min-width:0"><div class="ell" style="font-size:24px;font-weight:${i < 3 ? 700 : 600}">${esc(o.nom)}</div>
               <div class="bar" style="height:7px;margin-top:6px"><div style="width:0;background:${i < 3 ? NOFAOL : "#1B3F9E"}" data-w="${(o.aab * 100 / maxTop).toFixed(0)}"></div></div></div>
             <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:28px;line-height:1">${o.aab}</div><div style="font-size:17px;color:${XIRA}">/ ${o.jami} · ${pct(o.aab, o.jami)}%${o.m30 ? ` · <span style="color:${YASHIL}" title="30 kuni o'tganlardan to'lovni davom ettirganlar">💳 ${o.tol}/${o.m30}</span>` : ""}</div></div></div>`).join("")
           : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
       </div>
-      ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Kunlik sof (${esc(nfDavr(T))}): ${ishora(H.sof)}`, muddatQator(T, true))}
+      ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Kunlik sof (${esc(nfDavr(T))}): ${ishora(H.sof)}`, ochQator(H.rk, true))}
     </section>
   </div>`;
   jonlantir();
@@ -619,6 +633,7 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
+    och: { bor: true, n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 } }, kecha: { n: 397, t: 301, c: 88 } },
     nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4, m: { tg: 64, tl: 0, sp: 0, tgT: 0, tlT: 0, spT: 0 },
           t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; })),
