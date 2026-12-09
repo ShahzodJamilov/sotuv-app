@@ -673,7 +673,7 @@ function ochBugunReja(kuniga) {
     ${k.n ? `<div class="xs muted" style="margin-top:6px">Kecha o'chishi kerak edi ${fmt(k.n)}: <b style="color:var(--green2)">✅ to'ladi ${fmt(k.t || 0)}</b> · <b style="color:var(--red)">❌ o'chdi ${fmt(k.c || 0)}</b></div>` : ""}</div>`;
 }
 let OCH = { kun: 0, rows: null, tuman: "all", yuk: false, q: "" };
-const OCH_TEG = { "to'ladi": "t-gr", "o'chdi": "t-red", "kutilmoqda": "t-bl", "vaqti o'tdi": "t-or", "AAB emas": "t-or", "AB'da yo'q": "t-gy" };
+const OCH_TEG = { "to'ladi": "t-gr", "o'chdi": "t-red", "kutilmoqda": "t-bl", "vaqti o'tdi": "t-or", "qaytdi": "t-gr", "AAB emas": "t-or", "AB'da yo'q": "t-gy" };
 async function ochKunTanla(d) {
   const { k } = sanaQism();
   OCH.kun = d; OCH.tuman = "all";
@@ -700,17 +700,17 @@ function sahifaNfOch() {
       ${tk === K ? `<span class="tag t-or">30 kuni tugaydi</span>` : `<button type="button" class="tag t-gy" style="border:0;font:inherit;cursor:pointer" onclick="ochKunTanla(${K})">← Bugun</button>`}</div>
     <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:#B45309" data-n="${tk === K ? b.n || 0 : q.n}">0</div><div class="small muted">ta abonent</div></div>
     ${tk === K ? `<div class="row xs" style="flex-wrap:wrap;gap:8px;margin-top:8px">${Object.keys(tmB).map((t) => `<span class="tag t-gy">${esc(t)} · <b>${tmB[t]}</b></span>`).join("")}</div>` : ""}
-    <div class="grid3" style="margin-top:14px">${uch(q.t, "var(--green2)", `✅ To'ladi${q.t + q.c ? ` (${pct(q.t, q.t + q.c)}%)` : ""}`)}${uch(q.c, "var(--red)", "❌ O'chdi")}${uch(kut, "var(--blue)", "⏳ Kutilmoqda")}</div>
+    <div class="grid3" style="margin-top:14px">${uch(q.t, "var(--green2)", `✅ To'ladi${q.t + q.c ? ` (${pct(q.t, q.t + q.c)}%)` : ""}`)}${uch(q.c, "var(--red)", q.q ? `❌ O'chdi · ↩ ${fmt(q.q)} qaytdi` : "❌ O'chdi")}${uch(kut, "var(--blue)", "⏳ Kutilmoqda")}</div>
     ${tk === K && b.oldinda != null && kut ? `<div class="xs" style="margin-top:10px;line-height:1.6">${b.oldinda ? `⏳ <b>${fmt(b.oldinda)}</b> tasi hali oldinda${b.keyingi ? ` · keyingisi <b>${esc(b.keyingi)}</b>` : ""}<br>` : ""}${kut - b.oldinda > 0 ? `<span style="color:#B45309">⏱ <b>${fmt(kut - b.oldinda)}</b> tasining vaqti o'tdi · natija keyingi tekshiruvda</span>` : ""}</div>` : ""}
-    <div class="xs muted" style="margin-top:10px">Oy bo'yicha: ${fmt(o.n || 0)} ta · to'ladi ${fmt(o.t || 0)} (${pct(o.t || 0, tc)}%) · o'chdi ${fmt(o.c || 0)} · kutilmoqda ${fmt(o.k || 0)}<br>Ro'yxat ${esc(o.yuklangan || "")} da yuklangan${o.x ? ` · tekshiruv faylida topilmadi: ${fmt(o.x)}` : ""}</div></section>`;
+    <div class="xs muted" style="margin-top:10px">Oy bo'yicha: ${fmt(o.n || 0)} ta · to'ladi ${fmt(o.t || 0)} (${pct(o.t || 0, tc)}%) · o'chdi ${fmt(o.c || 0)} · ↩ keyin to'ladi ${fmt(o.q || 0)} · jami saqlab qolindi ${pct((o.t || 0) + (o.q || 0), tc)}% · kutilmoqda ${fmt(o.k || 0)}<br>Ro'yxat ${esc(o.yuklangan || "")} da yuklangan${o.x ? ` · tekshiruv faylida topilmadi: ${fmt(o.x)}` : ""}</div></section>`;
   // Kalendar: har kuni o'chadiganlar soni, o'tgan kunlarda — to'laganlar ulushi
   const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7, kunlar = o.kunlar || [];
   let kal = ""; for (let i = 0; i < bosh; i++) kal += "<div></div>";
-  kunlar.forEach((q, i) => { const d = i + 1, otgan = d < K, tan = d === OCH.kun, p = q.t + q.c ? Math.round(q.t * 100 / (q.t + q.c)) : null;
+  kunlar.forEach((q, i) => { const d = i + 1, otgan = d < K, tan = d === OCH.kun, p = q.t + q.c ? Math.round((q.t + (q.q || 0)) * 100 / (q.t + q.c)) : null;
     kal += `<button type="button" onclick="ochKunTanla(${d})" style="border:${tan ? "2px solid var(--blue)" : "1px solid var(--line)"};background:${d === K ? "var(--bluebg)" : "#fff"};border-radius:10px;padding:5px 2px;text-align:center;font:inherit;cursor:pointer">
       <div class="xs" style="color:${haftaKuni(d) === 0 ? "var(--red)" : "var(--soft)"}">${d}</div><div style="font-weight:800;font-size:14px">${q.n || "·"}</div>
       <div class="xs" style="color:${p === null ? "var(--soft)" : p >= 70 ? "var(--green2)" : "#B45309"}">${d <= K && p !== null ? p + "%" : "&nbsp;"}</div></button>`; });
-  h += `<section class="card fade"><div class="ttl">Kunlar Bo'yicha</div><div class="xs muted" style="margin-bottom:8px">Raqam — o'sha kuni o'chishi kerak bo'lganlar · % — to'laganlar ulushi</div>
+  h += `<section class="card fade"><div class="ttl">Kunlar Bo'yicha</div><div class="xs muted" style="margin-bottom:8px">Raqam — o'sha kuni o'chishi kerak bo'lganlar · % — saqlab qolinganlar (keyin qaytganlar bilan)</div>
     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${HK.slice(1).concat(HK[0]).map((x) => `<div class="xs muted" style="text-align:center">${x}</div>`).join("")}${kal}</div></section>`;
   // Tanlangan kun ro'yxati (o'chish vaqti bo'yicha)
   const rows = OCH.rows || [], tm = [...new Set(rows.map((r) => r[2] || "Boshqa"))].sort();
@@ -721,7 +721,7 @@ function sahifaNfOch() {
     <div class="chips">${["all", ...tm].map((t) => `<button type="button" class="chip ${OCH.tuman === t ? "on" : ""}" onclick="OCH.tuman='${esc(t)}';chiz()">${t === "all" ? "Barcha Tumanlar" : esc(t)}</button>`).join("")}</div>
     <input class="search qidir" type="search" placeholder="Login, ism yoki telefon" value="${esc(OCH.q)}" oninput="OCH.q=this.value;clearTimeout(window._oq);window._oq=setTimeout(()=>{chiz();const e=document.querySelector('.qidir');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},400)">
     ${ko.slice(0, 300).map((r) => { const tel = nfTel(r[5]);
-      return `<div style="border-top:1px solid var(--line);padding-top:8px"><div class="between small"><b>${esc(r[0])} · ${esc(r[1])}</b><span class="tag ${OCH_TEG[r[6]] || "t-gy"}">${esc(r[6])}</span></div>
+      return `<div style="border-top:1px solid var(--line);padding-top:8px"><div class="between small"><b>${esc(r[0])} · ${esc(r[1])}</b><span class="tag ${OCH_TEG[r[6]] || "t-gy"}">${r[6] === "qaytdi" ? `↩ qaytdi${r[7] ? " " + esc(r[7]) : ""}` : esc(r[6])}</span></div>
         <div class="xs muted" style="margin-top:3px">${esc(r[4])} · ${esc(r[2])} · ${esc(r[3])}${tel ? ` · <a href="tel:${tel}" style="color:var(--blue)">${esc(tel)}</a>` : ""}</div></div>`; }).join("") || `<p class="small muted">Bu kunda o'chadigan abonent yo'q.</p>`}
     ${ko.length > 300 ? `<p class="xs muted">Birinchi 300 tasi ko'rsatildi — qidiruv yoki tuman tanlang.</p>` : ""}`}</section>`;
   return h;
