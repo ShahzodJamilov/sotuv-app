@@ -566,7 +566,7 @@ function chizOch() {
       <span style="font-size:24px;color:#C5D6F0">${nom}</span><span style="font-size:76px;font-weight:900;line-height:1;color:${rang}">${v}</span><span style="font-size:22px;color:${XIRA}">${iz}</span></div>`;
   const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7;
   let kal = ""; for (let i = 0; i < bosh; i++) kal += "<div></div>";
-  kunlar.forEach((x, i) => { const d = i + 1, p = x.t + x.c ? Math.round(x.t * 100 / (x.t + x.c)) : null, ya = new Date(Y, O - 1, d).getDay() === 0, s = d === tan;
+  kunlar.forEach((x, i) => { const d = i + 1, p = x.t + x.c ? Math.round((x.t + (x.q || 0)) * 100 / (x.t + x.c)) : null, ya = new Date(Y, O - 1, d).getDay() === 0, s = d === tan;
     kal += `<div onclick="ochKun(${d})" style="cursor:pointer;border-radius:20px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;
       background:${d === K ? "rgba(47,168,255,.22)" : "rgba(255,255,255,.05)"};border:${s ? `4px solid ${SARIQ}` : "2px solid rgba(255,255,255,.08)"}">
       <span style="font-size:22px;color:${ya ? QIZIL : XIRA}">${d}</span><span style="font-size:40px;font-weight:800;line-height:1.05">${x.n || "·"}</span>
@@ -579,7 +579,7 @@ function chizOch() {
           ${bugunmi ? "" : `<span onclick="ochKun(${K})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← bugunga qaytish</span>`}</div>
         <div style="display:flex;align-items:baseline;gap:20px"><span class="muzB" style="font-size:150px;line-height:1"><span class="qor"></span>${N("ochn" + tan, q.n)}</span><span style="font-size:32px;color:#C5D6F0">ta abonent</span></div>
         ${bugunmi && Object.keys(tm).length ? `<div style="display:flex;gap:14px;flex-wrap:wrap">${Object.keys(tm).map((t) => `<span style="font-size:24px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.08)">${esc(t)} · <b>${fmt(tm[t])}</b></span>`).join("")}</div>` : ""}
-        <div style="display:flex;gap:18px">${katak(YASHIL, "✓ To'ladi", fmt(q.t), q.t + q.c ? `${pct(q.t, q.t + q.c)}% saqlab qolindi` : "qoldi")}${katak(QIZIL, "✕ O'chdi", fmt(q.c), "AAB'dan chiqdi")}${katak(SOTUV, "⏳ Kutilmoqda", fmt(kut), bugunmi ? "natija hali yo'q" : otgan || bugunmi ? "keyingi tekshiruvda" : "hali o'chmagan")}</div>
+        <div style="display:flex;gap:18px">${katak(YASHIL, "✓ To'ladi", fmt(q.t), q.t + q.c ? `${pct(q.t + (q.q || 0), q.t + q.c)}% saqlab qolindi` : "qoldi")}${katak(QIZIL, "✕ O'chdi", fmt(q.c), q.q ? `↩ ${fmt(q.q)} tasi keyin to'lab qaytdi` : "AAB'dan chiqdi")}${katak(SOTUV, "⏳ Kutilmoqda", fmt(kut), bugunmi ? "natija hali yo'q" : otgan || bugunmi ? "keyingi tekshiruvda" : "hali o'chmagan")}</div>
         ${bugunmi && o.bugun && o.bugun.oldinda != null && kut ? `<div style="font-size:24px;line-height:1.6;color:#C5D6F0">${ochKutIzoh(kut, o.bugun, "<br>")}</div>` : ""}
       </section>
       <section class="blok" style="flex:1;padding:30px 36px;display:flex;flex-direction:column;gap:14px;justify-content:center">
@@ -587,13 +587,15 @@ function chizOch() {
         <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">O'chishi kerak</span><b>${fmt(o.n)}</b></div>
         <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">✓ To'ladi</span><b style="color:${YASHIL}">${fmt(o.t)} <span style="font-size:24px">(${pct(o.t, tc)}%)</span></b></div>
         <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">✕ O'chdi</span><b style="color:${QIZIL}">${fmt(o.c)}</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">↩ O'chib, keyin to'ladi</span><b style="color:${YASHIL}">${fmt(o.q || 0)}</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">Jami saqlab qolindi</span><b style="color:${YASHIL}">${fmt(o.t + (o.q || 0))} <span style="font-size:24px">(${pct(o.t + (o.q || 0), tc)}%)</span></b></div>
         <div style="display:flex;justify-content:space-between;font-size:30px"><span style="color:#C5D6F0">⏳ Kutilmoqda</span><b style="color:${SOTUV}">${fmt(o.k)}</b></div>
-        <div class="bar" style="margin-top:8px"><div style="width:0;background:${YASHIL}" data-w="${pct(o.t, tc)}"></div></div>
+        <div class="bar" style="margin-top:8px"><div style="width:0;background:${YASHIL}" data-w="${pct(o.t + (o.q || 0), tc)}"></div></div>
         ${o.x ? `<div style="font-size:20px;color:${XIRA}">tekshiruv faylida topilmadi: ${fmt(o.x)}</div>` : ""}
       </section>
     </div>
     <section class="blok" style="padding:28px 36px;display:flex;flex-direction:column;gap:14px;min-height:0">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Kunlar Bo'yicha</div><div style="font-size:22px;color:${XIRA}">raqam — o'sha kuni o'chishi kerak bo'lganlar · % — to'laganlar ulushi · kunni bosing</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Kunlar Bo'yicha</div><div style="font-size:22px;color:${XIRA}">raqam — o'sha kuni o'chishi kerak bo'lganlar · % — saqlab qolinganlar (keyin qaytganlar bilan) · kunni bosing</div></div>
       <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;font-size:22px;color:${XIRA};text-align:center">${["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((x) => `<div>${x}</div>`).join("")}</div>
       <div style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;min-height:0">${kal}</div>
     </section>
@@ -707,7 +709,7 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
-    och: { bor: true, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 } }, kecha: { n: 397, t: 301, c: 88 } },
+    och: { bor: true, q: 310, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26), q: Math.round(n * .06) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 } }, kecha: { n: 397, t: 301, c: 88 } },
     nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4, m: { tg: 64, tl: 0, sp: 0, tgT: 0, tlT: 0, spT: 0 },
           t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; })),
