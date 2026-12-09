@@ -299,7 +299,7 @@ function chizBosh() {
         <div style="flex:0 0 50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0">
           ${kichik("Bugun", N("bs", U.bugun), `kecha ${fmt(U.kecha)}`)}
           ${kichik("Oy bo'yicha", N("oj", U.jami), `7 kunda ${fmt(s7)}`)}
-          ${kichik("Active", N("ac", U.active), `bugun +${fmt(U.bugunUlangan)}`, YASHIL)}
+          ${activeKatak(kichik, U, R)}
           ${kichik("Idle", N("id", U.idle), `${fmt(U.puliYoq)} puli yo'q`, SARIQ)}
         </div></div></div>`;
   const nfBlok = `<div class="blok bos" onclick="qismTanla('nofaol')" style="border-color:#1B3F9E;border-radius:32px;padding:34px 40px;display:flex;flex-direction:column;gap:26px">
@@ -426,7 +426,7 @@ function chizSotuv() {
   const maxTop = Math.max(1, ...D.top.map((o) => o.son));
   const hf = haftalar(k), hn = hf.split("</div>").length - 1;
   stage.innerHTML = (YY ? GIRLANDA : "") + tepa("7-bog'lama sotuv", `${oyIzoh()} · ${tm.map((t) => esc(t.nom)).join(", ")}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}`) + `
-  <section style="display:grid;grid-template-columns:1.4fr repeat(5,minmax(0,1fr));gap:24px;flex-shrink:0">
+  <section style="display:grid;grid-template-columns:1.4fr repeat(${R && R.jami ? 6 : 5},minmax(0,1fr));gap:24px;flex-shrink:0">
     <div class="blok kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#0A3A80,#062E66)"};border-color:#1F5FB8">
       <span class="lbl" style="color:#A9DCFF">Oylik reja</span>
       ${R ? `<div style="display:flex;align-items:baseline;gap:18px"><span class="muzB" style="font-size:96px;line-height:1;margin-top:18px"><span class="qor"></span>${N("rf", R.foiz)}%</span><span style="font-size:32px;color:#DCEFFF;white-space:nowrap">${fmt(R.bajarildi)} / ${fmt(R.jami)}</span>${bugunPlus(R.bugun)}</div>
@@ -434,6 +434,7 @@ function chizSotuv() {
     </div>
     <div class="blok kpi"><span class="lbl">Bugun sotuv</span><span class="num">${N("bs", U.bugun)}</span><span class="sub">kecha: ${fmt(U.kecha)}</span></div>
     <div class="blok kpi"><span class="lbl">Bugun ulandi</span><span class="num" style="color:${YASHIL}">${N("bu", U.bugunUlangan)}</span><span class="sub">active bo'ldi</span></div>
+    ${R && R.jami ? (() => { const ar = rejaKerak(R.jami, U.active), af = pct(U.active, R.jami); return `<div class="blok kpi"><span class="lbl">Active rejasi</span><span class="num" style="color:${af >= 80 ? YASHIL : SARIQ}">${N("arf", af)}%</span><span class="sub">${fmt(U.active)} / ${fmt(R.jami)} · ${ar.bajarildi ? "✓" : `kuniga ~${fmt(ar.kuniga)}`}</span></div>`; })() : ""}
     <div class="blok kpi"><span class="lbl">Oxirgi 7 kun</span><span class="num">${N("s7", s7)}</span><span class="sub">${o7 ? `<b style="color:${f7 >= 0 ? YASHIL : QIZIL}">${f7 >= 0 ? "▲" : "▼"} ${Math.abs(f7)}%</b> oldingi 7 kundan` : "sotuv"}</span></div>
     <div class="blok kpi"><span class="lbl">Oy bo'yicha</span><span class="num">${N("oj", U.jami)}</span><span class="sub">active: <b style="color:${YASHIL}">${fmt(U.active)}</b></span></div>
     <div class="blok kpi"><span class="lbl">Idle</span><span class="num" style="color:${SARIQ}">${N("id", U.idle)}</span><span class="sub"><b style="color:${QIZIL}">${fmt(U.puliYoq)}</b> puli yo'q · <b style="color:${SARIQ}">${fmt(U.idle - U.puliYoq)}</b> puli bor</span></div>
@@ -455,7 +456,7 @@ function chizSotuv() {
         ${tm.map((t) => { const h = D.tumanlar.find((x) => x.nom === t.nom) || {}, f = t.reja ? t.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ;
           const qol = t.reja ? t.reja - t.son : 0, ish = rs ? rs.ish : qolganIsh();
           return `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ell" style="font-size:32px;font-weight:800">${esc(t.nom)}</span><span style="font-size:40px;font-weight:900;color:${rang}">${f === null ? "—" : f + "%"}</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ell" style="font-size:32px;font-weight:800">${esc(t.nom)}</span><span style="white-space:nowrap">${t.reja ? `<span style="font-size:22px;font-weight:700;color:${YASHIL};margin-right:14px">active ${pct(h.active || 0, t.reja)}%</span>` : ""}<span style="font-size:40px;font-weight:900;color:${rang}">${f === null ? "—" : f + "%"}</span></span></div>
             <div class="bar"><div style="width:0;background:${rang}" data-w="${t.reja ? Math.min(100, t.son * 100 / t.reja).toFixed(1) : 0}"></div></div>
             <span style="font-size:22px;color:${XIRA}">${t.reja ? `${t.son} / ${t.reja} · ${qol > 0 ? `qoldi <b style="color:#FCA5A5">${qol}</b> · kuniga ~${Math.ceil(qol / Math.max(1, ish))}` : `<b style="color:${YASHIL}">✓ bajarildi</b>`}` : `sotuv: ${fmt(h.jami)}`}</span>
             <span style="font-size:21px;color:${XIRA}">bugun <b style="color:#fff">${D.bugunTuman[t.nom] || 0}</b>${t.bugun ? ` · rejaga <b style="color:${YASHIL}">+${t.bugun}</b>` : ""}${D.ulanganTuman[t.nom] ? ` · <span style="color:${YASHIL}">+${D.ulanganTuman[t.nom]} ulandi</span>` : ""} · active <b style="color:${YASHIL}">${fmt(h.active)}</b> · idle <b style="color:${SARIQ}">${fmt(h.idle)}</b></span></div>`; }).join("")}
@@ -505,7 +506,7 @@ function nfGrafik(tarix, reja, W, H) {
   const vals = kunlar.map((d) => kun[d].a), lo0 = Math.min(...vals), hi0 = Math.max(...vals, reja || 0);
   const pad = Math.max(50, (hi0 - lo0) * .15), lo = Math.floor((lo0 - pad) / 50) * 50, hi = Math.ceil((hi0 + pad) / 50) * 50;
   const T1 = 34, H1 = Math.round((H - 34 - 34 - 30) * .7), y1 = (v) => T1 + H1 - (v - lo) / (hi - lo) * H1, x = (d) => L + (d - .5) * slot;
-  const T2 = T1 + H1 + 30, H2 = H - T2 - 34, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => H2 / 2 * v / mx, o2 = T2 + H2 / 2;
+  const T2 = T1 + H1 + 30, H2 = H - T2 - 34, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => (H2 / 2 - 18) * v / mx, o2 = T2 + H2 / 2;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   for (let d = 1; d <= oxir; d++) if (new Date(sq().y, sq().o - 1, d).getDay() === 0) s += `<rect x="${L + (d - 1) * slot}" y="${T1}" width="${slot}" height="${H - T1 - 30}" fill="#00245A"/>`;
   for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4;
@@ -517,16 +518,34 @@ function nfGrafik(tarix, reja, W, H) {
     s += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="#1B3F9E" opacity=".45"/>`;
     s += `<polyline points="${pts}" fill="none" stroke="${NOFAOL}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
     kunlar.forEach((d, i) => { const so = i === kunlar.length - 1;
-      s += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 11 : 7}" fill="${so ? NOFAOL : "#002052"}" stroke="${NOFAOL}" stroke-width="4"${so ? ` style="filter:drop-shadow(0 0 10px ${NOFAOL})"` : ""}/>`;
-      if (so || kunlar.length <= 12) s += `<text x="${x(d)}" y="${y1(kun[d].a) - 18}" text-anchor="middle" font-size="${so ? 25 : 19}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${fmt(kun[d].a)}</text>`; });
+      s += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 11 : 7}" fill="${so ? NOFAOL : "#002052"}" stroke="${NOFAOL}" stroke-width="4"${so ? ` style="filter:drop-shadow(0 0 10px ${NOFAOL})"` : ""}/>`; });
+    // Yozuvlar ustma-ust chiqmasin: oxirgi kun — o'ngda (joy bo'lsa), qolganlari tepada, tegsa — pastda, baribir tegsa — yashiriladi
+    const band = [], teg = (b) => band.some((q) => b.x1 < q.x2 + 6 && b.x2 > q.x1 - 6 && b.y1 < q.y2 + 2 && b.y2 > q.y1 - 2);
+    const quti = (cx, cy, w, h, anc) => { const x1 = anc === "start" ? cx : anc === "end" ? cx - w : cx - w / 2; return { x1, x2: x1 + w, y1: cy - h, y2: cy }; };
+    kunlar.forEach((d) => band.push({ x1: x(d) - 12, x2: x(d) + 12, y1: y1(kun[d].a) - 12, y2: y1(kun[d].a) + 12 }));   // nuqtalar
+    const tartib = kunlar.slice().reverse();
+    tartib.forEach((d, j) => { const so = j === 0, fs = so ? 25 : 19, w = fmt(kun[d].a).length * fs * .6, cx = x(d), cy = y1(kun[d].a);
+      const var_ = so && cx + 22 + w < W - R ? [[cx + 20, cy + fs * .36, "start"], [cx, cy - 18, "middle"]] : [[cx, cy - 18, "middle"], [cx, cy + 18 + fs * .8, "middle"]];
+      if (!so && kunlar.length > 16) return;
+      for (const [tx, ty, anc] of var_) { const b = quti(tx, ty, w, fs, anc); if (so || !teg(b)) { band.push(b);
+        s += `<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${fmt(kun[d].a)}</text>`; break; } } });
   }
   s += `<line x1="${L}" x2="${W - R}" y1="${o2}" y2="${o2}" stroke="#1A4585" stroke-width="2"/>
     <text x="${L - 14}" y="${T2 + 16}" text-anchor="end" font-size="18" fill="${YASHIL}">+kirdi</text><text x="${L - 14}" y="${T2 + H2}" text-anchor="end" font-size="18" fill="${QIZIL}">−chiqdi</text>`;
   Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2;
-    if (b.k) s += `<rect class="grow" x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="4" fill="${YASHIL}"/>`;
-    if (b.c) s += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="4" fill="${QIZIL}"/>`; });
+    if (b.k) s += `<rect class="grow" x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="4" fill="${YASHIL}"/><text x="${x(d)}" y="${o2 - yb(b.k) - 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${YASHIL}">+${fmt(b.k)}</text>`;
+    if (b.c) s += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="4" fill="${QIZIL}"/><text x="${x(d)}" y="${o2 + yb(b.c) + 15}" text-anchor="middle" font-size="15" font-weight="700" fill="${QIZIL}">−${fmt(b.c)}</text>`; });
   for (let d = 1; d <= oxir; d++) s += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="18" font-weight="${d === sq().k ? 800 : 500}" fill="${d === sq().k ? "#fff" : new Date(sq().y, sq().o - 1, d).getDay() === 0 ? QIZIL : "#5F7AA3"}">${d}</text>`;
   return s + "</svg>";
+}
+// Active rejasi = sotuv rejasi (oyda nechta sotilsa, shuncha active bo'lishi kerak)
+function activeKatak(kichik, U, R) {
+  if (!R || !R.jami) return kichik("Active", N("ac", U.active), `bugun +${fmt(U.bugunUlangan)}`, YASHIL);
+  const rk = rejaKerak(R.jami, U.active), f = pct(U.active, R.jami);
+  return `<div class="ichki"><span class="ell tc" style="font-size:22px;color:${XIRA}">Active rejasi · <b style="color:${f >= 80 ? YASHIL : SARIQ}">${f}%</b></span>
+    <span style="font-size:60px;font-weight:900;line-height:1.05;white-space:nowrap;color:${YASHIL}">${N("ac", U.active)}<span style="font-size:28px;color:${XIRA};font-weight:700"> / ${fmt(R.jami)}</span></span>
+    <div class="bar" style="height:8px;margin:2px 0 4px"><div style="width:0;background:${YASHIL}" data-w="${Math.min(100, f)}"></div></div>
+    <span class="ell" style="font-size:20px;color:${XIRA}">bugun +${fmt(U.bugunUlangan)} · ${rk.bajarildi ? `<b style="color:${YASHIL}">✓ bajarildi</b>` : `kuniga ~${fmt(rk.kuniga)}`}</span></div>`;
 }
 // Bosh ekran: Nofaol blokidagi "O'chadiganlar" katagi (bosilsa — O'chadiganlar ekrani)
 function ochBugunHol() {
