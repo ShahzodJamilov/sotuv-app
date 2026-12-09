@@ -160,11 +160,14 @@ function halqa(foiz, size = 120, stroke = 12, rang = "#10B981", fon = "#EEF1F6")
 function sanaQism() { const [k, o, y] = D.sana.split(".").map(Number); return { k, o, y }; }
 const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 function haftaKuni(d) { const { o, y } = sanaQism(); return new Date(y, o - 1, d).getDay(); }
+// Rasmiy bayram/dam olish kunlari (yakshanbadan tashqari) — Apps Script, TV va bot bilan bir xil
+const DAM_KUNLAR = ["01.01", "08.03", "21.03", "09.05", "01.09", "01.10", "08.12", "31.12"];
+function ishKuni(y, o, d) { return new Date(y, o - 1, d).getDay() !== 0 && !DAM_KUNLAR.includes(`${String(d).padStart(2, "0")}.${String(o).padStart(2, "0")}`); }
 function qolganIshKuni() { const { k, o, y } = sanaQism(); const oxir = new Date(y, o, 0).getDate(); let n = 0;
-  for (let d = k + 1; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++; return n; }
+  for (let d = k + 1; d <= oxir; d++) if (ishKuni(y, o, d)) n++; return n; }
 // Bugun ham ish kuni (yakshanba emas) bo'lsa — kun tugamagan, rejaga hali sotish mumkin: "qolgan kunlar" ga bugun ham kiradi
 function qolganKun() { const { k, o, y } = sanaQism(); return new Date(y, o, 0).getDate() - k + 1; }  // nofaol: yakshanba ham
-function bugunIsh() { const { k, o, y } = sanaQism(); return new Date(y, o - 1, k).getDay() !== 0 ? 1 : 0; }
+function bugunIsh() { const { k, o, y } = sanaQism(); return ishKuni(y, o, k) ? 1 : 0; }
 function kunMatni(n) { return n === 1 ? "bugun oxirgi ish kuni" : `${n} ish kuni qoldi`; }
 
 // ---------- Kunlik grafik: har ustun ustida son, ostida sana va hafta kuni; yakshanbalar ajratilgan
@@ -378,8 +381,9 @@ function sahifaBugun() {
 // ---------- Prognoz: yangi sotuvlar (rejaga kiradigan ulushi bilan) + puli yo'qlarning 70–80% to'lovi
 function prognoz(R, U) {
   const ish = R.ishKunlari ?? qolganIshKuni(), surat = R.surat ?? U.ortacha ?? 0, pY = R.puliYoq || 0;
-  const asos = R.bajarildi + Math.round(surat * ish * R.bajarildi / Math.max(1, U.jami));
-  return { ish, qol: ish + bugunIsh(), surat, puliYoq: pY, asos, past: asos + Math.round(pY * 0.7), yuqori: asos + Math.round(pY * 0.8) };
+  const rs = R.rejaSurat ?? surat * R.bajarildi / Math.max(1, U.jami);   // rejaga kirish sur'ati (puli bilan)
+  const asos = R.bajarildi + Math.round(rs * ish);
+  return { ish, qol: ish + bugunIsh(), surat, rs: Math.round(rs), puliYoq: pY, asos, past: asos + Math.round(pY * 0.7), yuqori: asos + Math.round(pY * 0.8) };
 }
 
 // ---------- Admin: Reja
@@ -408,7 +412,7 @@ function sahifaReja() {
       <div style="position:absolute;top:0;height:14px;left:${Math.min(100, progF)}%;width:${Math.max(0, Math.min(100, pct(P.yuqori, R.jami)) - Math.min(100, progF))}%;background:repeating-linear-gradient(45deg,#6EE7B7 0 4px,#D1FAE5 4px 8px)"></div>
       <div style="position:absolute;top:-2px;bottom:-2px;left:calc(100% - 2px);width:2px;background:#0F172A"></div></div>
     <div class="row xs muted" style="flex-wrap:wrap;gap:12px;margin-top:8px"><span><span class="dot" style="background:var(--green)"></span>bajarildi</span><span><span class="dot" style="background:#A7F3D0"></span>yangi sotuvlar</span><span><span class="dot" style="background:#6EE7B7"></span>puli yo'qlar to'lovi (${P.puliYoq} ta)</span></div>
-    <p class="small" style="margin:10px 0 0;color:var(--soft)">Oxirgi ish kunlaridagi sur'at: kuniga ~${P.surat} sotuv (rejaga kiradigani ~${Math.round(P.surat * R.bajarildi / Math.max(1, U.jami))}), ${kunMatni(P.qol)}. Oy oxirida xodimlar puli yo'q abonentlardan to'lov yig'adi — odatda 70–80% to'laydi.</p>
+    <p class="small" style="margin:10px 0 0;color:var(--soft)">Oy boshidan rejaga kirish sur'ati (puli bilan, yakshanba va bayramsiz): kuniga ~${P.rs}, ${kunMatni(P.qol)}. Oy oxirida xodimlar puli yo'q abonentlardan to'lov yig'adi — odatda 70–80% to'laydi.</p>
     <div class="xs muted" style="margin-top:8px">Rejaga shu oy shartnomalari kiradi: active + 💰 puli bor idle (${R.puliBor} ta).${R.oldingiOy ? ` Oldingi oy shartnomalari (${R.oldingiOy} ta) kirmaydi.` : ""}${Object.keys(R.tashqari || {}).length ? " Rejadan tashqari tariflar: " + Object.entries(R.tashqari).map(([k, v]) => esc(k) + " " + v).join(", ") + "." : ""}</div></section>`;
   // Active rejasi = sotuv rejasi (oyda nechta sotilsa, shuncha active bo'lishi kerak)
   const aq = Math.max(0, R.jami - U.active), af = pct(U.active, R.jami);
