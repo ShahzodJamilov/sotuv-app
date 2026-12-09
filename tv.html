@@ -117,9 +117,12 @@ const N = (key, v) => `<span data-k="${key}" data-n="${Number(v) || 0}">${fmt(ES
 
 // ---- Rejaga chiqish uchun: qancha qoldi va qolgan ish kunlarida kuniga qancha kerak
 // Ish kunlari: bugundan (kun tugamagan) oy oxirigacha, yakshanbalarsiz.
+// Rasmiy bayram/dam olish kunlari (yakshanbadan tashqari) — Apps Script va bot bilan bir xil
+const DAM_KUNLAR = ["01.01", "08.03", "21.03", "09.05", "01.09", "01.10", "08.12", "31.12"];
+function ishKuni(y, o, d) { return new Date(y, o - 1, d).getDay() !== 0 && !DAM_KUNLAR.includes(`${String(d).padStart(2, "0")}.${String(o).padStart(2, "0")}`); }
 function qolganIsh() {
   const { k, o, y } = sq(), oxir = new Date(y, o, 0).getDate(); let n = 0;
-  for (let d = k; d <= oxir; d++) if (new Date(y, o - 1, d).getDay() !== 0) n++;
+  for (let d = k; d <= oxir; d++) if (ishKuni(y, o, d)) n++;
   return n;
 }
 // Nofaol (bog'lama AAB) uchun — bugundan oy oxirigacha barcha kunlar, yakshanba ham (bot va ilova bilan bir xil)
@@ -408,11 +411,19 @@ function kerakQuti(rk, birlik, solishtir, solMatn, qoshimcha) {
 }
 // "Bugun +": bugun rejaga qo'shilganlar (bugungi active/puli bor sotuvlar va bugun to'lov qilgan "puli yo'q"lar)
 function bugunPlus(n) { return n ? ` <span style="font-size:22px;font-weight:800;color:#0B3B2A;background:${YASHIL};border-radius:999px;padding:4px 14px;white-space:nowrap;vertical-align:6px">bugun +${fmt(n)}</span>` : ""; }
-// Sotuv prognozi (ilova va bot bilan bir xil): sur'at — oxirgi 10 ish kunining o'rtachasi (bugunsiz), rejaga kiradigan
-// ulushi — bajarildi / oy sotuvlari; prognoz = bajarildi + sur'at × qolgan ish kunlari (ertadan) × ulush
-function rejaSurat(R, U) { return Math.round((R.surat ?? U.ortacha ?? 0) * R.bajarildi / Math.max(1, U.jami)); }
+// Sotuv prognozi (ilova va bot bilan bir xil): sur'at — oy boshidan rejaga kirganlar (puli bilan) ÷ o'tgan ish kunlari
+// (bugun ham; yakshanba/bayramsiz); prognoz = bajarildi + sur'at × qolgan ish kunlari (ertadan)
+function rejaSurat(R, U) { return R.rejaSurat != null ? Math.round(R.rejaSurat) : Math.round((R.surat ?? U.ortacha ?? 0) * R.bajarildi / Math.max(1, U.jami)); }
+// Bugun rejaga kirganlar (bugungi puli bor/active + oldingi kun sotilib, puli bugun tushganlar) — kuniga kerak bilan
+function bugunRejaQator(R, rk) {
+  if (!rk || rk.bajarildi || R.bugun == null) return "";
+  const ok = R.bugun >= rk.kuniga;
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed #1F5FB8;padding-top:8px">
+      <span style="font-size:22px;color:#C5D6F0">Bugun rejaga kirdi</span>
+      <b style="font-size:26px;white-space:nowrap;color:${ok ? YASHIL : SARIQ}">+${fmt(R.bugun)} ${ok ? "✓" : `· yana ${fmt(rk.kuniga - R.bugun)}`}</b></div>`;
+}
 function prognozQator(R, U) {
-  const ish = R.ishKunlari ?? Math.max(0, qolganIsh() - 1), asos = R.bajarildi + Math.round((R.surat ?? U.ortacha ?? 0) * ish * R.bajarildi / Math.max(1, U.jami));
+  const ish = R.ishKunlari ?? Math.max(0, qolganIsh() - 1), asos = R.bajarildi + Math.round((R.rejaSurat ?? (R.surat ?? U.ortacha ?? 0) * R.bajarildi / Math.max(1, U.jami)) * ish);
   if (R.bajarildi >= R.jami) return "";
   return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed #1F5FB8;padding-top:8px">
       <span style="font-size:22px;color:#C5D6F0">🔮 Hozirgi sur'atda oy oxiriga</span>
@@ -471,7 +482,7 @@ function chizSotuv() {
               <div class="bar" style="height:7px;margin-top:6px"><div style="width:0;background:${i < 3 ? MEDAL[i][1] : "#1F5FB8"}" data-w="${(o.son * 100 / maxTop).toFixed(0)}"></div></div></div>
             <span style="font-size:30px;font-weight:900;width:60px;text-align:right">${o.son}</span></div>`).join("")}
       </div>
-      ${R ? kerakQuti(rs, "sotuv", rejaSurat(R, U), `Rejaga kiradigan sur'at: ~${rejaSurat(R, U)} / kun`, prognozQator(R, U)) : ""}
+      ${R ? kerakQuti(rs, "sotuv", rejaSurat(R, U), `O'rtacha rejaga kirish: ~${rejaSurat(R, U)} / kun`, bugunRejaQator(R, rs) + prognozQator(R, U)) : ""}
     </section>
   </div>
   ${YY ? poyezd(D.oxirgi, U.bugun) : lenta()}`;
@@ -722,7 +733,7 @@ function demo() {
   const tm = ["Tuman A", "Tuman B", "Tuman C"];
   return { ok: true, vaqt: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }), oy: "Noyabr 2026", sana: "28.11.2026", sbms: "27.11.2026 20:28",
     umumiy: { jami: 412, active: 330, idle: 82, puliYoq: 40, bugun: k[k.length - 1], kecha: 21, bugunUlangan: 9, ortacha: 18, kunlik: k, oldingiActive: 12 },
-    reja: { jami: 450, bajarildi: 352, foiz: 78, qolgan: 98, puliBor: 30, puliYoq: 38, ishKunlari: 2, surat: 21.4, bugun: 12, bugunEski: 3,
+    reja: { jami: 450, bajarildi: 352, foiz: 78, qolgan: 98, puliBor: 30, puliYoq: 38, ishKunlari: 2, surat: 21.4, rejaSurat: 17.6, bugun: 12, bugunEski: 3,
       tumanlar: [{ nom: tm[0], reja: 210, son: 178, foiz: 85, bugun: 5 }, { nom: tm[1], reja: 70, son: 62, foiz: 89, bugun: 2 }, { nom: tm[2], reja: 170, son: 112, foiz: 66, bugun: 5 }] },
     tumanlar: [{ nom: tm[0], jami: 200, active: 165, idle: 35, puliYoq: 15 }, { nom: tm[1], jami: 70, active: 62, idle: 8, puliYoq: 4 }, { nom: tm[2], jami: 142, active: 103, idle: 39, puliYoq: 21 }],
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
