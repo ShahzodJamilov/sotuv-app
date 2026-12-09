@@ -534,6 +534,13 @@ function ochBugunHol() {
   const t = b.t ?? q.t, c = b.c ?? q.c;
   return { n: b.n || 0, t, c, k: b.k ?? Math.max(0, (b.n || 0) - t - c), oldinda: b.oldinda, keyingi: b.keyingi || "" };
 }
+// Bugungi "kutilmoqda" izohi: hali oldinda / vaqti o'tgan (natija keyingi tekshiruvda)
+function ochKutIzoh(kut, b, sep) {
+  const otdi = Math.max(0, kut - (b.oldinda || 0)), q = [];
+  if (b.oldinda) q.push(`⏳ ${fmt(b.oldinda)} tasi hali oldinda${b.keyingi ? ` · keyingisi ${esc(b.keyingi)}` : ""}`);
+  if (otdi) q.push(`⏱ ${fmt(otdi)} tasining vaqti o'tdi · natija keyingi tekshiruvda`);
+  return q.join(sep) || "hammasi tekshirildi";
+}
 function ochKatak() {
   if (!D.och || !D.och.bor) return `<div class="ichki"><span class="ell tc" style="font-size:22px;color:${XIRA}">⏳ O'chadiganlar</span><span style="font-size:60px;font-weight:900;line-height:1.05;color:${XIRA}">—</span><span class="ell" style="font-size:20px;color:${XIRA}">ro'yxat yuklanmagan</span></div>`;
   const h = ochBugunHol();
@@ -572,7 +579,8 @@ function chizOch() {
           ${bugunmi ? "" : `<span onclick="ochKun(${K})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← bugunga qaytish</span>`}</div>
         <div style="display:flex;align-items:baseline;gap:20px"><span class="muzB" style="font-size:150px;line-height:1"><span class="qor"></span>${N("ochn" + tan, q.n)}</span><span style="font-size:32px;color:#C5D6F0">ta abonent</span></div>
         ${bugunmi && Object.keys(tm).length ? `<div style="display:flex;gap:14px;flex-wrap:wrap">${Object.keys(tm).map((t) => `<span style="font-size:24px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.08)">${esc(t)} · <b>${fmt(tm[t])}</b></span>`).join("")}</div>` : ""}
-        <div style="display:flex;gap:18px">${katak(YASHIL, "✓ To'ladi", fmt(q.t), q.t + q.c ? `${pct(q.t, q.t + q.c)}% saqlab qolindi` : "qoldi")}${katak(QIZIL, "✕ O'chdi", fmt(q.c), "AAB'dan chiqdi")}${katak(SOTUV, "⏳ Kutilmoqda", fmt(kut), bugunmi && o.bugun && o.bugun.keyingi ? `${fmt(o.bugun.oldinda)} tasi oldinda · keyingisi ${esc(o.bugun.keyingi)}` : otgan || bugunmi ? "keyingi tekshiruvda" : "hali o'chmagan")}</div>
+        <div style="display:flex;gap:18px">${katak(YASHIL, "✓ To'ladi", fmt(q.t), q.t + q.c ? `${pct(q.t, q.t + q.c)}% saqlab qolindi` : "qoldi")}${katak(QIZIL, "✕ O'chdi", fmt(q.c), "AAB'dan chiqdi")}${katak(SOTUV, "⏳ Kutilmoqda", fmt(kut), bugunmi ? "natija hali yo'q" : otgan || bugunmi ? "keyingi tekshiruvda" : "hali o'chmagan")}</div>
+        ${bugunmi && o.bugun && o.bugun.oldinda != null && kut ? `<div style="font-size:24px;line-height:1.6;color:#C5D6F0">${ochKutIzoh(kut, o.bugun, "<br>")}</div>` : ""}
       </section>
       <section class="blok" style="flex:1;padding:30px 36px;display:flex;flex-direction:column;gap:14px;justify-content:center">
         <span class="lbl">Oy bo'yicha</span>
