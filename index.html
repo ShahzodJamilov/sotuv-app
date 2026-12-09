@@ -683,8 +683,9 @@ async function ochKunTanla(d) {
     const demo = new URLSearchParams(location.search).has("demo");
     const r = demo ? { ok: true, rows: (D.och.rows || []).map((x) => [x[0], x[1], x[2], x[3], x[4], x[5], d < k ? (x[1].endsWith("1") ? "o'chdi" : "to'ladi") : "kutilmoqda"]) }
       : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app_och", initData: tg.initData, kun: d }) })).json();
+    if (OCH.kun !== d) return;  // shu orada boshqa kun tanlangan — eski javobni tashlaymiz
     OCH.rows = r.ok ? r.rows || [] : [];
-  } catch (e) { OCH.rows = []; }
+  } catch (e) { if (OCH.kun !== d) return; OCH.rows = []; }
   OCH.yuk = false; if (TAB === "nf_och") chiz();
 }
 function sahifaNfOch() {
@@ -693,14 +694,14 @@ function sahifaNfOch() {
   const o = D.och, { k: K, o: O, y: Y } = sanaQism(), b = o.bugun || {}, tmB = b.tumanlar || {};
   if (!OCH.kun) { OCH.kun = K; OCH.rows = o.rows || []; }
   const tc = (o.t || 0) + (o.c || 0);
-  h += `<section class="card fade"><div class="between"><div class="lbl">⏳ Bugun O'chadi</div><span class="tag t-or">30 kuni tugaydi</span></div>
-    <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:#B45309" data-n="${b.n || 0}">0</div><div class="small muted">ta abonent</div></div>
-    <div class="row xs" style="flex-wrap:wrap;gap:8px;margin-top:8px">${Object.keys(tmB).map((t) => `<span class="tag t-gy">${esc(t)} · <b>${tmB[t]}</b></span>`).join("")}</div>
-    <div class="grid3" style="margin-top:14px">
-      <div><div class="num" style="font-size:22px;color:var(--green2)">${fmt(o.t || 0)}</div><div class="xs muted">To'ladi (${pct(o.t || 0, tc)}%)</div></div>
-      <div><div class="num" style="font-size:22px;color:var(--red)">${fmt(o.c || 0)}</div><div class="xs muted">O'chdi</div></div>
-      <div><div class="num" style="font-size:22px;color:var(--blue)">${fmt(o.k || 0)}</div><div class="xs muted">Kutilmoqda</div></div></div>
-    <div class="xs muted" style="margin-top:10px">Oy bo'yicha ${fmt(o.n || 0)} ta · ro'yxat ${esc(o.yuklangan || "")} da yuklangan${o.x ? ` · tekshiruv faylida topilmadi: ${fmt(o.x)}` : ""}</div></section>`;
+  const OYN = String(D.oy).split(" ")[0].toLowerCase(), tk = OCH.kun, q = (o.kunlar || [])[tk - 1] || { n: 0, t: 0, c: 0 }, kut = Math.max(0, q.n - q.t - q.c);
+  const uch = (v, rang, nom) => `<div><div class="num" style="font-size:22px;color:${rang}">${fmt(v)}</div><div class="xs muted">${nom}</div></div>`;
+  h += `<section class="card fade"><div class="between"><div class="lbl">${tk === K ? "⏳ Bugun O'chadi" : `📅 ${tk}-${esc(OYN)} ${tk < K ? "o'chishi kerak edi" : "o'chadi"}`}</div>
+      ${tk === K ? `<span class="tag t-or">30 kuni tugaydi</span>` : `<button type="button" class="tag t-gy" style="border:0;font:inherit;cursor:pointer" onclick="ochKunTanla(${K})">← Bugun</button>`}</div>
+    <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:#B45309" data-n="${tk === K ? b.n || 0 : q.n}">0</div><div class="small muted">ta abonent</div></div>
+    ${tk === K ? `<div class="row xs" style="flex-wrap:wrap;gap:8px;margin-top:8px">${Object.keys(tmB).map((t) => `<span class="tag t-gy">${esc(t)} · <b>${tmB[t]}</b></span>`).join("")}</div>` : ""}
+    <div class="grid3" style="margin-top:14px">${uch(q.t, "var(--green2)", `✅ To'ladi${q.t + q.c ? ` (${pct(q.t, q.t + q.c)}%)` : ""}`)}${uch(q.c, "var(--red)", "❌ O'chdi")}${uch(kut, "var(--blue)", "⏳ Kutilmoqda")}</div>
+    <div class="xs muted" style="margin-top:10px">Oy bo'yicha: ${fmt(o.n || 0)} ta · to'ladi ${fmt(o.t || 0)} (${pct(o.t || 0, tc)}%) · o'chdi ${fmt(o.c || 0)} · kutilmoqda ${fmt(o.k || 0)}<br>Ro'yxat ${esc(o.yuklangan || "")} da yuklangan${o.x ? ` · tekshiruv faylida topilmadi: ${fmt(o.x)}` : ""}</div></section>`;
   // Kalendar: har kuni o'chadiganlar soni, o'tgan kunlarda — to'laganlar ulushi
   const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7, kunlar = o.kunlar || [];
   let kal = ""; for (let i = 0; i < bosh; i++) kal += "<div></div>";
