@@ -700,7 +700,8 @@ function sahifaNfOch() {
       ${tk === K ? `<span class="tag t-or">30 kuni tugaydi</span>` : `<button type="button" class="tag t-gy" style="border:0;font:inherit;cursor:pointer" onclick="ochKunTanla(${K})">← Bugun</button>`}</div>
     <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:#B45309" data-n="${tk === K ? b.n || 0 : q.n}">0</div><div class="small muted">ta abonent</div></div>
     ${tk === K ? `<div class="row xs" style="flex-wrap:wrap;gap:8px;margin-top:8px">${Object.keys(tmB).map((t) => `<span class="tag t-gy">${esc(t)} · <b>${tmB[t]}</b></span>`).join("")}</div>` : ""}
-    <div class="grid3" style="margin-top:14px">${uch(q.t, "var(--green2)", `✅ To'ladi${q.t + q.c ? ` (${pct(q.t, q.t + q.c)}%)` : ""}`)}${uch(q.c, "var(--red)", "❌ O'chdi")}${uch(kut, "var(--blue)", tk === K && b.keyingi ? `⏳ Kutilmoqda · ${fmt(b.oldinda)} tasi oldinda, keyingisi ${esc(b.keyingi)}` : "⏳ Kutilmoqda")}</div>
+    <div class="grid3" style="margin-top:14px">${uch(q.t, "var(--green2)", `✅ To'ladi${q.t + q.c ? ` (${pct(q.t, q.t + q.c)}%)` : ""}`)}${uch(q.c, "var(--red)", "❌ O'chdi")}${uch(kut, "var(--blue)", "⏳ Kutilmoqda")}</div>
+    ${tk === K && b.oldinda != null && kut ? `<div class="xs" style="margin-top:10px;line-height:1.6">${b.oldinda ? `⏳ <b>${fmt(b.oldinda)}</b> tasi hali oldinda${b.keyingi ? ` · keyingisi <b>${esc(b.keyingi)}</b>` : ""}<br>` : ""}${kut - b.oldinda > 0 ? `<span style="color:#B45309">⏱ <b>${fmt(kut - b.oldinda)}</b> tasining vaqti o'tdi · natija keyingi tekshiruvda</span>` : ""}</div>` : ""}
     <div class="xs muted" style="margin-top:10px">Oy bo'yicha: ${fmt(o.n || 0)} ta · to'ladi ${fmt(o.t || 0)} (${pct(o.t || 0, tc)}%) · o'chdi ${fmt(o.c || 0)} · kutilmoqda ${fmt(o.k || 0)}<br>Ro'yxat ${esc(o.yuklangan || "")} da yuklangan${o.x ? ` · tekshiruv faylida topilmadi: ${fmt(o.x)}` : ""}</div></section>`;
   // Kalendar: har kuni o'chadiganlar soni, o'tgan kunlarda — to'laganlar ulushi
   const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7, kunlar = o.kunlar || [];
@@ -876,7 +877,7 @@ function demoMalumot(sana) {
           k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), o: Object.values(t).reduce((a, q) => a + q[4], 0), t }; }).filter(Boolean);
       return { bor: true, reja: 16000, tarix, rows };
     })(),
-    och: { bor: true, oy: "2026-11", yuklangan: "01.11.2026 09:10", n: 12400, t: 6900, c: 2100, x: 19, k: 3400, bugun: { n: 412, tumanlar: { [tm[0]]: 170, [tm[1]]: 150, [tm[2]]: 92 } },
+    och: { bor: true, oy: "2026-11", yuklangan: "01.11.2026 09:10", n: 12400, t: 6900, c: 2100, x: 19, k: 3400, bugun: { n: 412, oldinda: 230, keyingi: "09:40", tumanlar: { [tm[0]]: 170, [tm[1]]: 150, [tm[2]]: 92 } },
       kecha: { n: 397, t: 301, c: 88 }, kunlar: Array.from({ length: 30 }, (_, i) => { const n = 300 + (i * 37) % 280; return i < 26 ? { n, t: Math.round(n * .74), c: Math.round(n * .24) } : { n, t: 0, c: 0 }; }),
       rows: Array.from({ length: 40 }, (_, i) => [("0" + (8 + i % 14)).slice(-2) + ":" + ("0" + (i * 7) % 60).slice(-2), "b0000" + (4100000 + i * 913), tm[i % 3], "HAMMASI BIRGA " + (1 + i % 3), "Namuna Abonent " + (i + 1), String(901000000 + i * 7771), i % 9 === 0 ? "AAB emas" : "kutilmoqda"]).sort() } };
 }
