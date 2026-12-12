@@ -586,7 +586,8 @@ function ochKatak() {
 }
 
 // ================= 💤 IDLE: shu oy sotilgan, lekin hali active bo'lmaganlar (puli bor / puli yo'q)
-let IDLE_T = 0;
+let IDLE_Y = 0;   // ro'yxat qayerga surilgani (yangilanganda saqlanadi)
+function idleSur(n) { const ro = document.getElementById("idleRo"); if (ro) { ro.scrollBy({ top: n * 63, behavior: "smooth" }); } }
 function chizIdle() {
   const I = D.idle, U = D.umumiy;
   if (!I || I.xato || I.n == null) {
@@ -602,11 +603,16 @@ function chizIdle() {
       <span class="ell">${esc(r[2])}</span><span class="ell" style="color:#C5D6F0">${esc(qisqa(r[3]))}</span><span class="ell" style="font-family:monospace">${esc(r[4] || "—")}</span>
       <span style="text-align:center">${r[5] ? "❌" : "💰"}</span></div>`;
   stage.innerHTML = tepa("Idle abonentlar", `${oyIzoh()} · sotilgan, lekin hali active emas`) + `
-  <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;flex-shrink:0">
+  <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.35fr;gap:24px;flex-shrink:0">
     ${kpi("Jami idle", N("idn", I.n), `oy sotuvlari: ${fmt(U.jami)} · ${pct(I.n, Math.max(1, U.jami))}%`, SARIQ)}
     ${kpi("💰 Puli bor", N("idb", pb), "to'lagan, ulash kerak", YASHIL)}
     ${kpi("❌ Puli yo'q", N("idp", I.p), "to'lov qilishi kerak", QIZIL)}
     ${kpi("O'rtacha kutish", `${String(I.ortacha).replace(".", ",")}<span style="font-size:36px"> kun</span>`, "sotuvdan beri", SOTUV)}
+    ${(() => { const g = [["0–2 kun", 0, 2, "#fff"], ["3–7 kun", 3, 7, SARIQ], ["8–30 kun", 8, 1e9, QIZIL]].map(([nom, a, b, rang]) => {
+        const q = rw.filter((r) => r[1] >= a && r[1] <= b), p = q.filter((r) => r[5]).length; return { nom, rang, n: q.length, p }; });
+      return `<div class="blok kpi" style="gap:10px"><span class="lbl">Necha kundan beri idle</span>${g.map((x) => `<div style="display:grid;grid-template-columns:150px 80px 1fr;align-items:baseline;gap:12px">
+        <span style="font-size:24px;color:#C5D6F0">${x.nom}</span><b style="font-size:38px;color:${x.rang}">${x.n}</b>
+        <span style="font-size:22px;color:#C5D6F0">💰 <b style="color:${YASHIL}">${x.n - x.p}</b> · ❌ <b style="color:${QIZIL}">${x.p}</b></span></div>`).join("")}</div>`; })()}
   </section>
   <div style="flex:1;display:grid;grid-template-columns:560px 720px minmax(0,1fr);gap:28px;min-height:0">
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;gap:22px;min-height:0">
@@ -625,20 +631,17 @@ function chizIdle() {
         <b style="text-align:right;font-size:30px;color:${SARIQ}">${o.n}</b></div>`).join("")}
     </section>
     <section class="blok" style="padding:24px 28px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><div class="sarl">Eng uzoq kutayotganlar</div><span style="font-size:20px;color:${XIRA}">${fmt(I.n)} tadan ${Math.min(rw.length, 200)} tasi</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sarl">Eng uzoq kutayotganlar</div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="font-size:20px;color:${XIRA}">${fmt(rw.length)} ta</span>
+          <button type="button" onclick="idleSur(-5)" style="font:inherit;font-size:26px;width:64px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer">▲</button>
+          <button type="button" onclick="idleSur(5)" style="font:inherit;font-size:26px;width:64px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer">▼</button></div></div>
       <div style="display:grid;grid-template-columns:110px 120px 1fr 1.3fr 230px 60px;gap:14px;font-size:19px;color:${XIRA};padding:0 4px 6px">
         <span>Sana</span><span>Kutmoqda</span><span>Tuman</span><span>Operator</span><span>Login</span><span>Pul</span></div>
-      <div id="idleRo" style="flex:1;min-height:0;overflow:hidden"><div id="idleIch">${rw.map(qator).join("")}</div></div>
+      <div id="idleRo" onscroll="IDLE_Y=this.scrollTop" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;touch-action:pan-y"><div id="idleIch">${rw.map(qator).join("")}</div></div>
     </section>
   </div>`;
   jonlantir();
-  // ro'yxat sig'masa — sekin aylanadi
-  clearInterval(IDLE_T);
-  const ro = document.getElementById("idleRo"), ich = document.getElementById("idleIch");
-  if (ro && ich && ich.scrollHeight > ro.clientHeight + 10) {
-    ich.innerHTML += ich.innerHTML; let y = 0; const h = ich.scrollHeight / 2;
-    IDLE_T = setInterval(() => { if (QISM !== "idle") return clearInterval(IDLE_T); y = (y + 1) % h; ro.scrollTop = y; }, 40);
-  }
+  const ro = document.getElementById("idleRo"); if (ro) ro.scrollTop = IDLE_Y;   // qo'lda surilgan joy saqlanadi
 }
 
 // ================= ➕ AAB'GA QO'SHILGANLAR: har kuni qayerdan kelgani (yangi sotuv / saqlab qolindi / qaytdi / oldingi nofaol)
