@@ -98,7 +98,7 @@ let D = null, ESKI = {}, aloqa = true;
 const SOTUV = "#2FA8FF", NOFAOL = "#6F9BFF", YASHIL = "#4ADE80", QIZIL = "#F87171", SARIQ = "#FBBF24", XIRA = "#9DB4D8";
 
 // Ekran: "bosh" (asosiy), "sotuv" yoki "nofaol" (?qism=... yoki ekrandagi bloklar/tugmalar; tanlov shu brauzerda eslab qolinadi)
-const QISMLAR = ["bosh", "sotuv", "nofaol", "och", "kirim"];
+const QISMLAR = ["bosh", "sotuv", "idle", "nofaol", "och", "kirim"];
 let QISM = (() => { const q = Q.get("qism"); if (QISMLAR.includes(q)) return q;
   try { const s = localStorage.getItem("tvQism"); return QISMLAR.includes(s) ? s : "bosh"; } catch (e) { return "bosh"; } })();
 function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
@@ -223,7 +223,7 @@ function qorYogsin() {
 qorYogsin();
 function yyAlmashtir() { YY = !YY; document.body.classList.toggle("yy", YY); if (D) chiz(); }
 document.body.insertAdjacentHTML("beforeend", `<button id="yyTugma" title="Yangi yil rejimi" onclick="yyAlmashtir()">🎄<i></i></button>`);
-document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="bosh" onclick="qismTanla('bosh')">🏠 Bosh</button><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button><button type="button" data-q="och" onclick="qismTanla('och')">⏳ O'chadigan</button><button type="button" data-q="kirim" onclick="qismTanla('kirim')">➕ Qo'shilgan</button></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="bosh" onclick="qismTanla('bosh')">🏠 Bosh</button><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="idle" onclick="qismTanla('idle')">💤 Idle</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button><button type="button" data-q="och" onclick="qismTanla('och')">⏳ O'chadigan</button><button type="button" data-q="kirim" onclick="qismTanla('kirim')">➕ Qo'shilgan</button></div>`);
 qismTugma();
 
 function lenta() {
@@ -278,6 +278,7 @@ function tantanaTekshir() {
 function chiz() {
   if (QISM === "och") return chizOch();
   if (QISM === "kirim") return chizKirim();
+  if (QISM === "idle") return chizIdle();
   if (QISM === "nofaol") return chizNf();
   if (QISM === "sotuv") return chizSotuv();
   return chizBosh();
@@ -307,7 +308,7 @@ function chizBosh() {
           ${kichik("Bugun", N("bs", U.bugun), `kecha ${fmt(U.kecha)}`)}
           ${kichik("Oy bo'yicha", N("oj", U.jami), `7 kunda ${fmt(s7)}`)}
           ${activeKatak(kichik, U, R)}
-          ${kichik("Idle", N("id", U.idle), `${fmt(U.puliYoq)} puli yo'q`, SARIQ)}
+          ${kichik("Idle", N("id", U.idle), `${fmt(U.puliYoq)} puli yo'q`, SARIQ).replace('<div class="ichki">', `<div class="ichki" onclick="event.stopPropagation();qismTanla('idle')" style="cursor:pointer">`).replace(">Idle<", ">Idle <b style=\"color:${SOTUV}\">→</b><")}
         </div></div></div>`;
   const nfBlok = `<div class="blok bos" onclick="qismTanla('nofaol')" style="border-color:#1B3F9E;border-radius:32px;padding:34px 40px;display:flex;flex-direction:column;gap:26px">
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:40px;font-weight:800;color:#A3BDFF">Nofaol · AAB</span><span style="font-size:24px;font-weight:700;color:#A3BDFF">Batafsil →</span></div>
@@ -452,7 +453,7 @@ function chizSotuv() {
     ${R && R.jami ? (() => { const ar = rejaKerak(R.jami, U.active), af = pct(U.active, R.jami); return `<div class="blok kpi"><span class="lbl">Active rejasi</span><span class="num" style="color:${af >= 80 ? YASHIL : SARIQ}">${N("arf", af)}%</span><span class="sub">${fmt(U.active)} / ${fmt(R.jami)} · ${ar.bajarildi ? "✓" : `kuniga ~${fmt(ar.kuniga)}`}</span></div>`; })() : ""}
     <div class="blok kpi"><span class="lbl">Oxirgi 7 kun</span><span class="num">${N("s7", s7)}</span><span class="sub">${o7 ? `<b style="color:${f7 >= 0 ? YASHIL : QIZIL}">${f7 >= 0 ? "▲" : "▼"} ${Math.abs(f7)}%</b> oldingi 7 kundan` : "sotuv"}</span></div>
     <div class="blok kpi"><span class="lbl">Oy bo'yicha</span><span class="num">${N("oj", U.jami)}</span><span class="sub">active: <b style="color:${YASHIL}">${fmt(U.active)}</b></span></div>
-    <div class="blok kpi"><span class="lbl">Idle</span><span class="num" style="color:${SARIQ}">${N("id", U.idle)}</span><span class="sub"><b style="color:${QIZIL}">${fmt(U.puliYoq)}</b> puli yo'q · <b style="color:${SARIQ}">${fmt(U.idle - U.puliYoq)}</b> puli bor</span></div>
+    <div class="blok kpi" onclick="qismTanla('idle')" style="cursor:pointer"><span class="lbl">Idle <b style="color:${SOTUV}">Batafsil →</b></span><span class="num" style="color:${SARIQ}">${N("id", U.idle)}</span><span class="sub"><b style="color:${QIZIL}">${fmt(U.puliYoq)}</b> puli yo'q · <b style="color:${SARIQ}">${fmt(U.idle - U.puliYoq)}</b> puli bor</span></div>
   </section>
   <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 720px;gap:24px;min-height:0">
     <div style="display:flex;flex-direction:column;gap:24px;min-width:0;min-height:0">
@@ -582,6 +583,62 @@ function ochKatak() {
     <span class="ell" style="font-size:22px;color:${SARIQ}">⏳ Bugun o'chadi <b>→</b></span>
     <span style="font-size:60px;font-weight:900;line-height:1.05;white-space:nowrap">${N("och", h.n)}</span>
     <span class="ell" style="font-size:20px"><span style="color:${YASHIL}">✓ ${fmt(h.t)}</span> · <span style="color:${QIZIL}">✕ ${fmt(h.c)}</span> · <span style="color:${SOTUV}">⏳ ${fmt(h.k)}</span></span></div>`;
+}
+
+// ================= 💤 IDLE: shu oy sotilgan, lekin hali active bo'lmaganlar (puli bor / puli yo'q)
+let IDLE_T = 0;
+function chizIdle() {
+  const I = D.idle, U = D.umumiy;
+  if (!I || I.xato || I.n == null) {
+    stage.innerHTML = tepa("Idle abonentlar", oyIzoh()) + `<section class="blok" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0">Ma'lumot yuklanmoqda…</section>`;
+    return jonlantir();
+  }
+  const pb = I.n - I.p, kpi = (lbl, v, sub, rang) => `<div class="blok kpi"><span class="lbl">${lbl}</span><span class="num" style="color:${rang}">${v}</span><span class="sub">${sub}</span></div>`;
+  const tmMax = Math.max(1, ...I.tumanlar.map((t) => t.n)), opMax = Math.max(1, ...I.operatorlar.map((o) => o.n));
+  const qisqa = (x) => String(x).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
+  const ops = I.operatorlar.slice(0, 14), rw = I.rows || [];
+  const qator = (r) => `<div style="display:grid;grid-template-columns:110px 120px 1fr 1.3fr 230px 60px;gap:14px;align-items:center;font-size:24px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.07)">
+      <span style="color:#C5D6F0">${esc(r[0])}</span><b style="color:${r[1] >= 7 ? QIZIL : r[1] >= 3 ? SARIQ : "#fff"}">${r[1] < 0 ? "—" : r[1] + " kun"}</b>
+      <span class="ell">${esc(r[2])}</span><span class="ell" style="color:#C5D6F0">${esc(qisqa(r[3]))}</span><span class="ell" style="font-family:monospace">${esc(r[4] || "—")}</span>
+      <span style="text-align:center">${r[5] ? "❌" : "💰"}</span></div>`;
+  stage.innerHTML = tepa("Idle abonentlar", `${oyIzoh()} · sotilgan, lekin hali active emas`) + `
+  <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;flex-shrink:0">
+    ${kpi("Jami idle", N("idn", I.n), `oy sotuvlari: ${fmt(U.jami)} · ${pct(I.n, Math.max(1, U.jami))}%`, SARIQ)}
+    ${kpi("💰 Puli bor", N("idb", pb), "to'lagan, ulash kerak", YASHIL)}
+    ${kpi("❌ Puli yo'q", N("idp", I.p), "to'lov qilishi kerak", QIZIL)}
+    ${kpi("O'rtacha kutish", `${String(I.ortacha).replace(".", ",")}<span style="font-size:36px"> kun</span>`, "sotuvdan beri", SOTUV)}
+  </section>
+  <div style="flex:1;display:grid;grid-template-columns:560px 720px minmax(0,1fr);gap:28px;min-height:0">
+    <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;gap:22px;min-height:0">
+      <div class="sarl">Tumanlar</div>
+      ${I.tumanlar.map((t) => `<div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:30px;font-weight:800">${esc(t.nom)}</span><span style="font-size:40px;font-weight:900;color:${SARIQ}">${fmt(t.n)}</span></div>
+        <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);width:${Math.max(8, Math.round(t.n * 100 / tmMax))}%">
+          <span style="flex:${t.n - t.p};background:${YASHIL}"></span><span style="flex:${t.p};background:${QIZIL}"></span></div>
+        <span style="font-size:21px;color:${XIRA}">💰 ${fmt(t.n - t.p)} · ❌ ${fmt(t.p)}</span></div>`).join("")}
+    </section>
+    <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Operatorlar</div><span style="font-size:20px;color:${XIRA}">${I.operatorlar.length} ta operatorda</span></div>
+      ${ops.map((o, i) => `<div style="display:grid;grid-template-columns:44px 1fr 220px 70px;gap:12px;align-items:center;font-size:24px">
+        <span style="color:${XIRA}">${i + 1}</span><span class="ell"><b>${esc(qisqa(o.nom))}</b> <span style="color:${XIRA};font-size:19px">${esc(o.tuman)}</span></span>
+        <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;width:${Math.max(6, Math.round(o.n * 100 / opMax))}%"><span style="flex:${o.n - o.p};background:${YASHIL}"></span><span style="flex:${o.p};background:${QIZIL}"></span></div>
+        <b style="text-align:right;font-size:30px;color:${SARIQ}">${o.n}</b></div>`).join("")}
+    </section>
+    <section class="blok" style="padding:24px 28px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><div class="sarl">Eng uzoq kutayotganlar</div><span style="font-size:20px;color:${XIRA}">${fmt(I.n)} tadan ${Math.min(rw.length, 200)} tasi</span></div>
+      <div style="display:grid;grid-template-columns:110px 120px 1fr 1.3fr 230px 60px;gap:14px;font-size:19px;color:${XIRA};padding:0 4px 6px">
+        <span>Sana</span><span>Kutmoqda</span><span>Tuman</span><span>Operator</span><span>Login</span><span>Pul</span></div>
+      <div id="idleRo" style="flex:1;min-height:0;overflow:hidden"><div id="idleIch">${rw.map(qator).join("")}</div></div>
+    </section>
+  </div>`;
+  jonlantir();
+  // ro'yxat sig'masa — sekin aylanadi
+  clearInterval(IDLE_T);
+  const ro = document.getElementById("idleRo"), ich = document.getElementById("idleIch");
+  if (ro && ich && ich.scrollHeight > ro.clientHeight + 10) {
+    ich.innerHTML += ich.innerHTML; let y = 0; const h = ich.scrollHeight / 2;
+    IDLE_T = setInterval(() => { if (QISM !== "idle") return clearInterval(IDLE_T); y = (y + 1) % h; ro.scrollTop = y; }, 40);
+  }
 }
 
 // ================= ➕ AAB'GA QO'SHILGANLAR: har kuni qayerdan kelgani (yangi sotuv / saqlab qolindi / qaytdi / oldingi nofaol)
@@ -795,6 +852,10 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
+    idle: { n: 114, p: 44, ortacha: 4.6,
+      tumanlar: [{ nom: tm[0], n: 50, p: 20 }, { nom: tm[2], n: 40, p: 16 }, { nom: tm[1], n: 24, p: 8 }],
+      operatorlar: Array.from({ length: 18 }, (_, i) => ({ nom: "Operator " + (i + 1) + " (QIZ)", tuman: tm[i % 3], n: 14 - Math.floor(i * 0.7), p: i % 4 })),
+      rows: Array.from({ length: 60 }, (_, i) => [String(1 + (i % 11)).padStart(2, "0") + ".12", 11 - (i % 11), tm[i % 3], "Operator " + (i % 9 + 1), "b0000" + (5204600 + i * 37), i % 3 === 0 ? 1 : 0, "YANGI 1"]) },
     kirim: { bor: true, oyNofaol: { soni: 11021 }, bugun: { n: 550, sotuv: 30, saqlab: 400, qaytdi: 40, nofaol: 65, boshqa: 15, toliq: true }, tumanlar: { "Tuman A": 210, "Tuman B": 160, "Tuman C": 180 },
       kunlar: Array.from({ length: 31 }, (_, i) => i < 27 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50 + (i * 11) % 40, boshqa: 15, toliq: i > 10 } : { n: 0 }),
       jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 } },
