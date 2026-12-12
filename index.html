@@ -657,6 +657,15 @@ function sahifaNfReja() {
           ${kam > 0 ? `<b style="color:#D97706">⚠️ ${fmt(kam)} ta kam</b>` : `<b style="color:var(--green2)">✅ sur'at yetarli</b>`}</p>`}
       ${ochBugunReja(kuniga)}</section>`;
   }
+  const rT = (D.nf && D.nf.rejaT) || {};
+  if (Object.keys(rT).length) {
+    // Tumanlar bo'yicha AAB rejasi (botda kiritiladi); kuniga kerak — umumiy rejadagidek, bugundan oy oxirigacha hamma kunlar
+    h += `<section class="card fade" style="display:flex;flex-direction:column;gap:12px"><div class="ttl">Tumanlar bo'yicha AAB rejasi</div>
+      ${tm.filter((t) => rT[t]).concat(Object.keys(rT).filter((t) => !tm.includes(t))).map((t, i) => { const q = (A.T.t || {})[t] || [0], r = rT[t], f = pct(q[0], r), qol = Math.max(0, r - q[0]), kg = qol ? Math.ceil(qol / Math.max(1, qolganKun())) : 0;
+        return `<div><div class="between small"><b>${esc(t)}</b><span>${fmt(q[0])} / ${fmt(r)} · <b style="color:${qol ? "var(--blue)" : "var(--green2)"}">${N(f, "%")}</b></span></div>
+          <div class="track" style="margin-top:7px"><div class="fill" style="background:${NF_RANG[i % NF_RANG.length]}" data-w="${Math.min(100, f)}"></div></div>
+          <div class="xs muted" style="margin-top:5px">${qol ? `qoldi ${fmt(qol)} · kuniga +${fmt(kg)} AAB kerak` : "Reja bajarildi 🎉"}</div></div>`; }).join("")}</section>`;
+  }
   h += `<section class="card fade"><div class="ttl">Kunlik o'zgarish — tumanlar bo'yicha</div><div class="xs muted">Har bir ustun — o'sha kungi tekshiruvlarda AAB'ga kirgan (yuqorida) va chiqqan (pastda) abonentlar</div>
     ${tarix.length ? nfGrafik(tarix, tm) : `<p class="small muted" style="margin:10px 0 0">Bu oyda hali tekshiruv yo'q.</p>`}</section>`;
   if (tarix.length) {
@@ -941,7 +950,7 @@ function demoMalumot(sana) {
         const t = {}; tm.forEach((x, j) => { t[x] = [4200 + j * 900 + i * 6, 8000 + j * 1000, 10 + (i + j) % 9, 5 + (i * j) % 6, i % 3]; });
         return { s: ("0" + d).slice(-2) + ".11.2026", v: "18:30", a: Object.values(t).reduce((a, q) => a + q[0], 0), j: Object.values(t).reduce((a, q) => a + q[1], 0),
           k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), o: Object.values(t).reduce((a, q) => a + q[4], 0), t }; }).filter(Boolean);
-      return { bor: true, reja: 16000, tarix, rows };
+      return { bor: true, reja: 16000, rejaT: { [tm[0]]: 6200, [tm[1]]: 5600, [tm[2]]: 4200 }, tarix, rows };
     })(),
     kirim: { bor: true, oyNofaol: { soni: 11021, manba: "05.12.2026 fayli" },
       kunlar: Array.from({ length: 30 }, (_, i) => i < 28 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50, boshqa: 15, toliq: i > 10 } : { n: 0 }),
