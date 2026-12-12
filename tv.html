@@ -331,7 +331,7 @@ function chizBosh() {
   const nrT = (D.nf && D.nf.rejaT) || {};
   const tumanQator = barcha.filter((t) => tmR.some((x) => x.nom === t && x.reja) || (H.T && H.T.t && H.T.t[t])).map((t) => { const r = tmR.find((x) => x.nom === t), q = (H.T && H.T.t && H.T.t[t]) || null;
     const f = r && r.reja ? r.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ, d = q ? (q[2] || 0) - (q[3] || 0) : null;
-    return `<div data-n="${esc(t)}" onclick="event.stopPropagation();tumanOch(this.dataset.n)" style="cursor:pointer;display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:14px">
+    return `<div data-nom="${esc(t)}" onclick="event.stopPropagation();tumanOch(this.dataset.nom)" style="cursor:pointer;display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:14px">
       <span class="ell" style="font-size:30px;font-weight:800">${esc(t)} <b style="color:${SOTUV};font-size:24px">→</b></span>
       <div style="display:flex;align-items:center;gap:14px">${f === null ? `<span style="color:${XIRA};font-size:24px">—</span>` : `<div class="bar" style="flex:1"><div style="width:0;background:${rang}" data-w="${Math.min(100, f)}"></div></div><b style="font-size:28px;color:${rang};width:76px;text-align:right">${f}%</b>`}</div>
       <span style="font-size:28px;text-align:right">${q ? `<b>${fmt(q[0])}</b> <span style="color:${d >= 0 ? YASHIL : QIZIL};font-size:22px;font-weight:700">${ishora(d)}</span>${nrT[t] ? `<span style="display:block;font-size:19px;font-weight:700;color:${q[0] >= nrT[t] ? YASHIL : SARIQ};line-height:1.2">reja ${pct(q[0], nrT[t])}% · ${fmt(nrT[t])}</span>` : ""}` : `<span style="color:${XIRA}">—</span>`}</span></div>`; }).join("");
@@ -746,7 +746,7 @@ function chizTuman() {
   const tmR = R.tumanlar || [], tmlar = [...new Set([...tmR.filter((x) => x.reja).map((x) => x.nom), ...Object.keys((H.T && H.T.t) || {}), ...(D.tumanlar || []).map((x) => x.nom)])].filter((t) => t && t !== "Boshqa");
   if (!tmlar.includes(TUMAN_T)) TUMAN_T = tmlar[0] || "";
   const T = TUMAN_T, qisqa = osQisqa;
-  const tugma = tmlar.map((t) => `<button type="button" data-n="${esc(t)}" onclick="tumanOch(this.dataset.n)" style="font:inherit;font-size:26px;font-weight:700;padding:10px 26px;border-radius:999px;cursor:pointer;border:2px solid ${t === T ? SOTUV : "rgba(255,255,255,.15)"};background:${t === T ? "rgba(47,168,255,.25)" : "rgba(255,255,255,.05)"};color:#fff">${esc(t)}</button>`).join("");
+  const tugma = tmlar.map((t) => `<button type="button" data-nom="${esc(t)}" onclick="tumanOch(this.dataset.nom)" style="font:inherit;font-size:26px;font-weight:700;padding:10px 26px;border-radius:999px;cursor:pointer;border:2px solid ${t === T ? SOTUV : "rgba(255,255,255,.15)"};background:${t === T ? "rgba(47,168,255,.25)" : "rgba(255,255,255,.05)"};color:#fff">${esc(t)}</button>`).join("");
   // 1) sotuv rejasi
   const r = tmR.find((x) => x.nom === T) || {}, rk = r.reja ? rejaKerak(r.reja, r.son || 0) : null;
   const rows = (S && S.rows ? S.rows : []).filter((x) => x[1] === T), rj = S && S.rows ? osRejaga(S) : () => false;
@@ -872,7 +872,7 @@ function chizIdle() {
   <div style="flex:1;display:grid;grid-template-columns:560px 720px minmax(0,1fr);gap:28px;min-height:0">
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;gap:22px;min-height:0">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Tumanlar</div><span style="font-size:19px;color:${XIRA}">bosing — tanlash</span></div>
-      ${I.tumanlar.map((t) => `<div data-n="${esc(t.nom)}" onclick="idleTuman(this.dataset.n)" style="cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px 16px;margin:-12px -16px;border-radius:18px;${IDLE_T === t.nom ? `border:3px solid ${SARIQ};background:rgba(251,191,36,.1)` : "border:3px solid transparent"};opacity:${IDLE_T && IDLE_T !== t.nom ? .45 : 1}">
+      ${I.tumanlar.map((t) => `<div data-nom="${esc(t.nom)}" onclick="idleTuman(this.dataset.nom)" style="cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px 16px;margin:-12px -16px;border-radius:18px;${IDLE_T === t.nom ? `border:3px solid ${SARIQ};background:rgba(251,191,36,.1)` : "border:3px solid transparent"};opacity:${IDLE_T && IDLE_T !== t.nom ? .45 : 1}">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:30px;font-weight:800">${esc(t.nom)}</span><span style="font-size:40px;font-weight:900;color:${SARIQ}">${fmt(t.n)}</span></div>
         <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);width:${Math.max(8, Math.round(t.n * 100 / tmMax))}%">
           <span style="flex:${t.n - t.p};background:${YASHIL}"></span><span style="flex:${t.p};background:${QIZIL}"></span></div>
@@ -880,7 +880,7 @@ function chizIdle() {
     </section>
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Operatorlar</div><span style="font-size:20px;color:${XIRA}">${opsF.length} ta operatorda · bosing — tanlash</span></div>
-      ${ops.map((o, i) => `<div data-n="${esc(qisqa(o.nom))}" onclick="idleXodim(this.dataset.n)" style="cursor:pointer;display:grid;grid-template-columns:44px 1fr 220px 70px;gap:12px;align-items:center;font-size:24px;padding:2px 8px;margin:0 -8px;border-radius:12px;${IDLE_O === qisqa(o.nom) ? `outline:3px solid ${SARIQ};background:rgba(251,191,36,.1)` : ""};opacity:${IDLE_O && IDLE_O !== qisqa(o.nom) ? .45 : 1}">
+      ${ops.map((o, i) => `<div data-nom="${esc(qisqa(o.nom))}" onclick="idleXodim(this.dataset.nom)" style="cursor:pointer;display:grid;grid-template-columns:44px 1fr 220px 70px;gap:12px;align-items:center;font-size:24px;padding:2px 8px;margin:0 -8px;border-radius:12px;${IDLE_O === qisqa(o.nom) ? `outline:3px solid ${SARIQ};background:rgba(251,191,36,.1)` : ""};opacity:${IDLE_O && IDLE_O !== qisqa(o.nom) ? .45 : 1}">
         <span style="color:${XIRA}">${i + 1}</span><span class="ell"><b>${esc(qisqa(o.nom))}</b> <span style="color:${XIRA};font-size:19px">${esc(o.tuman)}</span></span>
         <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;width:${Math.max(6, Math.round(o.n * 100 / opMax))}%"><span style="flex:${o.n - o.p};background:${YASHIL}"></span><span style="flex:${o.p};background:${QIZIL}"></span></div>
         <b style="text-align:right;font-size:30px;color:${SARIQ}">${o.n}</b></div>`).join("")}
