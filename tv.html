@@ -99,7 +99,7 @@ let D = null, ESKI = {}, aloqa = true;
 const SOTUV = "#2FA8FF", NOFAOL = "#6F9BFF", YASHIL = "#4ADE80", QIZIL = "#F87171", SARIQ = "#FBBF24", XIRA = "#9DB4D8";
 
 // Ekran: "bosh" (asosiy), "sotuv" yoki "nofaol" (?qism=... yoki ekrandagi bloklar/tugmalar; tanlov shu brauzerda eslab qolinadi)
-const QISMLAR = ["bosh", "sotuv", "oysot", "yetak", "idle", "nofaol", "och", "kirim", "tuman"];
+const QISMLAR = ["bosh", "sotuv", "oysot", "yetak", "idle", "nofaol", "och", "kirim", "tuman", "frod"];
 let QISM = (() => { const q = Q.get("qism"); if (QISMLAR.includes(q)) return q;
   try { const s = localStorage.getItem("tvQism"); return QISMLAR.includes(s) ? s : "bosh"; } catch (e) { return "bosh"; } })();
 function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
@@ -281,6 +281,7 @@ function chiz() {
   if (QISM === "kirim") return chizKirim();
   if (QISM === "idle") return chizIdle();
   if (QISM === "tuman") return chizTuman();
+  if (QISM === "frod") return chizFrod();
   if (QISM === "oysot") return chizOySotuv();
   if (QISM === "yetak") return chizYetak();
   if (QISM === "nofaol") return chizNf();
@@ -635,7 +636,7 @@ function chizOySotuv() {
   <div style="flex:1;display:grid;grid-template-columns:640px 700px minmax(0,1fr);gap:26px;min-height:0">
     <div style="display:flex;flex-direction:column;gap:26px;min-height:0">
       <section class="blok" style="padding:26px 32px;display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">📅 ${nom}</span>${OSK ? `<span onclick="osKun(${OSK})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← butun oy</span>` : ""}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">📅 ${nom}</span>${OSK ? `<span onclick="osKun(${OSK})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← butun oy</span>` : (D.frod || []).length ? `<span onclick="qismTanla('frod')" style="cursor:pointer;font-size:21px;font-weight:800;padding:6px 14px;border-radius:999px;background:rgba(248,113,113,.18);border:2px solid ${QIZIL};color:#FECACA;white-space:nowrap">⚠️ FROD: ${D.frod.length} ta →</span>` : ""}</div>
         <div style="display:flex;align-items:baseline;gap:18px"><span class="muzB" style="font-size:120px;line-height:1"><span class="qor"></span>${N("os" + OSK, sc.length)}</span><span style="font-size:28px;color:#C5D6F0">ta sotuv · rejaga <b style="color:${YASHIL}">${fmt(scRj)}</b></span></div>
         ${["a", "p", "y", "d"].map((h) => `<div style="display:flex;justify-content:space-between;font-size:27px"><span style="color:#C5D6F0">${OS_HOL[h][0]}</span><b style="color:${OS_HOL[h][1]}">${fmt(hol[h] || 0)} <span style="font-size:20px;color:${XIRA}">${sc.length ? pct(hol[h] || 0, sc.length) + "%" : ""}</span></b></div>`).join("")}
         ${reja ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:2px"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:24px"><span style="color:#C5D6F0">${OSK ? "Oylik rejaga hissasi" : "Reja bajarilishi"} <span style="font-size:20px;color:${XIRA}">${fmt(scRj)} / ${fmt(reja)}</span></span><b style="font-size:34px;color:${SARIQ}">${fz(scRj, reja)}%</b></div>
@@ -735,6 +736,38 @@ function chizYetak() {
   </section>`;
   jonlantir();
   const el = document.getElementById("ytRo"); if (el) el.scrollTop = YT_Y;
+}
+
+// ================= ⚠️ FROD SHUBHASI: avvaldan logini bor abonentga yana login ochilgan (F.I.O + tuman bir xil; bot aniqlaydi)
+let FR_Y = 0;
+function frSur(n) { const ro = document.getElementById("frRo"); if (ro) ro.scrollBy({ top: n * 66, behavior: "smooth" }); }
+function chizFrod() {
+  const L = (D.frod || []).slice().sort((a, b) => String(b[0]).split(".").reverse().join("").localeCompare(String(a[0]).split(".").reverse().join("")));
+  const tm = {}, op = {}; L.forEach((r) => { tm[r[1]] = (tm[r[1]] || 0) + 1; const k = osQisqa(r[2]); op[k] = (op[k] || 0) + 1; });
+  const ops = Object.entries(op).sort((a, b) => b[1] - a[1]);
+  const KOL = "130px 200px minmax(0,1fr) 220px minmax(0,1.6fr)";
+  stage.innerHTML = tepa("FROD shubhasi", `${oyIzoh()} · abonent nomida AB'da avvaldan boshqa login bor (F.I.O + tuman bir xil) · frod bo'lmasa — botda «FROD emas»`) + `
+  <section style="display:grid;grid-template-columns:repeat(${Math.min(4, 1 + Object.keys(tm).length)},minmax(0,1fr));gap:24px;flex-shrink:0">
+    <div class="blok kpi"><span class="lbl">⚠️ Jami shubha</span><span class="num" style="color:${QIZIL}">${N("frj", L.length)}</span><span class="sub">shu oy sotuvlari ichida</span></div>
+    ${Object.entries(tm).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, n]) => `<div class="blok kpi"><span class="lbl">${esc(t)}</span><span class="num">${n}</span><span class="sub">shubhali sotuv</span></div>`).join("")}
+  </section>
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:26px;min-height:0">
+    <section class="blok" style="padding:24px 32px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sarl">Shubhali sotuvlar</div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px;color:${XIRA}">${L.length} ta</span><button type="button" onclick="frSur(-5)" class="surTug">▲</button><button type="button" onclick="frSur(5)" class="surTug">▼</button></div></div>
+      <div style="display:grid;grid-template-columns:${KOL};gap:14px;font-size:19px;color:${XIRA};padding:0 4px 8px"><span>Sana</span><span>Tuman</span><span>Xodim</span><span>Yangi login</span><span>Avvalgi login (holati)</span></div>
+      <div id="frRo" onscroll="FR_Y=this.scrollTop" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent">
+        ${L.map((r) => `<div style="display:grid;grid-template-columns:${KOL};gap:14px;align-items:center;font-size:25px;padding:12px 4px;border-top:1px solid rgba(255,255,255,.07)">
+          <span style="color:#C5D6F0">${esc(String(r[0]).slice(0, 5))}</span><span class="ell">${esc(r[1])}</span><b class="ell">${esc(osQisqa(r[2]))}</b>
+          <span style="font-family:monospace;font-size:24px">${esc(r[3])}</span><span class="ell" style="color:#FECACA;font-size:22px">${esc(r[4])}</span></div>`).join("") || `<div style="font-size:28px;color:${XIRA};padding:24px">Shu oy shubhali sotuv yo'q ✓</div>`}</div>
+    </section>
+    <section class="blok" style="padding:24px 32px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+      <div class="sarl">Xodimlar bo'yicha</div>
+      ${ops.slice(0, 12).map(([n, k], i) => `<div style="display:flex;align-items:center;gap:14px;font-size:25px;padding:6px 0;${i ? "border-top:1px solid rgba(255,255,255,.07)" : ""}"><span style="color:${XIRA};width:32px">${i + 1}</span><b class="ell" style="flex:1">${esc(n)}</b><b style="color:${QIZIL};font-size:30px">${k}</b></div>`).join("") || `<span style="font-size:24px;color:${XIRA}">—</span>`}
+    </section>
+  </div>`;
+  jonlantir();
+  const el = document.getElementById("frRo"); if (el) el.scrollTop = FR_Y;
 }
 
 // ================= 🗺 TUMAN KARTASI: bitta tumanning hamma ko'rsatkichlari
@@ -1112,6 +1145,7 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
+    frod: [["25.11.2026", "Tuman B", "Operator 3 (QIZ)", "m0000102", "b00000000001 (suspend 1 month, 12.03.2021); m0000107 (predeactivation)"], ["24.11.2026", "Tuman A", "Operator 5", "m0000101", "b00000000004 (active)"], ["04.12.2026", "Tuman B", "Operator 3 (QIZ)", "m0000106", "m0000105 (suspend 1 month)"]],
     oysot: { tashqari: ["XIZMAT"], rows: Array.from({ length: 272 }, (_, i) => { const d = 1 + Math.floor(i / 11) % 28; return [d === 6 ? 7 : d, tm[i % 3], "Operator " + (1 + (i * 7) % 15) + " (QIZ)", ["YANGI 1", "HAMMASI BIRGA 1", "UNLIM 10", "YANGI 4", "ONLINE PROMO", "XIZMAT"][i % 6], "aappaaypda"[i % 10], (8 + i % 10) + ":" + String((i * 7) % 60).padStart(2, "0")]; }) },
     idle: { n: 114, p: 44, ortacha: 4.6,
       tumanlar: [{ nom: tm[0], n: 50, p: 20 }, { nom: tm[2], n: 40, p: 16 }, { nom: tm[1], n: 24, p: 8 }],

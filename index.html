@@ -311,6 +311,11 @@ function sahifaUmumiy() {
         <div class="xs" style="margin-top:6px;font-weight:700;color:${t.son < t.reja ? "var(--red)" : "var(--green2)"}">${t.son < t.reja ? `Rejagacha ${t.reja - t.son} ta qoldi` : "Reja bajarildi ✓"}</div>
         <div class="xs muted" style="margin-top:2px">sotuv ${tm.jami ?? "–"} · <span style="color:var(--green2)">active ${tm.active ?? "–"}</span> · <span style="color:var(--orange)">idle ${tm.idle ?? "–"}</span> · puli bor idle ${t.puliBor}</div></div>`; }).join("")}</section>`;
   }
+  // FROD shubhasi (faqat admin): avvaldan logini bor abonentga yana login ochilgan (F.I.O + tuman bir xil)
+  if (D.frod && D.frod.length) h += `<section class="card fade" style="border:1.5px solid #FCA5A5"><div class="between" style="margin-bottom:6px"><div class="ttl">⚠️ FROD shubhasi</div><span class="tag t-or">${D.frod.length} ta</span></div>
+    <div class="xs muted" style="margin-bottom:6px">Abonent nomida AB'da avvaldan boshqa login bor (F.I.O + tuman). Frod bo'lmasa — botdagi «FROD emas» tugmasi.</div>
+    ${D.frod.map((r, i) => `<div style="padding:9px 0;${i ? "border-top:1px solid var(--line)" : ""}"><div class="between small"><b class="ellip">${esc(r[1])}</b><span class="xs muted">${esc(String(r[0]).slice(0, 5))} · ${esc(r[2])}</span></div>
+      <div class="xs" style="margin-top:3px">🔑 yangi <b>${esc(r[4])}</b> · ${esc(r[3])}</div><div class="xs" style="margin-top:2px;color:var(--red)">avvalgi: ${esc(r[5])}</div></div>`).join("")}</section>`;
   h += `<section class="card fade"><div class="between" style="margin-bottom:4px"><div class="ttl">TOP 5 sotuvchi</div><span class="xs muted">shu oy</span></div>
     ${(D.top || []).map((o, i) => `<div class="row" style="padding:9px 0;${i ? "border-top:1px solid var(--line)" : ""}">
       <div class="medal" style="background:${(medal[i] || ["#F8FAFC"])[0]};color:${(medal[i] || ["", "#64748B"])[1]}">${i + 1}</div>
@@ -929,6 +934,7 @@ function demoMalumot(sana) {
   const idl = Array.from({ length: 30 }, (_, i) => ({ login: "m00000" + (10 + i), abonent: "Namuna Abonent " + (i + 1), manzil: "Namuna ko'chasi " + (i + 1), op: ism(i % 12), tuman: tm[i % 3], sana: (1 + i % 26) + ".11.2026", tarif: "Tarif", pulisiz: i % 3 === 0 }));
   const act = Array.from({ length: 60 }, (_, i) => ({ login: "m00001" + (10 + i), abonent: "Namuna Abonent " + (i + 31), op: ism(i % 12), tuman: tm[i % 3], sana: (1 + i % 26) + ".11.2026", ulangan: (2 + i % 25) + ".11.2026", oldingi: i % 15 === 0 }));
   return { ok: true, admin: true, oy: "Noyabr 2026", sana: "27.11.2026", sbms: "27.11.2026 08:40",
+    frod: [["25.11.2026", "Namuna Abonent 7", tm[1], ism(3), "m0000102", "b00000000001 (suspend 1 month, 12.03.2021)"], ["24.11.2026", "Namuna Abonent 9", tm[0], ism(5), "m0000101", "b00000000004 (active)"]],
     umumiy: { jami: 400, oldingiActive: 12, active: 330, idle: 82, puliYoq: 40, bugun: 12, kecha: 21, bugunUlangan: 9, rekord: { son: 28, kun: 25 }, ortacha: 18, kunlik: k },
     tumanlar: [{ nom: tm[0], jami: 190, active: 160, idle: 35 }, { nom: tm[1], jami: 70, active: 62, idle: 8 }, { nom: tm[2], jami: 140, active: 108, idle: 39 }],
     reja: { jami: 450, bajarildi: 352, puliBor: 30, foiz: 78, qolgan: 98, qolganKun: 3, kuniga: 33, oldingiOy: 12, tashqari: {}, puliYoq: 38, ishKunlari: 2, surat: 21.4,
