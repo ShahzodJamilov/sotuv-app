@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 .blok::before{content:"";position:absolute;left:18px;right:18px;top:-13px;height:20px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'><path d='M0 24 C0 14 8 10 18 11 C26 4 40 3 50 9 C60 2 78 2 88 10 C98 5 112 6 120 12 C132 4 150 3 162 10 C172 3 190 4 200 11 C210 4 228 3 240 10 C250 5 266 5 276 12 C288 4 306 3 318 10 C328 4 344 5 354 11 C364 5 380 6 388 12 C396 12 400 16 400 24 Z' fill='white'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -2px 3px rgba(147,197,253,.4));pointer-events:none;z-index:2}
 .blok::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='white' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") left top/140px 140px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='white' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") right bottom/140px 140px no-repeat;opacity:.16}
 .blok:nth-of-type(even)::after{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='white' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") right top/140px 140px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='white' stroke-linecap='round' opacity='.9'><path d='M0 0 L120 120' stroke-width='3'/><path d='M30 30 L70 18 M30 30 L18 70 M60 60 L104 44 M60 60 L44 104 M90 90 L130 80 M90 90 L80 130' stroke-width='2'/><path d='M0 40 L60 70 M40 0 L70 60 M0 90 L40 110 M90 0 L110 40' stroke-width='1.5'/><path d='M45 66 L52 80 M66 45 L80 52 M100 78 L112 92 M78 100 L92 112' stroke-width='1.2'/></g></svg>") left bottom/140px 140px no-repeat}
-#manzara{position:absolute;left:0;bottom:0;width:2560px;height:420px;pointer-events:none;z-index:0}
+#manzara{position:absolute;left:0;bottom:0;width:100%;height:420px;pointer-events:none;z-index:0}
 #stage>*:not(#manzara){position:relative;z-index:1}
 #stage>#toast,#stage>#qishx{position:absolute;z-index:6}
 #qishx{left:50%;top:150px;transform:translate(-50%,-260%);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .5s;pointer-events:none}
@@ -98,7 +98,7 @@ let D = null, ESKI = {}, aloqa = true;
 const SOTUV = "#2FA8FF", NOFAOL = "#6F9BFF", YASHIL = "#4ADE80", QIZIL = "#F87171", SARIQ = "#FBBF24", XIRA = "#9DB4D8";
 
 // Ekran: "bosh" (asosiy), "sotuv" yoki "nofaol" (?qism=... yoki ekrandagi bloklar/tugmalar; tanlov shu brauzerda eslab qolinadi)
-const QISMLAR = ["bosh", "sotuv", "nofaol", "och"];
+const QISMLAR = ["bosh", "sotuv", "nofaol", "och", "kirim"];
 let QISM = (() => { const q = Q.get("qism"); if (QISMLAR.includes(q)) return q;
   try { const s = localStorage.getItem("tvQism"); return QISMLAR.includes(s) ? s : "bosh"; } catch (e) { return "bosh"; } })();
 function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
@@ -106,8 +106,11 @@ function qismTugma() { const b = $("qismTugma"); if (!b) return;
   b.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.q === QISM)); }
 
 // 2560x1440 sahna (27" monitor) har qanday ekranga moslashadi
-function moslash() { const k = Math.min(innerWidth / 2560, innerHeight / 1440);
-  stage.style.transform = `scale(${k})`; stage.style.left = (innerWidth - 2560 * k) / 2 + "px"; stage.style.top = (innerHeight - 1440 * k) / 2 + "px"; }
+// Ekran 16:9 dan keng bo'lsa — sahna kengayadi (balandlik 1440), tor bo'lsa — cho'ziladi (kenglik 2560): chekkalarda bo'sh joy qolmaydi
+function moslash() { const r = innerWidth / innerHeight; let W = 2560, H = 1440;
+  if (r > W / H) W = Math.round(H * r); else H = Math.round(W / r);
+  const k = innerWidth / W; stage.style.width = W + "px"; stage.style.height = H + "px";
+  stage.style.transform = `scale(${k})`; stage.style.left = "0px"; stage.style.top = "0px"; }
 addEventListener("resize", moslash); moslash();
 
 const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"], OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
@@ -167,7 +170,7 @@ const GIRLANDA = (() => { const n = 34, w = 2560, rang = ["#F43F5E", "#FBBF24", 
   for (let i = 0; i < n; i++) { const x0 = i * w / n, x1 = (i + 1) * w / n; sim += `M${x0} 2 Q${(x0 + x1) / 2} 22 ${x1} 2 `; }
   for (let i = 0; i < n; i++) { const x = (i + .5) * w / n, c = rang[i % rang.length];
     ch += `<g class="chiroq" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${x - 4}" y="11" width="8" height="6" rx="1.5" fill="#64748B"/><ellipse cx="${x}" cy="26" rx="7.5" ry="11" fill="${c}"/><ellipse cx="${x - 2.5}" cy="22" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
-  return `<svg width="2560" height="40" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
+  return `<svg viewBox="0 0 2560 40" preserveAspectRatio="none" height="40" style="position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none"><path d="${sim}" fill="none" stroke="#5B6B82" stroke-width="2.5"/>${ch}</svg>`; })();
 // Archa shoxchasi va o'yinchoqlar (kartalar burchagiga osiladi)
 const ARCHA = (o) => `<svg class="archa" width="150" height="96" viewBox="0 0 150 96" style="${o}">
   <path d="M4 14 Q75 2 146 12" stroke="#7C4A1E" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -220,7 +223,7 @@ function qorYogsin() {
 qorYogsin();
 function yyAlmashtir() { YY = !YY; document.body.classList.toggle("yy", YY); if (D) chiz(); }
 document.body.insertAdjacentHTML("beforeend", `<button id="yyTugma" title="Yangi yil rejimi" onclick="yyAlmashtir()">🎄<i></i></button>`);
-document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="bosh" onclick="qismTanla('bosh')">🏠 Bosh</button><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button><button type="button" data-q="och" onclick="qismTanla('och')">⏳ O'chadigan</button></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="qismTugma"><button type="button" data-q="bosh" onclick="qismTanla('bosh')">🏠 Bosh</button><button type="button" data-q="sotuv" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" data-q="nofaol" onclick="qismTanla('nofaol')">📵 Nofaol</button><button type="button" data-q="och" onclick="qismTanla('och')">⏳ O'chadigan</button><button type="button" data-q="kirim" onclick="qismTanla('kirim')">➕ Qo'shilgan</button></div>`);
 qismTugma();
 
 function lenta() {
@@ -230,7 +233,7 @@ function lenta() {
   </footer>`;
 }
 
-const MANZARA = `<svg id="manzara" viewBox="0 0 2560 420"><defs><linearGradient id="tep1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B5FA8" stop-opacity=".55"/><stop offset="1" stop-color="#0A2A5C" stop-opacity=".9"/></linearGradient><linearGradient id="tep2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCEBFF" stop-opacity=".35"/><stop offset="1" stop-color="#5D8CCB" stop-opacity=".5"/></linearGradient></defs><path d="M0 260 C300 170 520 230 760 190 C1010 150 1200 240 1480 200 C1760 160 1980 230 2220 180 C2380 150 2480 190 2560 170 L2560 420 L0 420 Z" fill="url(#tep1)"/><path d="M0 330 C260 280 520 320 820 290 C1120 260 1380 330 1680 300 C1980 270 2260 320 2560 290 L2560 420 L0 420 Z" fill="url(#tep2)"/><g fill="#0B2E66" opacity=".85"><path d="M180 290 l34 -80 l34 80 z M188 250 l26 -60 l26 60 z M196 215 l18 -45 l18 45 z"/><rect x="208" y="290" width="12" height="18"/><path d="M300 300 l26 -62 l26 62 z M306 268 l20 -48 l20 48 z"/><path d="M1060 270 l40 -96 l40 96 z M1070 222 l30 -72 l30 72 z M1080 182 l20 -52 l20 52 z"/><rect x="1094" y="270" width="12" height="20"/><path d="M1180 285 l28 -66 l28 66 z M1186 250 l22 -52 l22 52 z"/><path d="M2100 255 l38 -90 l38 90 z M2110 210 l28 -68 l28 68 z M2118 172 l20 -48 l20 48 z"/><rect x="2132" y="255" width="12" height="20"/><path d="M2240 272 l26 -62 l26 62 z M2246 240 l20 -48 l20 48 z"/></g><g fill="#EAF4FF" opacity=".75"><path d="M180 290 l34 -14 l34 14 l-6 0 l-28 -10 l-28 10z"/><path d="M1060 270 l40 -16 l40 16 l-8 0 l-32 -11 l-32 11z"/><path d="M2100 255 l38 -15 l38 15 l-8 0 l-30 -10 l-30 10z"/></g></svg>`;
+const MANZARA = `<svg id="manzara" viewBox="0 0 2560 420" preserveAspectRatio="none"><defs><linearGradient id="tep1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B5FA8" stop-opacity=".55"/><stop offset="1" stop-color="#0A2A5C" stop-opacity=".9"/></linearGradient><linearGradient id="tep2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCEBFF" stop-opacity=".35"/><stop offset="1" stop-color="#5D8CCB" stop-opacity=".5"/></linearGradient></defs><path d="M0 260 C300 170 520 230 760 190 C1010 150 1200 240 1480 200 C1760 160 1980 230 2220 180 C2380 150 2480 190 2560 170 L2560 420 L0 420 Z" fill="url(#tep1)"/><path d="M0 330 C260 280 520 320 820 290 C1120 260 1380 330 1680 300 C1980 270 2260 320 2560 290 L2560 420 L0 420 Z" fill="url(#tep2)"/><g fill="#0B2E66" opacity=".85"><path d="M180 290 l34 -80 l34 80 z M188 250 l26 -60 l26 60 z M196 215 l18 -45 l18 45 z"/><rect x="208" y="290" width="12" height="18"/><path d="M300 300 l26 -62 l26 62 z M306 268 l20 -48 l20 48 z"/><path d="M1060 270 l40 -96 l40 96 z M1070 222 l30 -72 l30 72 z M1080 182 l20 -52 l20 52 z"/><rect x="1094" y="270" width="12" height="20"/><path d="M1180 285 l28 -66 l28 66 z M1186 250 l22 -52 l22 52 z"/><path d="M2100 255 l38 -90 l38 90 z M2110 210 l28 -68 l28 68 z M2118 172 l20 -48 l20 48 z"/><rect x="2132" y="255" width="12" height="20"/><path d="M2240 272 l26 -62 l26 62 z M2246 240 l20 -48 l20 48 z"/></g><g fill="#EAF4FF" opacity=".75"><path d="M180 290 l34 -14 l34 14 l-6 0 l-28 -10 l-28 10z"/><path d="M1060 270 l40 -16 l40 16 l-8 0 l-32 -11 l-32 11z"/><path d="M2100 255 l38 -15 l38 15 l-8 0 l-30 -10 l-30 10z"/></g></svg>`;
 function tepa(nom, izoh) {
   const bosh = QISM === "bosh";
   return MANZARA + qishXabarHtml() + `<div id="toast"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -274,6 +277,7 @@ function tantanaTekshir() {
 }
 function chiz() {
   if (QISM === "och") return chizOch();
+  if (QISM === "kirim") return chizKirim();
   if (QISM === "nofaol") return chizNf();
   if (QISM === "sotuv") return chizSotuv();
   return chizBosh();
@@ -580,6 +584,57 @@ function ochKatak() {
     <span class="ell" style="font-size:20px"><span style="color:${YASHIL}">✓ ${fmt(h.t)}</span> · <span style="color:${QIZIL}">✕ ${fmt(h.c)}</span> · <span style="color:${SOTUV}">⏳ ${fmt(h.k)}</span></span></div>`;
 }
 
+// ================= ➕ AAB'GA QO'SHILGANLAR: har kuni qayerdan kelgani (yangi sotuv / saqlab qolindi / qaytdi / oldingi nofaol)
+const KIRIM_M = [["saqlab", "🛡 Saqlab qolindi", "o'chadiganlardan muddatida to'lagan"], ["qaytdi", "↩ O'chib, keyin to'ladi", "shu oy o'chib, qaytgan"],
+  ["nofaol", "💤 Oldingi nofaol to'ladi", "oy boshida nofaol edi"], ["sotuv", "🆕 Yangi sotuv", "shu oy sotilib active bo'lgan"], ["boshqa", "❔ Boshqa", "boshqa yo'l bilan AAB'ga kirgan"]];
+const KIRIM_RANG = { sotuv: "#60A5FA", saqlab: "#34D399", qaytdi: "#FBBF24", nofaol: "#A78BFA", boshqa: "#94A3B8" };
+let KIRK = 0;
+function kirimKun(d) { KIRK = d === sq().k ? 0 : d; ESKI = {}; chizKirim(); }
+function chizKirim() {
+  const o = D.kirim, { k: K, o: O, y: Y } = sq(), OYN = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"][O - 1];
+  if (!o || !o.bor) {
+    stage.innerHTML = tepa("AAB'ga qo'shilganlar", oyIzoh()) + `<section class="blok" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0">Ma'lumot hali yo'q — keyingi tekshirish faylidan keyin chiqadi.</section>`;
+    return jonlantir();
+  }
+  const kunlar = o.kunlar || [], tan = KIRK || K, q = kunlar[tan - 1] || {}, bugunmi = tan === K, mx = Math.max(1, ...kunlar.map((x) => x.n || 0));
+  const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7;
+  let kal = ""; for (let i = 0; i < bosh; i++) kal += "<div></div>";
+  kunlar.forEach((x, i) => { const d = i + 1, ya = new Date(Y, O - 1, d).getDay() === 0, s = d === tan, kel = d > K;
+    const ul = kel || !x.n ? "" : KIRIM_M.map(([m]) => x[m] ? `<span style="flex:${x[m]};background:${KIRIM_RANG[m]}"></span>` : "").join("");
+    kal += `<div onclick="${kel ? "" : `kirimKun(${d})`}" style="cursor:${kel ? "default" : "pointer"};border-radius:20px;padding:10px 10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;opacity:${kel ? .45 : 1};
+      background:${d === K ? "rgba(52,211,153,.18)" : "rgba(255,255,255,.05)"};border:${s ? `4px solid ${SARIQ}` : "2px solid rgba(255,255,255,.08)"}">
+      <span style="font-size:22px;color:${ya ? QIZIL : XIRA}">${d}</span><span style="font-size:40px;font-weight:800;line-height:1.05;color:${x.n ? "#fff" : XIRA}">${kel ? "" : x.n ? "+" + fmt(x.n) : "·"}</span>
+      <div style="display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);opacity:${x.toliq ? 1 : .5}">${ul}</div></div>`; });
+  const qator = (m, nom, iz) => { const v = q[m] || 0; return `<div style="display:flex;align-items:center;gap:18px">
+      <span style="width:16px;height:56px;border-radius:8px;background:${KIRIM_RANG[m]};flex-shrink:0"></span>
+      <div style="flex:1;min-width:0"><div style="font-size:30px;font-weight:700">${nom}</div><div style="font-size:20px;color:${XIRA}">${iz}</div></div>
+      <div style="text-align:right"><div style="font-size:52px;font-weight:900;line-height:1;color:${KIRIM_RANG[m]}">${fmt(v)}</div><div style="font-size:20px;color:${XIRA}">${q.n ? pct(v, q.n) + "%" : ""}</div></div></div>`; };
+  const J = o.jami || {}, tm = bugunmi ? o.tumanlar || {} : {};
+  stage.innerHTML = tepa("AAB'ga qo'shilganlar", `${oyIzoh()} · har kuni qayerdan kelgani${o.oyNofaol ? ` · oy boshidagi nofaollar: ${fmt(o.oyNofaol.soni)}` : ""}`) + `
+  <div style="flex:1;display:grid;grid-template-columns:860px minmax(0,1fr);gap:28px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:28px;min-height:0">
+      <section class="blok" style="flex:1;padding:30px 36px;display:flex;flex-direction:column;gap:18px;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">${bugunmi ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tan}-${OYN} AAB'ga qo'shildi`}</span>
+          ${bugunmi ? "" : `<span onclick="kirimKun(${K})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← bugunga qaytish</span>`}</div>
+        <div style="display:flex;align-items:baseline;gap:20px"><span class="muzB" style="font-size:140px;line-height:1"><span class="qor"></span>${N("kq" + tan, q.n || 0)}</span><span style="font-size:32px;color:#C5D6F0">ta abonent</span></div>
+        ${Object.keys(tm).length ? `<div style="display:flex;gap:14px;flex-wrap:wrap">${Object.keys(tm).map((t) => `<span style="font-size:24px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.08)">${esc(t)} · <b>${fmt(tm[t])}</b></span>`).join("")}</div>` : ""}
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:6px">${KIRIM_M.map(([m, nom, iz]) => qator(m, nom, iz)).join("")}</div>
+        ${q.toliq === false && q.n ? `<div style="font-size:21px;color:${XIRA};line-height:1.5">Bu kun uchun loginlar tarixi yo'q: 🛡 — o'chadiganlardan to'laganlar, ❔ — AAB'ga kirganlar (manbasi aniqlanmagan)</div>` : ""}
+      </section>
+      <section class="blok" style="padding:22px 36px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Oy bo'yicha qo'shildi</span><b style="font-size:44px">+${fmt(J.n || 0)}</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:24px;color:#C5D6F0">${KIRIM_M.slice(0, 4).map(([m, nom]) => `<span><span style="color:${KIRIM_RANG[m]}">${nom.split(" ")[0]}</span> ${fmt(J[m] || 0)}</span>`).join("")}</div></section>
+    </div>
+    <section class="blok" style="padding:28px 36px;display:flex;flex-direction:column;gap:14px;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Kunlar Bo'yicha</div><div style="font-size:22px;color:${XIRA}">raqam — o'sha kuni AAB'ga qo'shilganlar · rangli chiziq — manbalar · kunni bosing</div></div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;font-size:22px;color:${XIRA};text-align:center">${["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((x) => `<div>${x}</div>`).join("")}</div>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;min-height:0">${kal}</div>
+      <div style="display:flex;gap:28px;justify-content:center;font-size:21px;color:#C5D6F0">${KIRIM_M.map(([m, nom]) => `<span><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${KIRIM_RANG[m]};margin-right:8px;vertical-align:-2px"></span>${nom.replace(/^\S+ /, "")}</span>`).join("")}</div>
+    </section>
+  </div>`;
+  jonlantir();
+}
+
 // ================= ⏳ O'CHADIGANLAR: 30 kunlik to'lov muddati tugaydiganlar =================
 let OCHK = 0;  // tanlangan kun (0 — bugun)
 function ochKun(d) { OCHK = d === sq().k ? 0 : d; ESKI = {}; chizOch(); }
@@ -642,7 +697,7 @@ function chizNf() {
   }
   const f = reja ? pct(a, reja) : 0, maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));
   stage.innerHTML = (YY ? GIRLANDA : "") + tepa("Nofaol · bog'lama AAB", `${oyIzoh()} · oxirgi SBMS tekshiruvi ${T ? `${esc(T.s.slice(0, 5))} ${esc(T.v || "")}` : "—"} · ${tm.map(esc).join(", ")}`) + `
-  <section style="display:grid;grid-template-columns:1.4fr repeat(5,minmax(0,1fr));gap:22px;flex-shrink:0">
+  <section style="display:grid;grid-template-columns:1.4fr repeat(${D.kirim && D.kirim.bor ? 6 : 5},minmax(0,1fr));gap:22px;flex-shrink:0">
     <div class="blok kpi" style="background:${YY ? "linear-gradient(135deg,#C81E1E,#7F1D1D)" : "linear-gradient(135deg,#1B3F9E,#004391)"};border-color:#1B3F9E">
       <span class="lbl" style="color:#C9D8FF">Bog'lama AAB rejasi</span>
       ${reja && T ? `<div style="display:flex;align-items:baseline;gap:16px"><span class="muzB" style="font-size:84px;line-height:1;margin-top:18px"><span class="qor"></span>${N("nrf", f)}%</span><span style="font-size:26px;color:#E3EBFF;white-space:nowrap">${fmt(a)} / ${fmt(reja)}</span></div>
@@ -652,6 +707,7 @@ function chizNf() {
     <div class="blok kpi"><span class="lbl">Kunlik +/−</span><span class="num" style="font-size:${tkShrift(T, 60)}px;white-space:nowrap"><span style="color:${YASHIL}">+${N("nk", T ? T.k : 0)}</span> <span style="color:${QIZIL}">−${N("nc", T ? T.c : 0)}</span></span><span class="sub">sof <b style="color:${H.sof >= 0 ? YASHIL : QIZIL}">${ishora(H.sof)}</b> · ${esc(nfDavr(T))}</span></div>
     <div class="blok kpi"><span class="lbl">Oy boshidan</span><span class="num" style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${H.oySof >= 0 ? "+" : "−"}${N("nn", Math.abs(H.oySof))}</span><span class="sub">${H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da <b style="color:#fff">${fmt(H.bosh.a)}</b> edi` : `<b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi`}</span></div>
     <div class="blok kpi"><span class="lbl">O'chib ketgan</span><span class="num" style="color:${XIRA}">${N("no", H.O)}</span><span class="sub">shu oy SBMS'dan yo'qolgan</span></div>
+    ${D.kirim && D.kirim.bor ? (() => { const q = D.kirim.bugun || {}; return `<div class="blok kpi" onclick="qismTanla('kirim')" style="cursor:pointer;border-color:rgba(52,211,153,.45)"><span class="lbl" style="color:${YASHIL};white-space:nowrap">➕ Bugun qo'shildi →</span><span class="num" style="color:${YASHIL}">${N("nkq", q.n || 0)}</span><span class="sub" style="white-space:nowrap">${q.toliq ? `🛡${fmt(q.saqlab)} ↩${fmt(q.qaytdi)} 💤${fmt(q.nofaol)} 🆕${fmt(q.sotuv)}` : "AAB'ga kirgan va to'laganlar"}</span></div>`; })() : ""}
     <div class="blok kpi"><span class="lbl">Xodimlarga berilgan</span>${B ? `<span class="num" style="font-size:64px">${N("nb", B.aab)}<span style="font-size:28px;color:${XIRA}"> / ${fmt(B.jami)}</span></span><span class="sub"><b style="color:${YASHIL}">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</span>` : `<span style="font-size:26px;color:${XIRA}">ro'yxat yuklanmagan</span><span></span>`}</div>
   </section>
   <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 700px;gap:28px;min-height:0">
@@ -739,6 +795,9 @@ function demo() {
     bugunTuman: { [tm[0]]: 6, [tm[1]]: 2, [tm[2]]: 4 }, ulanganTuman: { [tm[0]]: 4, [tm[2]]: 5 }, kechagi: 21,
     top: Array.from({ length: 10 }, (_, i) => ({ nom: "Operator " + (i + 1), tuman: tm[i % 3], son: 21 - i, bugun: i % 3 === 0 ? 1 : 0 })),
     oxirgi: Array.from({ length: 8 }, (_, i) => ({ op: "Operator " + (i + 1), tuman: tm[i % 3] })),
+    kirim: { bor: true, oyNofaol: { soni: 11021 }, bugun: { n: 550, sotuv: 30, saqlab: 400, qaytdi: 40, nofaol: 65, boshqa: 15, toliq: true }, tumanlar: { "Tuman A": 210, "Tuman B": 160, "Tuman C": 180 },
+      kunlar: Array.from({ length: 31 }, (_, i) => i < 27 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50 + (i * 11) % 40, boshqa: 15, toliq: i > 10 } : { n: 0 }),
+      jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 } },
     och: { bor: true, q: 310, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26), q: Math.round(n * .06) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 } }, kecha: { n: 397, t: 301, c: 88 } },
     nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4, m: { tg: 64, tl: 0, sp: 0, tgT: 0, tlT: 0, spT: 0 },
