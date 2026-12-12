@@ -125,7 +125,7 @@ const IC = {
   men: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   nofaol: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="m16 3 5 5M21 3l-5 5"/>',
 };
-IC.nf_umumiy = IC.umumiy; IC.nf_reja = IC.reja; IC.nf_xodim = IC.reyting; IC.nf_abon = IC.nofaol; IC.nf_och = IC.idle;
+IC.nf_umumiy = IC.umumiy; IC.nf_reja = IC.reja; IC.nf_xodim = IC.reyting; IC.nf_abon = IC.nofaol; IC.nf_och = IC.idle; IC.nf_kirim = IC.active;
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
 // ---------- Animatsiyalar
@@ -739,6 +739,60 @@ function sahifaNfOch() {
   return h;
 }
 
+// ---------- AAB'ga qo'shilganlar (faqat admin): har kuni qayerdan kelgani
+function kirBor() { return !!(D.admin && D.kirim && D.kirim.bor); }
+const KIR_M = [["saqlab", "🛡 Saqlab qolindi", "var(--green2)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "#B45309"], ["nofaol", "💤 Oldingi nofaol to'ladi", "#7C3AED"],
+  ["sotuv", "🆕 Yangi sotuv", "var(--blue)"], ["boshqa", "❔ Boshqa", "var(--soft)"]];
+const KIR_NOM = { saqlab: "🛡 saqlab", qaytdi: "↩ qaytdi", nofaol: "💤 nofaol", sotuv: "🆕 sotuv", boshqa: "❔ boshqa" };
+let KIR = { kun: 0, rows: null, manba: "all", yuk: false, q: "" };
+async function kirKunTanla(d) {
+  const { k } = sanaQism();
+  KIR.kun = d; KIR.manba = "all";
+  if (d === k) { KIR.rows = D.kirim.rows || []; chiz(); return; }
+  KIR.yuk = true; KIR.rows = null; chiz();
+  try {
+    const demo = new URLSearchParams(location.search).has("demo");
+    const r = demo ? { ok: true, rows: D.kirim.rows || [] }
+      : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app_kirim", initData: tg.initData, kun: d }) })).json();
+    if (KIR.kun !== d) return;
+    KIR.rows = r.ok ? r.rows || [] : [];
+  } catch (e) { if (KIR.kun !== d) return; KIR.rows = []; }
+  KIR.yuk = false; if (TAB === "nf_kirim") chiz();
+}
+function sahifaNfKirim() {
+  let h = sarlavha();
+  if (!kirBor()) return h + `<section class="card fade small muted">Ma'lumot hali yo'q — keyingi tekshirish faylidan keyin chiqadi.</section>`;
+  const o = D.kirim, { k: K, o: O, y: Y } = sanaQism(), kunlar = o.kunlar || [];
+  if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || []; }
+  const tk = KIR.kun, q = kunlar[tk - 1] || {}, OYN = String(D.oy).split(" ")[0].toLowerCase(), J = o.jami || {};
+  h += `<section class="card fade"><div class="between"><div class="lbl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${esc(OYN)} qo'shildi`}</div>
+      ${tk === K ? "" : `<button type="button" class="tag t-gy" style="border:0;font:inherit;cursor:pointer" onclick="kirKunTanla(${K})">← Bugun</button>`}</div>
+    <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:var(--green2)" data-n="${q.n || 0}">0</div><div class="small muted">ta abonent</div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${KIR_M.map(([m, nom, rang]) => `<div class="between small"><span>${nom}</span><span><b style="color:${rang}">${fmt(q[m] || 0)}</b> <span class="xs muted">${q.n ? pct(q[m] || 0, q.n) + "%" : ""}</span></span></div>`).join("")}</div>
+    ${q.toliq === false && q.n ? `<div class="xs muted" style="margin-top:8px">Bu kun uchun loginlar tarixi yo'q: 🛡 — o'chadiganlardan to'laganlar, ❔ — AAB'ga kirganlar (manbasi aniqlanmagan).</div>` : ""}
+    <div class="xs muted" style="margin-top:10px">Oy bo'yicha: +${fmt(J.n || 0)} · 🛡 ${fmt(J.saqlab || 0)} · ↩ ${fmt(J.qaytdi || 0)} · 💤 ${fmt(J.nofaol || 0)} · 🆕 ${fmt(J.sotuv || 0)}${o.oyNofaol ? `<br>Oy boshidagi nofaollar: ${fmt(o.oyNofaol.soni)} (${esc(o.oyNofaol.manba || "")})` : ""}</div></section>`;
+  const bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7;
+  let kal = ""; for (let i = 0; i < bosh; i++) kal += "<div></div>";
+  kunlar.forEach((x, i) => { const d = i + 1, kel = d > K, tan = d === KIR.kun;
+    kal += `<button type="button" ${kel ? "disabled" : `onclick="kirKunTanla(${d})"`} style="border:${tan ? "2px solid var(--blue)" : "1px solid var(--line)"};background:${d === K ? "var(--greenbg)" : "#fff"};border-radius:10px;padding:5px 2px;text-align:center;font:inherit;cursor:${kel ? "default" : "pointer"};opacity:${kel ? .45 : 1}">
+      <div class="xs" style="color:${haftaKuni(d) === 0 ? "var(--red)" : "var(--soft)"}">${d}</div><div style="font-weight:800;font-size:13px;color:var(--green2)">${kel ? "&nbsp;" : x.n ? "+" + x.n : "·"}</div></button>`; });
+  h += `<section class="card fade"><div class="ttl">Kunlar Bo'yicha</div><div class="xs muted" style="margin-bottom:8px">Raqam — o'sha kuni AAB'ga qo'shilganlar</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${HK.slice(1).concat(HK[0]).map((x) => `<div class="xs muted" style="text-align:center">${x}</div>`).join("")}${kal}</div></section>`;
+  // Tanlangan kun ro'yxati: [vaqt, login, manba, tuman, abonent, telefon, tarif, xodim]
+  const rows = KIR.rows || [];
+  const ko = rows.filter((r) => (KIR.manba === "all" || r[2] === KIR.manba) && (!KIR.q || (r[1] + " " + r[4] + " " + r[5] + " " + r[7]).toLowerCase().includes(KIR.q.toLowerCase())));
+  h += `<section class="card fade" style="display:flex;flex-direction:column;gap:10px">
+    <div class="between"><div class="ttl">${tk === K ? "Bugun" : `${tk}-${esc(OYN)}`} Qo'shilganlar</div><span class="tag t-gy">${ko.length} ta</span></div>
+    ${KIR.yuk ? `<p class="small muted">Yuklanmoqda…</p>` : !rows.length ? `<p class="small muted">${q.n ? "Bu kun uchun loginlar ro'yxati saqlanmagan." : "Bu kunda qo'shilgan abonent yo'q."}</p>` : `
+    <div class="chips">${["all", ...KIR_M.map(([m]) => m)].map((m) => `<button type="button" class="chip ${KIR.manba === m ? "on" : ""}" onclick="KIR.manba='${m}';chiz()">${m === "all" ? "Hammasi" : KIR_NOM[m]}</button>`).join("")}</div>
+    <input class="search qidir" type="search" placeholder="Login, ism, telefon yoki xodim" value="${esc(KIR.q)}" oninput="KIR.q=this.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{chiz();const e=document.querySelector('.qidir');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},400)">
+    ${ko.slice(0, 300).map((r) => { const tel = nfTel(r[5]);
+      return `<div style="border-top:1px solid var(--line);padding-top:8px"><div class="between small"><b>${esc(r[0])} · ${esc(r[1])}</b><span class="tag ${r[2] === "saqlab" || r[2] === "qaytdi" ? "t-gr" : r[2] === "nofaol" ? "t-or" : r[2] === "sotuv" ? "t-bl" : "t-gy"}">${KIR_NOM[r[2]] || esc(r[2])}</span></div>
+        <div class="xs muted" style="margin-top:3px">${esc(r[4])} · ${esc(r[3])} · ${esc(r[6])}${r[7] ? ` · 👤 ${esc(r[7])}` : ""}${tel ? ` · <a href="tel:${tel}" style="color:var(--blue)">${esc(tel)}</a>` : ""}</div></div>`; }).join("") || `<p class="small muted">Topilmadi.</p>`}
+    ${ko.length > 300 ? `<p class="xs muted">Birinchi 300 tasi ko'rsatildi — qidiruv yoki manba tanlang.</p>` : ""}`}</section>`;
+  return h;
+}
+
 // Admin: Xodimlar — bajarilish foizi bo'yicha
 let NF_XL = [];
 function sahifaNfXodim() {
@@ -821,7 +875,7 @@ function nfKartochka() {
 // ---------- Navigatsiya
 function tablar() {
   if (D.admin && D.adm && QISM === "nofaol")
-    return [["nf_umumiy", "Umumiy"], ["nf_reja", "Reja"], ["nf_och", "O'chadigan"], ["nf_xodim", "Xodimlar"], ["nf_abon", "Abonentlar"]];
+    return [["nf_umumiy", "Umumiy"], ["nf_reja", "Reja"], ["nf_och", "O'chadigan"], ...(kirBor() ? [["nf_kirim", "Qo'shilgan"]] : []), ["nf_xodim", "Xodimlar"], ["nf_abon", "Abonentlar"]];
   const t = [["umumiy", "Umumiy"]];
   if (D.admin && D.adm) t.push(["bugun", "Bugun"], ["reja", "Reja"], ["idle", "Idle"], ["active", "Active"], ["reyting", "Reyting"]);
   else if (nfBor() && nfRows().length) t.push(["nofaol", "Nofaol"]);
@@ -830,7 +884,7 @@ function tablar() {
 }
 function chiz() {
   const sah = { umumiy: sahifaUmumiy, men: sahifaMen, bugun: sahifaBugun, reja: sahifaReja, idle: sahifaIdle, active: sahifaActive, reyting: sahifaReyting,
-    nofaol: sahifaNofaol, nf_umumiy: sahifaNfUmumiy, nf_reja: sahifaNfReja, nf_xodim: sahifaNfXodim, nf_abon: sahifaNfAbon, nf_och: sahifaNfOch };
+    nofaol: sahifaNofaol, nf_umumiy: sahifaNfUmumiy, nf_reja: sahifaNfReja, nf_xodim: sahifaNfXodim, nf_abon: sahifaNfAbon, nf_och: sahifaNfOch, nf_kirim: sahifaNfKirim };
   if (!tablar().some(([k]) => k === TAB)) TAB = tablar()[0][0];
   const app = $("app");
   app.innerHTML = sah[TAB]();
@@ -854,7 +908,7 @@ async function yukla(qayta) {
   try {
     const res = demo ? demoMalumot(SANA) : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app", initData: tg.initData, sana: SANA || "" }) })).json();
     if (!res.ok) return xato(res.error || "Ma'lumotni olib bo'lmadi.");
-    D = res; OCH.kun = 0; $("app").style.opacity = "1"; chiz();
+    D = res; OCH.kun = 0; KIR.kun = 0; $("app").style.opacity = "1"; chiz();
     if (tg && tg.HapticFeedback && qayta) tg.HapticFeedback.notificationOccurred("success");
   } catch (e) { xato("Internet yoki server bilan aloqa yo'q. Birozdan so'ng qayta urinib ko'ring."); }
 }
@@ -889,6 +943,10 @@ function demoMalumot(sana) {
           k: Object.values(t).reduce((a, q) => a + q[2], 0), c: Object.values(t).reduce((a, q) => a + q[3], 0), o: Object.values(t).reduce((a, q) => a + q[4], 0), t }; }).filter(Boolean);
       return { bor: true, reja: 16000, tarix, rows };
     })(),
+    kirim: { bor: true, oyNofaol: { soni: 11021, manba: "05.12.2026 fayli" },
+      kunlar: Array.from({ length: 30 }, (_, i) => i < 28 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50, boshqa: 15, toliq: i > 10 } : { n: 0 }),
+      jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 },
+      rows: [["08:31", "b00004693995", "saqlab", "Konimex", "BERDIYEV RAJABBAY", "943751664", "YANGI 1", ""], ["08:31", "m2101515", "nofaol", "Navbahor", "ASLONOVA MAHLIYO", "912345678", "UNLIM 10", "Turopov Zoir"], ["09:40", "b00005204688", "qaytdi", "Qiziltepa", "LUTFULLAYEV BAXTIYOR", "932529921", "YANGI 1", ""], ["10:05", "m2099201", "sotuv", "Qiziltepa", "QOSIMOVA DILAFRUZ", "", "YANGI 4", ""]] },
     och: { bor: true, oy: "2026-11", yuklangan: "01.11.2026 09:10", n: 12400, t: 6900, c: 2100, x: 19, k: 3400, bugun: { n: 412, oldinda: 230, keyingi: "09:40", tumanlar: { [tm[0]]: 170, [tm[1]]: 150, [tm[2]]: 92 } },
       kecha: { n: 397, t: 301, c: 88 }, kunlar: Array.from({ length: 30 }, (_, i) => { const n = 300 + (i * 37) % 280; return i < 26 ? { n, t: Math.round(n * .74), c: Math.round(n * .24) } : { n, t: 0, c: 0 }; }),
       rows: Array.from({ length: 40 }, (_, i) => [("0" + (8 + i % 14)).slice(-2) + ":" + ("0" + (i * 7) % 60).slice(-2), "b0000" + (4100000 + i * 913), tm[i % 3], "HAMMASI BIRGA " + (1 + i % 3), "Namuna Abonent " + (i + 1), String(901000000 + i * 7771), i % 9 === 0 ? "AAB emas" : "kutilmoqda"]).sort() } };
