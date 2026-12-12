@@ -737,10 +737,11 @@ function chizYetak() {
 
 // ================= 💤 IDLE: shu oy sotilgan, lekin hali active bo'lmaganlar (puli bor / puli yo'q)
 let IDLE_Y = 0;   // ro'yxat qayerga surilgani (yangilanganda saqlanadi)
-let IDLE_T = "", IDLE_O = "";   // tanlangan tuman / xodim (bo'sh — hammasi); yangilanganda saqlanadi
+let IDLE_T = "", IDLE_O = "", IDLE_P = "";   // IDLE_P: "" — hammasi, "b" — puli bor, "y" — puli yo'q
+function idlePul(p) { IDLE_P = IDLE_P === p ? "" : p; IDLE_Y = 0; ESKI = {}; chizIdle(); }
 function idleTuman(t) { IDLE_T = IDLE_T === t ? "" : t; IDLE_O = ""; IDLE_Y = 0; ESKI = {}; chizIdle(); }
 function idleXodim(o) { IDLE_O = IDLE_O === o ? "" : o; IDLE_Y = 0; ESKI = {}; chizIdle(); }
-function idleTozala() { IDLE_T = ""; IDLE_O = ""; IDLE_Y = 0; ESKI = {}; chizIdle(); }
+function idleTozala() { IDLE_T = ""; IDLE_O = ""; IDLE_P = ""; IDLE_Y = 0; ESKI = {}; chizIdle(); }
 function idleSur(n) { const ro = document.getElementById("idleRo"); if (ro) { ro.scrollBy({ top: n * 63, behavior: "smooth" }); } }
 function chizIdle() {
   const I = D.idle, U = D.umumiy;
@@ -748,18 +749,21 @@ function chizIdle() {
     stage.innerHTML = tepa("Idle abonentlar", oyIzoh()) + `<section class="blok" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0">Ma'lumot yuklanmoqda…</section>`;
     return jonlantir();
   }
-  const kpi = (lbl, v, sub, rang) => `<div class="blok kpi"><span class="lbl">${lbl}${filtr ? ` <span style="color:${SARIQ};font-size:.85em">· ${esc(IDLE_O || IDLE_T)}</span>` : ""}</span><span class="num" style="color:${rang}">${v}</span><span class="sub">${sub}</span></div>`;
+  const kpi = (lbl, v, sub, rang, p) => `<div class="blok kpi"${p ? ` onclick="idlePul('${p}')" style="cursor:pointer;${IDLE_P === p ? `border:3px solid ${rang};box-shadow:0 0 28px ${rang}55` : ""}"` : ""}><span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lbl}${tf ? ` <span style="color:${SARIQ};font-size:.85em">· ${esc(IDLE_O || IDLE_T)}</span>` : ""}</span><span class="num" style="color:${rang}">${v}</span><span class="sub">${sub}</span></div>`;
   const tmMax = Math.max(1, ...I.tumanlar.map((t) => t.n)), opMax = Math.max(1, ...I.operatorlar.map((o) => o.n));
   const qisqa = (x) => String(x).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
   if (IDLE_T && !I.tumanlar.some((t) => t.nom === IDLE_T)) IDLE_T = "";
   const opsF = I.operatorlar.filter((o) => !IDLE_T || o.tuman === IDLE_T);
   if (IDLE_O && !opsF.some((o) => qisqa(o.nom) === IDLE_O)) IDLE_O = "";
-  const ops = opsF.slice(0, 14), rw = (I.rows || []).filter((r) => (!IDLE_T || r[2] === IDLE_T) && (!IDLE_O || qisqa(r[3]) === IDLE_O));
-  const filtr = [IDLE_T, IDLE_O].filter(Boolean).join(" · "), qoq = (o) => esc(qisqa(o.nom)).replace(/'/g, "&#39;");
+  const ops = opsF.slice(0, 14), rw0 = (I.rows || []).filter((r) => (!IDLE_T || r[2] === IDLE_T) && (!IDLE_O || qisqa(r[3]) === IDLE_O));
+  const rw = rw0.filter((r) => !IDLE_P || (IDLE_P === "y" ? r[5] : !r[5]));
+  const tf = [IDLE_T, IDLE_O].filter(Boolean).join(" · "), filtr = [IDLE_O || IDLE_T, IDLE_P ? (IDLE_P === "y" ? "❌ Puli yo'q" : "💰 Puli bor") : ""].filter(Boolean).join(" · "), qoq = (o) => esc(qisqa(o.nom)).replace(/'/g, "&#39;");
   // tepadagi raqamlar: filtr bo'lsa — ro'yxatdan, bo'lmasa — umumiy
-  const fk = rw.filter((r) => r[1] >= 0), jn = filtr ? rw.length : I.n, jp = filtr ? rw.filter((r) => r[5]).length : I.p, pb = jn - jp;
-  const ort = filtr ? (fk.length ? Math.round(fk.reduce((a, r) => a + r[1], 0) / fk.length * 10) / 10 : 0) : I.ortacha;
-  const osr = (D.oysot && D.oysot.rows) || [], sotN = filtr ? osr.filter((r) => r[4] !== "d" && (!IDLE_T || r[1] === IDLE_T) && (!IDLE_O || qisqa(r[2]) === IDLE_O)).length : U.jami;
+  const jn = tf ? rw0.length : I.n, jp = tf ? rw0.filter((r) => r[5]).length : I.p, pb = jn - jp;
+  // active bo'lish muddati: shu varaqda active bo'lganlar, sotuvdan ulanishgacha o'rtacha kun
+  const fa = (I.faol || []).filter((x) => (!IDLE_T || x[0] === IDLE_T) && (!IDLE_O || qisqa(x[1]) === IDLE_O));
+  const ort = fa.length ? Math.round(fa.reduce((a, x) => a + x[2], 0) / fa.length * 10) / 10 : 0;
+  const osr = (D.oysot && D.oysot.rows) || [], sotN = tf ? osr.filter((r) => r[4] !== "d" && (!IDLE_T || r[1] === IDLE_T) && (!IDLE_O || qisqa(r[2]) === IDLE_O)).length : U.jami;
   const IKOL = "84px 96px 130px 1fr 1.8fr 190px 40px";
   const qator = (r) => `<div style="display:grid;grid-template-columns:${IKOL};gap:12px;align-items:center;font-size:23px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.07)">
       <span style="color:#C5D6F0">${esc(r[0])}</span><b style="color:${r[1] >= 7 ? QIZIL : r[1] >= 3 ? SARIQ : "#fff"}">${r[1] < 0 ? "—" : r[1] + " kun"}</b>
@@ -767,10 +771,10 @@ function chizIdle() {
       <span style="text-align:center">${r[5] ? "❌" : "💰"}</span></div>`;
   stage.innerHTML = tepa("Idle abonentlar", `${oyIzoh()} · sotilgan, lekin hali active emas`) + `
   <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.35fr;gap:24px;flex-shrink:0">
-    ${kpi("Jami idle", N("idn" + filtr, jn), `oy sotuvlari: ${fmt(sotN)} · ${pct(jn, Math.max(1, sotN))}%`, SARIQ)}
-    ${kpi("💰 Puli bor", N("idb" + filtr, pb), "to'lagan, ulash kerak", YASHIL)}
-    ${kpi("❌ Puli yo'q", N("idp" + filtr, jp), "to'lov qilishi kerak", QIZIL)}
-    ${kpi("O'rtacha kutish", `${String(ort).replace(".", ",")}<span style="font-size:36px"> kun</span>`, "sotuvdan beri", SOTUV)}
+    ${kpi("Jami idle", N("idn" + tf, jn), `oy sotuvlari: ${fmt(sotN)} · ${pct(jn, Math.max(1, sotN))}%`, SARIQ)}
+    ${kpi("💰 Puli bor", N("idb" + tf, pb), IDLE_P === "b" ? "bosing — hammasi" : "to'lagan, ulash kerak · bosing", YASHIL, "b")}
+    ${kpi("❌ Puli yo'q", N("idp" + tf, jp), IDLE_P === "y" ? "bosing — hammasi" : "to'lov qilishi kerak · bosing", QIZIL, "y")}
+    ${kpi("Active bo'lish muddati", fa.length ? `${String(ort).replace(".", ",")}<span style="font-size:36px"> kun</span>` : "—", fa.length ? `sotuvdan ulanishgacha · ${fmt(fa.length)} ta` : "ma'lumot yo'q", SOTUV)}
     ${(() => { const g = [["0–2 kun", 0, 2, "#fff"], ["3–7 kun", 3, 7, SARIQ], ["8–30 kun", 8, 1e9, QIZIL]].map(([nom, a, b, rang]) => {
         const q = rw.filter((r) => r[1] >= a && r[1] <= b), p = q.filter((r) => r[5]).length; return { nom, rang, n: q.length, p }; });
       return `<div class="blok kpi" style="gap:10px"><span class="lbl" style="white-space:nowrap">Necha kundan beri idle${filtr ? ` <span style="color:${SARIQ}">· filtr</span>` : ""}</span>${g.map((x) => `<div style="display:grid;grid-template-columns:150px 80px 1fr;align-items:baseline;gap:12px">
