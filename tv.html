@@ -748,7 +748,7 @@ function chizIdle() {
     stage.innerHTML = tepa("Idle abonentlar", oyIzoh()) + `<section class="blok" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0">Ma'lumot yuklanmoqda…</section>`;
     return jonlantir();
   }
-  const pb = I.n - I.p, kpi = (lbl, v, sub, rang) => `<div class="blok kpi"><span class="lbl">${lbl}</span><span class="num" style="color:${rang}">${v}</span><span class="sub">${sub}</span></div>`;
+  const kpi = (lbl, v, sub, rang) => `<div class="blok kpi"><span class="lbl">${lbl}${filtr ? ` <span style="color:${SARIQ};font-size:.85em">· ${esc(IDLE_O || IDLE_T)}</span>` : ""}</span><span class="num" style="color:${rang}">${v}</span><span class="sub">${sub}</span></div>`;
   const tmMax = Math.max(1, ...I.tumanlar.map((t) => t.n)), opMax = Math.max(1, ...I.operatorlar.map((o) => o.n));
   const qisqa = (x) => String(x).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
   if (IDLE_T && !I.tumanlar.some((t) => t.nom === IDLE_T)) IDLE_T = "";
@@ -756,16 +756,21 @@ function chizIdle() {
   if (IDLE_O && !opsF.some((o) => qisqa(o.nom) === IDLE_O)) IDLE_O = "";
   const ops = opsF.slice(0, 14), rw = (I.rows || []).filter((r) => (!IDLE_T || r[2] === IDLE_T) && (!IDLE_O || qisqa(r[3]) === IDLE_O));
   const filtr = [IDLE_T, IDLE_O].filter(Boolean).join(" · "), qoq = (o) => esc(qisqa(o.nom)).replace(/'/g, "&#39;");
-  const qator = (r) => `<div style="display:grid;grid-template-columns:110px 120px 1fr 1.3fr 230px 60px;gap:14px;align-items:center;font-size:24px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.07)">
+  // tepadagi raqamlar: filtr bo'lsa — ro'yxatdan, bo'lmasa — umumiy
+  const fk = rw.filter((r) => r[1] >= 0), jn = filtr ? rw.length : I.n, jp = filtr ? rw.filter((r) => r[5]).length : I.p, pb = jn - jp;
+  const ort = filtr ? (fk.length ? Math.round(fk.reduce((a, r) => a + r[1], 0) / fk.length * 10) / 10 : 0) : I.ortacha;
+  const osr = (D.oysot && D.oysot.rows) || [], sotN = filtr ? osr.filter((r) => r[4] !== "d" && (!IDLE_T || r[1] === IDLE_T) && (!IDLE_O || qisqa(r[2]) === IDLE_O)).length : U.jami;
+  const IKOL = "84px 96px 130px 1fr 1.8fr 190px 40px";
+  const qator = (r) => `<div style="display:grid;grid-template-columns:${IKOL};gap:12px;align-items:center;font-size:23px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.07)">
       <span style="color:#C5D6F0">${esc(r[0])}</span><b style="color:${r[1] >= 7 ? QIZIL : r[1] >= 3 ? SARIQ : "#fff"}">${r[1] < 0 ? "—" : r[1] + " kun"}</b>
-      <span class="ell">${esc(r[2])}</span><span class="ell" style="color:#C5D6F0">${esc(qisqa(r[3]))}</span><span class="ell" style="font-family:monospace">${esc(r[4] || "—")}</span>
+      <span class="ell">${esc(r[2])}</span><span class="ell" style="color:#C5D6F0">${esc(qisqa(r[3]))}</span><span class="ell" style="color:#C5D6F0;font-size:21px" title="${esc(r[7] || "")}">${esc(r[7] || "—")}</span><span class="ell" style="font-family:monospace;font-size:22px">${esc(r[4] || "—")}</span>
       <span style="text-align:center">${r[5] ? "❌" : "💰"}</span></div>`;
   stage.innerHTML = tepa("Idle abonentlar", `${oyIzoh()} · sotilgan, lekin hali active emas`) + `
   <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.35fr;gap:24px;flex-shrink:0">
-    ${kpi("Jami idle", N("idn", I.n), `oy sotuvlari: ${fmt(U.jami)} · ${pct(I.n, Math.max(1, U.jami))}%`, SARIQ)}
-    ${kpi("💰 Puli bor", N("idb", pb), "to'lagan, ulash kerak", YASHIL)}
-    ${kpi("❌ Puli yo'q", N("idp", I.p), "to'lov qilishi kerak", QIZIL)}
-    ${kpi("O'rtacha kutish", `${String(I.ortacha).replace(".", ",")}<span style="font-size:36px"> kun</span>`, "sotuvdan beri", SOTUV)}
+    ${kpi("Jami idle", N("idn" + filtr, jn), `oy sotuvlari: ${fmt(sotN)} · ${pct(jn, Math.max(1, sotN))}%`, SARIQ)}
+    ${kpi("💰 Puli bor", N("idb" + filtr, pb), "to'lagan, ulash kerak", YASHIL)}
+    ${kpi("❌ Puli yo'q", N("idp" + filtr, jp), "to'lov qilishi kerak", QIZIL)}
+    ${kpi("O'rtacha kutish", `${String(ort).replace(".", ",")}<span style="font-size:36px"> kun</span>`, "sotuvdan beri", SOTUV)}
     ${(() => { const g = [["0–2 kun", 0, 2, "#fff"], ["3–7 kun", 3, 7, SARIQ], ["8–30 kun", 8, 1e9, QIZIL]].map(([nom, a, b, rang]) => {
         const q = rw.filter((r) => r[1] >= a && r[1] <= b), p = q.filter((r) => r[5]).length; return { nom, rang, n: q.length, p }; });
       return `<div class="blok kpi" style="gap:10px"><span class="lbl" style="white-space:nowrap">Necha kundan beri idle${filtr ? ` <span style="color:${SARIQ}">· filtr</span>` : ""}</span>${g.map((x) => `<div style="display:grid;grid-template-columns:150px 80px 1fr;align-items:baseline;gap:12px">
@@ -793,8 +798,8 @@ function chizIdle() {
         <div style="display:flex;align-items:center;gap:12px">${filtr ? `<button type="button" onclick="idleTozala()" style="font:inherit;font-size:20px;padding:10px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;white-space:nowrap">✕ filtrni tozalash</button>` : ""}<span style="font-size:20px;color:${XIRA};white-space:nowrap">${fmt(rw.length)} ta</span>
           <button type="button" onclick="idleSur(-5)" style="font:inherit;font-size:26px;width:64px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer">▲</button>
           <button type="button" onclick="idleSur(5)" style="font:inherit;font-size:26px;width:64px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer">▼</button></div></div>
-      <div style="display:grid;grid-template-columns:110px 120px 1fr 1.3fr 230px 60px;gap:14px;font-size:19px;color:${XIRA};padding:0 4px 6px">
-        <span>Sana</span><span>Kutmoqda</span><span>Tuman</span><span>Operator</span><span>Login</span><span>Pul</span></div>
+      <div style="display:grid;grid-template-columns:${IKOL};gap:12px;font-size:19px;color:${XIRA};padding:0 4px 6px">
+        <span>Sana</span><span>Kutmoqda</span><span>Tuman</span><span>Operator</span><span>Manzil</span><span>Login</span><span>Pul</span></div>
       <div id="idleRo" onscroll="IDLE_Y=this.scrollTop" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;touch-action:pan-y"><div id="idleIch">${rw.map(qator).join("") || `<div style="font-size:24px;color:${XIRA};padding:20px">Idle abonent yo'q</div>`}</div></div>
     </section>
   </div>`;
