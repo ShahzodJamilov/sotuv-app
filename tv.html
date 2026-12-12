@@ -328,12 +328,13 @@ function chizBosh() {
             : kichik("Xodimlarga berilgan", "—", "ro'yxat yuklanmagan")}
           ${ochKatak()}
         </div></div>`}</div>`;
+  const nrT = (D.nf && D.nf.rejaT) || {};
   const tumanQator = barcha.filter((t) => tmR.some((x) => x.nom === t && x.reja) || (H.T && H.T.t && H.T.t[t])).map((t) => { const r = tmR.find((x) => x.nom === t), q = (H.T && H.T.t && H.T.t[t]) || null;
     const f = r && r.reja ? r.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ, d = q ? (q[2] || 0) - (q[3] || 0) : null;
     return `<div onclick="event.stopPropagation();tumanOch('${esc(t).replace(/'/g, "&#39;")}')" style="cursor:pointer;display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:14px">
       <span class="ell" style="font-size:30px;font-weight:800">${esc(t)} <b style="color:${SOTUV};font-size:24px">→</b></span>
       <div style="display:flex;align-items:center;gap:14px">${f === null ? `<span style="color:${XIRA};font-size:24px">—</span>` : `<div class="bar" style="flex:1"><div style="width:0;background:${rang}" data-w="${Math.min(100, f)}"></div></div><b style="font-size:28px;color:${rang};width:76px;text-align:right">${f}%</b>`}</div>
-      <span style="font-size:28px;text-align:right">${q ? `<b>${fmt(q[0])}</b> <span style="color:${d >= 0 ? YASHIL : QIZIL};font-size:22px;font-weight:700">${ishora(d)}</span>` : `<span style="color:${XIRA}">—</span>`}</span></div>`; }).join("");
+      <span style="font-size:28px;text-align:right">${q ? `<b>${fmt(q[0])}</b> <span style="color:${d >= 0 ? YASHIL : QIZIL};font-size:22px;font-weight:700">${ishora(d)}</span>${nrT[t] ? `<span style="display:block;font-size:19px;font-weight:700;color:${q[0] >= nrT[t] ? YASHIL : SARIQ};line-height:1.2">reja ${pct(q[0], nrT[t])}% · ${fmt(nrT[t])}</span>` : ""}` : `<span style="color:${XIRA}">—</span>`}</span></div>`; }).join("");
   const top = D.top.slice(0, 8), bugungi = D.oxirgi.slice(0, 10);
   stage.innerHTML = (YY ? GIRLANDA : "") + tepa(`7-bog'lama · ${oyIzoh()}`, `Sotuv va nofaol abonentlar · ${barcha.map(esc).join(", ")}`) + `
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;flex-shrink:0">${sotuvBlok}${nfBlok}</div>
@@ -769,7 +770,9 @@ function chizTuman() {
   const k1 = kat("📈 Sotuv rejasi", r.reja ? `${katta(fmt(r.son || 0), YASHIL, "/ " + fmt(r.reja))}
       <div class="bar" style="height:10px;margin:4px 0"><div style="width:0;background:${(r.foiz || 0) >= 80 ? SOTUV : SARIQ}" data-w="${Math.min(100, r.foiz || 0)}"></div></div>
       ${sub(`<b style="color:${SARIQ}">${r.foiz || 0}%</b> · qoldi ${fmt(rk ? rk.qoldi : 0)} · ${rk && rk.bajarildi ? `<b style="color:${YASHIL}">✓ bajarildi</b>` : `kuniga ~${fmt(rk ? rk.kuniga : 0)}`} · bugun +${fmt(bugunS)}`)}` : `${katta("—", XIRA)}${sub("tuman rejasi kiritilmagan")}`);
-  const k2 = kat("📵 AAB", q ? `${katta(fmt(q[0]), "#fff")}${spark}${sub(`oxirgi: <b style="color:${dAab >= 0 ? YASHIL : QIZIL}">${ishora(dAab)}</b> · +${fmt(q[2] || 0)} −${fmt(q[3] || 0)} · ${esc(nfDavr(H.T))}`)}` : `${katta("—", XIRA)}${sub("tekshirish fayli yo'q")}`, "qismTanla('nofaol')");
+  const nrt = ((D.nf && D.nf.rejaT) || {})[T] || 0, rkA = nrt && q ? rejaKerak(nrt, q[0], true) : null;
+  const k2 = kat("📵 AAB", q ? `${katta(fmt(q[0]), "#fff", nrt ? "/ " + fmt(nrt) : "")}${rkA ? `<div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1;height:10px"><div style="width:0;background:${rkA.bajarildi ? YASHIL : NOFAOL}" data-w="${Math.min(100, pct(q[0], nrt))}"></div></div><b style="font-size:24px;color:${rkA.bajarildi ? YASHIL : SARIQ}">${pct(q[0], nrt)}%</b></div>
+      ${sub(rkA.bajarildi ? `<b style="color:${YASHIL}">✓ reja bajarildi</b>` : `qoldi ${fmt(rkA.qoldi)} · kuniga ~${fmt(rkA.kuniga)} · oxirgi <b style="color:${dAab >= 0 ? YASHIL : QIZIL}">${ishora(dAab)}</b>`)}` : spark}${rkA ? "" : sub(`oxirgi: <b style="color:${dAab >= 0 ? YASHIL : QIZIL}">${ishora(dAab)}</b> · +${fmt(q[2] || 0)} −${fmt(q[3] || 0)} · ${esc(nfDavr(H.T))}`)}` : `${katta("—", XIRA)}${sub("tekshirish fayli yo'q")}`, "qismTanla('nofaol')");
   const k3 = kat("💤 Idle", `${katta(fmt(iN), SARIQ)}${sub(`💰 <b style="color:${YASHIL}">${fmt(iN - iP)}</b> · ❌ <b style="color:${QIZIL}">${fmt(iP)}</b> · active bo'lish ${aOrt}${fa.length ? " kun" : ""}`)}`, `tumanIdle('${esc(T).replace(/'/g, "&#39;")}')`);
   const k4 = kat("⏳ Bugun o'chadi", D.och && D.och.bor ? `${katta(fmt(ot.n), "#fff")}${sub(ot.t === null ? "tuman bo'yicha natija keyingi yangilanishda" : `<span style="color:${YASHIL}">✓ ${fmt(ot.t)}</span> · <span style="color:${QIZIL}">✕ ${fmt(ot.c)}</span> · <span style="color:${SOTUV}">⏳ ${fmt(Math.max(0, ot.n - ot.t - ot.c))}</span>`)}` : `${katta("—", XIRA)}${sub("ro'yxat yuklanmagan")}`, "qismTanla('och')", SARIQ);
   const k5 = kat("➕ Bugun qo'shildi", kr.bor ? `${katta("+" + fmt(kN), YASHIL)}${sub(kM ? KIRIM_M.filter(([m]) => kM[m]).map(([m, nom]) => `<span style="color:${KIRIM_RANG[m]}">${nom.split(" ")[0]} ${fmt(kM[m])}</span>`).join(" · ") || "—" : "manbalar keyingi yangilanishda")}` : `${katta("—", XIRA)}${sub("ma'lumot yo'q")}`, "qismTanla('kirim')", YASHIL);
@@ -1036,14 +1039,16 @@ function chizNf() {
       </section>
       <section class="blok" style="padding:22px 36px 10px;flex-shrink:0">
         <table style="width:100%;border-collapse:collapse">
-          <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th><th style="text-align:left;width:340px">AAB ulushi</th><th>Kunlik +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
+          <tr><th style="font-size:28px;letter-spacing:0;text-transform:none;color:#fff">Tumanlar</th><th>AAB</th>${Object.keys(H.F.rejaT || {}).length ? `<th style="text-align:left">AAB rejasi</th>` : ""}<th style="text-align:left;width:${Object.keys(H.F.rejaT || {}).length ? 250 : 340}px">AAB ulushi</th><th>Kunlik +/−</th><th>Oy +/−</th><th>O'chgan</th><th style="text-align:left;width:360px">Berilgan ro'yxat</th></tr>
           ${tm.map((t, i) => { const q = (T && T.t && T.t[t]) || [0, 0, 0, 0, 0]; let k = 0, c = 0, o = 0;
             tarix.forEach((e) => { const z = (e.t || {})[t]; if (z) { k += z[2] || 0; c += z[3] || 0; o += z[4] || 0; } });
             const bt = H.bosh && H.bosh.t && H.bosh.t[t], oy = bt ? q[0] - bt[0] : k - c;  // tuman oy boshi bo'lsa — shunga nisbatan
             const b = (B && B.tumanlar && B.tumanlar[t]) || null, ul = pct(q[0], q[1]);
             return `<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${NF_RANG[i % NF_RANG.length]};margin-right:12px"></span><b>${esc(t)}</b></td>
               <td style="color:#A3BDFF;font-weight:800">${fmt(q[0])}</td>
-              <td style="text-align:left"><div style="display:flex;align-items:center;gap:14px"><div class="bar" style="flex:1"><div style="width:0;background:${NOFAOL}" data-w="${ul}"></div></div><span style="font-size:22px;color:#C5D6F0;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
+              ${Object.keys(H.F.rejaT || {}).length ? (() => { const rt = H.F.rejaT[t], rkT = rt ? rejaKerak(rt, q[0], true) : null;
+                return `<td style="text-align:left;white-space:nowrap">${rt ? `<b style="color:${rkT.bajarildi ? YASHIL : SARIQ}">${pct(q[0], rt)}%</b> <span style="font-size:20px;color:#C5D6F0">/ ${fmt(rt)}${rkT.bajarildi ? ` <b style="color:${YASHIL}">✓</b>` : ` · ~${fmt(rkT.kuniga)}/kun`}</span>` : "—"}</td>`; })() : ""}
+              <td style="text-align:left"><div style="display:flex;align-items:center;gap:14px"><div class="bar" style="flex:1"><div style="width:0;background:${NOFAOL}" data-w="${ul}"></div></div><span style="font-size:${Object.keys(H.F.rejaT || {}).length ? 19 : 22}px;color:#C5D6F0;white-space:nowrap">${ul}% · ${fmt(q[1])}</span></div></td>
               <td><b style="color:${YASHIL}">+${q[2] || 0}</b> <b style="color:${QIZIL}">−${q[3] || 0}</b></td>
               <td><b style="color:${oy >= 0 ? YASHIL : QIZIL}">${ishora(oy)}</b></td>
               <td style="color:${XIRA}">${o || "—"}</td>
@@ -1116,7 +1121,7 @@ function demo() {
       kunlar: Array.from({ length: 31 }, (_, i) => i < 27 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50 + (i * 11) % 40, boshqa: 15, toliq: i > 10 } : { n: 0 }),
       jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 } },
     och: { bor: true, q: 310, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26), q: Math.round(n * .06) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 }, tt: { "Tuman A": { n: 170, t: 50, c: 20 }, "Tuman B": { n: 150, t: 45, c: 15 }, "Tuman C": { n: 92, t: 25, c: 10 } } }, kecha: { n: 397, t: 301, c: 88 } },
-    nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
+    nf: { reja: 14500, rejaT: { [tm[0]]: 5400, [tm[1]]: 5200, [tm[2]]: 3900 }, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4, m: { tg: 64, tl: 0, sp: 0, tgT: 0, tlT: 0, spT: 0 },
           t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; })),
       berilgan: { jami: 2480, aab: 312, xodimlar: 41, tumanlar: { [tm[0]]: [980, 140], [tm[1]]: [820, 98], [tm[2]]: [680, 74] },
