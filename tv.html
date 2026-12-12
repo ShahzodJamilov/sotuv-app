@@ -99,7 +99,7 @@ let D = null, ESKI = {}, aloqa = true;
 const SOTUV = "#2FA8FF", NOFAOL = "#6F9BFF", YASHIL = "#4ADE80", QIZIL = "#F87171", SARIQ = "#FBBF24", XIRA = "#9DB4D8";
 
 // Ekran: "bosh" (asosiy), "sotuv" yoki "nofaol" (?qism=... yoki ekrandagi bloklar/tugmalar; tanlov shu brauzerda eslab qolinadi)
-const QISMLAR = ["bosh", "sotuv", "oysot", "yetak", "idle", "nofaol", "och", "kirim"];
+const QISMLAR = ["bosh", "sotuv", "oysot", "yetak", "idle", "nofaol", "och", "kirim", "tuman"];
 let QISM = (() => { const q = Q.get("qism"); if (QISMLAR.includes(q)) return q;
   try { const s = localStorage.getItem("tvQism"); return QISMLAR.includes(s) ? s : "bosh"; } catch (e) { return "bosh"; } })();
 function qismTanla(q) { QISM = q; try { localStorage.setItem("tvQism", q); } catch (e) {} ESKI = {}; qismTugma(); if (D) chiz(); }
@@ -280,6 +280,7 @@ function chiz() {
   if (QISM === "och") return chizOch();
   if (QISM === "kirim") return chizKirim();
   if (QISM === "idle") return chizIdle();
+  if (QISM === "tuman") return chizTuman();
   if (QISM === "oysot") return chizOySotuv();
   if (QISM === "yetak") return chizYetak();
   if (QISM === "nofaol") return chizNf();
@@ -327,10 +328,10 @@ function chizBosh() {
             : kichik("Xodimlarga berilgan", "—", "ro'yxat yuklanmagan")}
           ${ochKatak()}
         </div></div>`}</div>`;
-  const tumanQator = barcha.map((t) => { const r = tmR.find((x) => x.nom === t), q = (H.T && H.T.t && H.T.t[t]) || null;
+  const tumanQator = barcha.filter((t) => tmR.some((x) => x.nom === t && x.reja) || (H.T && H.T.t && H.T.t[t])).map((t) => { const r = tmR.find((x) => x.nom === t), q = (H.T && H.T.t && H.T.t[t]) || null;
     const f = r && r.reja ? r.foiz : null, rang = f === null ? XIRA : f >= 80 ? SOTUV : SARIQ, d = q ? (q[2] || 0) - (q[3] || 0) : null;
-    return `<div style="display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 0">
-      <span class="ell" style="font-size:30px;font-weight:800">${esc(t)}</span>
+    return `<div onclick="event.stopPropagation();tumanOch('${esc(t).replace(/'/g, "&#39;")}')" style="cursor:pointer;display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:14px">
+      <span class="ell" style="font-size:30px;font-weight:800">${esc(t)} <b style="color:${SOTUV};font-size:24px">→</b></span>
       <div style="display:flex;align-items:center;gap:14px">${f === null ? `<span style="color:${XIRA};font-size:24px">—</span>` : `<div class="bar" style="flex:1"><div style="width:0;background:${rang}" data-w="${Math.min(100, f)}"></div></div><b style="font-size:28px;color:${rang};width:76px;text-align:right">${f}%</b>`}</div>
       <span style="font-size:28px;text-align:right">${q ? `<b>${fmt(q[0])}</b> <span style="color:${d >= 0 ? YASHIL : QIZIL};font-size:22px;font-weight:700">${ishora(d)}</span>` : `<span style="color:${XIRA}">—</span>`}</span></div>`; }).join("");
   const top = D.top.slice(0, 8), bugungi = D.oxirgi.slice(0, 10);
@@ -338,7 +339,7 @@ function chizBosh() {
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;flex-shrink:0">${sotuvBlok}${nfBlok}</div>
   <div style="flex:1;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:28px;min-height:0">
     <div class="blok bos" onclick="qismTanla('sotuv')" style="border-radius:32px;padding:30px 36px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sarl">Tumanlar</span><span style="font-size:22px;font-weight:700;color:${XIRA}">Batafsil →</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sarl">Tumanlar</span><span style="font-size:20px;font-weight:700;color:${XIRA}">tumanni bosing — tuman kartasi</span></div>
       <div style="display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:16px;font-size:20px;font-weight:700;text-transform:capitalize;letter-spacing:.01em;color:${XIRA};padding-bottom:8px;border-bottom:1px solid #0A3270"><span>Tuman</span><span>Sotuv rejasi</span><span style="text-align:right">AAB · oxirgi</span></div>
       ${tumanQator}</div>
     <div class="blok bos" onclick="qismTanla('yetak')" style="border-radius:32px;padding:30px 36px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden">
@@ -735,6 +736,90 @@ function chizYetak() {
   const el = document.getElementById("ytRo"); if (el) el.scrollTop = YT_Y;
 }
 
+// ================= 🗺 TUMAN KARTASI: bitta tumanning hamma ko'rsatkichlari
+let TUMAN_T = (() => { try { return localStorage.getItem("tvTuman") || ""; } catch (e) { return ""; } })();
+function tumanOch(t) { TUMAN_T = t; try { localStorage.setItem("tvTuman", t); } catch (e) {} ESKI = {}; qismTanla("tuman"); }
+function tumanIdle(t) { IDLE_T = t; IDLE_O = ""; IDLE_P = ""; IDLE_Y = 0; qismTanla("idle"); }
+function chizTuman() {
+  const R = D.reja || {}, H = nfHolat(), S = D.oysot, I = D.idle || {}, { k: K, o: O, y: Y } = sq();
+  const tmR = R.tumanlar || [], tmlar = [...new Set([...tmR.filter((x) => x.reja).map((x) => x.nom), ...Object.keys((H.T && H.T.t) || {}), ...(D.tumanlar || []).map((x) => x.nom)])].filter((t) => t && t !== "Boshqa");
+  if (!tmlar.includes(TUMAN_T)) TUMAN_T = tmlar[0] || "";
+  const T = TUMAN_T, qisqa = osQisqa;
+  const tugma = tmlar.map((t) => `<button type="button" onclick="tumanOch('${esc(t).replace(/'/g, "&#39;")}')" style="font:inherit;font-size:26px;font-weight:700;padding:10px 26px;border-radius:999px;cursor:pointer;border:2px solid ${t === T ? SOTUV : "rgba(255,255,255,.15)"};background:${t === T ? "rgba(47,168,255,.25)" : "rgba(255,255,255,.05)"};color:#fff">${esc(t)}</button>`).join("");
+  // 1) sotuv rejasi
+  const r = tmR.find((x) => x.nom === T) || {}, rk = r.reja ? rejaKerak(r.reja, r.son || 0) : null;
+  const rows = (S && S.rows ? S.rows : []).filter((x) => x[1] === T), rj = S && S.rows ? osRejaga(S) : () => false;
+  const bugunS = rows.filter((x) => x[0] === K && x[4] !== "d").length;
+  // 2) AAB
+  const q = (H.T && H.T.t && H.T.t[T]) || null, dAab = q ? (q[2] || 0) - (q[3] || 0) : 0;
+  const aabT = H.tarix.filter((e) => e.t && e.t[T]).map((e) => [nfKun(e.s), e.t[T][0]]);
+  const spark = (() => { if (aabT.length < 2) return ""; const W = 400, Hh = 70, v = aabT.map((x) => x[1]), lo = Math.min(...v), hi = Math.max(...v), oxir = new Date(Y, O, 0).getDate();
+    const pts = aabT.map(([d, a]) => `${(d - 1) / (oxir - 1) * W},${Hh - 6 - (hi > lo ? (a - lo) / (hi - lo) * (Hh - 12) : (Hh - 12) / 2)}`).join(" ");
+    return `<svg width="100%" height="${Hh}" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${NOFAOL}" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; })();
+  // 3) idle
+  const ir = (I.rows || []).filter((x) => x[2] === T), ip = ir.filter((x) => x[5]).length, fa = (I.faol || []).filter((x) => x[0] === T);
+  const iTm = (I.tumanlar || []).find((x) => x.nom === T), iN = iTm ? iTm.n : ir.length, iP = iTm ? iTm.p : ip;
+  const aOrt = fa.length ? String(Math.round(fa.reduce((a, x) => a + x[2], 0) / fa.length * 10) / 10).replace(".", ",") : "—";
+  // 4) o'chadiganlar, 5) qo'shilganlar
+  const ob = (D.och && D.och.bugun) || {}, ot = (ob.tt && ob.tt[T]) || { n: (ob.tumanlar && ob.tumanlar[T]) || 0, t: null, c: null };
+  const kr = D.kirim || {}, kN = (kr.tumanlar && kr.tumanlar[T]) || 0, kM = (kr.tmManba && kr.tmManba[T]) || null;
+  const kat = (lbl, ich, onclick, rang) => `<div class="blok kpi"${onclick ? ` onclick="${onclick}" style="cursor:pointer"` : ""}><span class="lbl" style="white-space:nowrap">${lbl}${onclick ? ` <b style="color:${rang || SOTUV}">→</b>` : ""}</span>${ich}</div>`;
+  const katta = (v, rang, qo) => `<span style="font-size:76px;font-weight:900;line-height:1.05;white-space:nowrap;color:${rang || "#fff"}">${v}${qo ? `<span style="font-size:30px;color:${XIRA};font-weight:700"> ${qo}</span>` : ""}</span>`;
+  const sub = (x) => `<span class="sub" style="white-space:nowrap">${x}</span>`;
+  const k1 = kat("📈 Sotuv rejasi", r.reja ? `${katta(fmt(r.son || 0), YASHIL, "/ " + fmt(r.reja))}
+      <div class="bar" style="height:10px;margin:4px 0"><div style="width:0;background:${(r.foiz || 0) >= 80 ? SOTUV : SARIQ}" data-w="${Math.min(100, r.foiz || 0)}"></div></div>
+      ${sub(`<b style="color:${SARIQ}">${r.foiz || 0}%</b> · qoldi ${fmt(rk ? rk.qoldi : 0)} · ${rk && rk.bajarildi ? `<b style="color:${YASHIL}">✓ bajarildi</b>` : `kuniga ~${fmt(rk ? rk.kuniga : 0)}`} · bugun +${fmt(bugunS)}`)}` : `${katta("—", XIRA)}${sub("tuman rejasi kiritilmagan")}`);
+  const k2 = kat("📵 AAB", q ? `${katta(fmt(q[0]), "#fff")}${spark}${sub(`oxirgi: <b style="color:${dAab >= 0 ? YASHIL : QIZIL}">${ishora(dAab)}</b> · +${fmt(q[2] || 0)} −${fmt(q[3] || 0)} · ${esc(nfDavr(H.T))}`)}` : `${katta("—", XIRA)}${sub("tekshirish fayli yo'q")}`, "qismTanla('nofaol')");
+  const k3 = kat("💤 Idle", `${katta(fmt(iN), SARIQ)}${sub(`💰 <b style="color:${YASHIL}">${fmt(iN - iP)}</b> · ❌ <b style="color:${QIZIL}">${fmt(iP)}</b> · active bo'lish ${aOrt}${fa.length ? " kun" : ""}`)}`, `tumanIdle('${esc(T).replace(/'/g, "&#39;")}')`);
+  const k4 = kat("⏳ Bugun o'chadi", D.och && D.och.bor ? `${katta(fmt(ot.n), "#fff")}${sub(ot.t === null ? "tuman bo'yicha natija keyingi yangilanishda" : `<span style="color:${YASHIL}">✓ ${fmt(ot.t)}</span> · <span style="color:${QIZIL}">✕ ${fmt(ot.c)}</span> · <span style="color:${SOTUV}">⏳ ${fmt(Math.max(0, ot.n - ot.t - ot.c))}</span>`)}` : `${katta("—", XIRA)}${sub("ro'yxat yuklanmagan")}`, "qismTanla('och')", SARIQ);
+  const k5 = kat("➕ Bugun qo'shildi", kr.bor ? `${katta("+" + fmt(kN), YASHIL)}${sub(kM ? KIRIM_M.filter(([m]) => kM[m]).map(([m, nom]) => `<span style="color:${KIRIM_RANG[m]}">${nom.split(" ")[0]} ${fmt(kM[m])}</span>`).join(" · ") || "—" : "manbalar keyingi yangilanishda")}` : `${katta("—", XIRA)}${sub("ma'lumot yo'q")}`, "qismTanla('kirim')", YASHIL);
+  // kunlik grafik
+  const oxir = new Date(Y, O, 0).getDate(), kun = []; for (let d = 1; d <= oxir; d++) kun.push({ n: 0, rj: 0 });
+  rows.forEach((x) => { if (x[4] === "d" || !kun[x[0] - 1]) return; kun[x[0] - 1].n++; if (rj(x)) kun[x[0] - 1].rj++; });
+  const gW = 820, gH = 760, L = 44, mx = Math.max(4, ...kun.map((x) => x.n)), sl = (gW - L - 10) / oxir, yv = (v) => gH - 40 - v / mx * (gH - 80);
+  let g = `<svg width="100%" height="100%" viewBox="0 0 ${gW} ${gH}">`;
+  for (let i = 0; i <= 4; i++) { const v = Math.round(mx * i / 4); g += `<line x1="${L}" x2="${gW}" y1="${yv(v)}" y2="${yv(v)}" stroke="#0A3270" stroke-width="2"/><text x="${L - 10}" y="${yv(v) + 6}" text-anchor="end" font-size="18" fill="${XIRA}">${v}</text>`; }
+  kun.forEach((x, i) => { const d = i + 1, cx = L + i * sl + sl * .15, w = sl * .7, ya = new Date(Y, O - 1, d).getDay() === 0;
+    if (x.n) { g += `<rect x="${cx}" y="${yv(x.n)}" width="${w}" height="${yv(0) - yv(x.n)}" rx="4" fill="rgba(251,191,36,.45)"/><rect x="${cx}" y="${yv(x.rj)}" width="${w}" height="${yv(0) - yv(x.rj)}" rx="4" fill="${YASHIL}"/>`;
+      g += `<text x="${cx + w / 2}" y="${yv(x.n) - 8}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${x.n}</text>`; }
+    if (d === 1 || d % 5 === 0 || d === K) g += `<text x="${cx + w / 2}" y="${gH - 12}" text-anchor="middle" font-size="18" fill="${d === K ? SOTUV : ya ? QIZIL : XIRA}" font-weight="${d === K ? 800 : 400}">${d}</text>`; });
+  g += `</svg>`;
+  // xodimlar (Oy yetakchilari mantig'i, faqat shu tuman)
+  const m = {}, ol = (nom) => { const k = ytKalit(nom); return m[k] || (m[k] = { nom: qisqa(nom), s: 0, rj: 0, py: 0, na: 0 }); };
+  rows.forEach((x) => { if (x[4] === "d") return; const o = ol(x[2]); o.s++; if (rj(x)) o.rj++; if (x[4] === "y") o.py++; });
+  const B = D.nf && D.nf.berilgan; ((B && (B.barcha || B.top)) || []).forEach((x) => { if (x.tuman !== T || !x.nom || x.nom === "—") return; ol(x.nom).na += x.aab || 0; });
+  const XL = Object.values(m).map((o) => ({ ...o, h: o.rj + o.na })).sort((a, b) => b.h - a.h || b.rj - a.rj);
+  const XK = "56px minmax(0,1fr) 90px 100px 110px 120px 120px";
+  const xq = (o, i) => `<div style="display:grid;grid-template-columns:${XK};gap:10px;align-items:center;font-size:25px;padding:9px 4px;border-top:1px solid rgba(255,255,255,.07)">
+    <span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;font-weight:900;background:${i < 3 ? MEDAL[i][0] : "rgba(255,255,255,.06)"};color:${i < 3 ? MEDAL[i][1] : "#C5D6F0"}">${i + 1}</span>
+    <b class="ell">${esc(o.nom)}</b><span style="text-align:right">${o.s}</span><b style="text-align:right;color:${YASHIL}">${o.rj}</b><b style="text-align:right;color:${o.py ? QIZIL : XIRA}">${o.py || "·"}</b>
+    <b style="text-align:right;color:#A78BFA">${o.na || "·"}</b><b style="text-align:right;font-size:32px;color:${SARIQ}">${o.h}</b></div>`;
+  // tariflar
+  const tq = new Set(((S && S.tashqari) || []).map(osTk)), trf = osGuruh(rows, (x) => x[3] || "—", rj).map((t) => ({ ...t, tash: tq.has(osTk(t.nom)) })).sort((a, b) => a.tash - b.tash || b.rj - a.rj || b.n - a.n);
+  const trMax = Math.max(1, ...trf.map((t) => t.n)), rejaT = r.reja || 0;
+  stage.innerHTML = tepa(esc(T), `${oyIzoh()} · tuman kartasi · boshqa tumanga o'tish — pastdagi tugmalar`) + `
+  <div style="display:flex;gap:14px;align-items:center;flex-shrink:0">${tugma}</div>
+  <section style="display:grid;grid-template-columns:1.45fr 1.15fr 1fr 1fr 1fr;gap:24px;flex-shrink:0">${k1}${k2}${k3}${k4}${k5}</section>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1.15fr 0.75fr;gap:26px;min-height:0">
+    <section class="blok" style="padding:26px 30px;display:flex;flex-direction:column;gap:10px;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Kunlik sotuv</div><span style="font-size:20px;color:${XIRA}"><span style="color:${YASHIL}">■</span> rejaga kirgan · <span style="color:${SARIQ}">■</span> boshqa (idle/puli yo'q)</span></div>
+      <div style="flex:1;min-height:0">${g}</div></section>
+    <section class="blok" style="padding:26px 30px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><div class="sarl">Tuman xodimlari</div><span style="font-size:20px;color:${XIRA}">${XL.length} ta · jami hissa = rejaga + AAB'ga o'tkazgan</span></div>
+      <div style="display:grid;grid-template-columns:${XK};gap:10px;font-size:18px;color:${XIRA};padding:0 4px 6px"><span>#</span><span>Xodim</span><span style="text-align:right">Sotuv</span><span style="text-align:right">Rejaga</span><span style="text-align:right">❌ Puli yo'q</span><span style="text-align:right">AAB'ga</span><span style="text-align:right">Hissa</span></div>
+      <div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent">${XL.map(xq).join("") || `<div style="font-size:24px;color:${XIRA};padding:16px">Ma'lumot yo'q</div>`}</div></section>
+    <section class="blok" style="padding:26px 30px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Tariflar</div><span style="font-size:19px;color:${XIRA}">% — tuman rejasining ulushi</span></div>
+      ${trf.slice(0, 8).map((t) => `<div style="display:flex;flex-direction:column;gap:4px;opacity:${t.tash ? .55 : 1}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="ell" style="font-size:25px;font-weight:700">${esc(t.nom)}</span>
+          ${t.tash ? `<span style="white-space:nowrap;font-size:21px;color:${XIRA}">${t.n} ta · rejaga kirmaydi</span>` : `<b style="white-space:nowrap;font-size:29px;color:${SARIQ}">${rejaT ? String(Math.round(t.rj * 1000 / rejaT) / 10).replace(".", ",") + "%" : ""}</b>`}</div>
+        ${t.tash ? "" : `<span style="font-size:19px;color:#C5D6F0">rejaga <b style="color:${YASHIL}">${t.rj}</b> / ${t.n} sotuv</span>`}
+        <div style="display:flex;height:9px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)"><span style="width:${Math.round(t.rj * 100 / trMax)}%;background:${t.tash ? XIRA : YASHIL}"></span><span style="width:${Math.round((t.n - t.rj) * 100 / trMax)}%;background:rgba(251,191,36,.45)"></span></div></div>`).join("") || `<span style="font-size:24px;color:${XIRA}">Sotuv yo'q</span>`}
+    </section>
+  </div>`;
+  jonlantir();
+}
+
 // ================= 💤 IDLE: shu oy sotilgan, lekin hali active bo'lmaganlar (puli bor / puli yo'q)
 let IDLE_Y = 0;   // ro'yxat qayerga surilgani (yangilanganda saqlanadi)
 let IDLE_T = "", IDLE_O = "", IDLE_P = "";   // IDLE_P: "" — hammasi, "b" — puli bor, "y" — puli yo'q
@@ -1027,10 +1112,10 @@ function demo() {
       tumanlar: [{ nom: tm[0], n: 50, p: 20 }, { nom: tm[2], n: 40, p: 16 }, { nom: tm[1], n: 24, p: 8 }],
       operatorlar: Array.from({ length: 18 }, (_, i) => ({ nom: "Operator " + (i + 1) + " (QIZ)", tuman: tm[i % 3], n: 14 - Math.floor(i * 0.7), p: i % 4 })),
       rows: Array.from({ length: 60 }, (_, i) => [String(1 + (i % 11)).padStart(2, "0") + ".12", 11 - (i % 11), tm[i % 3], "Operator " + (i % 9 + 1), "b0000" + (5204600 + i * 37), i % 3 === 0 ? 1 : 0, "YANGI 1"]) },
-    kirim: { bor: true, oyNofaol: { soni: 11021 }, bugun: { n: 550, sotuv: 30, saqlab: 400, qaytdi: 40, nofaol: 65, boshqa: 15, toliq: true }, tumanlar: { "Tuman A": 210, "Tuman B": 160, "Tuman C": 180 },
+    kirim: { bor: true, oyNofaol: { soni: 11021 }, bugun: { n: 550, sotuv: 30, saqlab: 400, qaytdi: 40, nofaol: 65, boshqa: 15, toliq: true }, tumanlar: { "Tuman A": 210, "Tuman B": 160, "Tuman C": 180 }, tmManba: { "Tuman A": { saqlab: 150, qaytdi: 15, nofaol: 30, sotuv: 15 }, "Tuman B": { saqlab: 120, nofaol: 30, sotuv: 10 }, "Tuman C": { saqlab: 130, qaytdi: 25, nofaol: 5, sotuv: 5, boshqa: 15 } },
       kunlar: Array.from({ length: 31 }, (_, i) => i < 27 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50 + (i * 11) % 40, boshqa: 15, toliq: i > 10 } : { n: 0 }),
       jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 } },
-    och: { bor: true, q: 310, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26), q: Math.round(n * .06) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 } }, kecha: { n: 397, t: 301, c: 88 } },
+    och: { bor: true, q: 310, yuklangan: "01.12.2026 09:10", tekshiruv: "2026-12-09 08:35", kunlar: Array.from({ length: 31 }, (_, i) => { const n = 300 + (i * 53) % 280; return i < 8 ? { n, t: Math.round(n * .72), c: Math.round(n * .26), q: Math.round(n * .06) } : { n, t: 0, c: 0 }; }), n: 9400, t: 6100, c: 1900, x: 19, k: 1400, bugun: { n: 412, t: 120, c: 45, k: 247, oldinda: 230, keyingi: "09:40", tumanlar: { "Tuman A": 170, "Tuman B": 150, "Tuman C": 92 }, tt: { "Tuman A": { n: 170, t: 50, c: 20 }, "Tuman B": { n: 150, t: 45, c: 15 }, "Tuman C": { n: 92, t: 25, c: 10 } } }, kecha: { n: 397, t: 301, c: 88 } },
     nf: { reja: 14500, tarix: [{ s: "01.11.2026", v: "", a: 13180, j: 25000, k: 0, c: 0, o: 0, bosh: 1, t: {} }].concat([3, 5, 8, 11, 14, 17, 19, 22, 24, 26, 28].map((d, i) => { const a = 13300 + i * 52 + (i % 3) * 9, kk = 60 + (i * 7) % 25, cc = 18 + (i * 5) % 14;
         return { s: String(d).padStart(2, "0") + ".11.2026", v: "09:1" + (i % 10), a, j: 25000 + i * 6, k: kk, c: cc, o: i % 4, m: { tg: 64, tl: 0, sp: 0, tgT: 0, tlT: 0, spT: 0 },
           t: { [tm[0]]: [Math.round(a * .38), 9600, Math.round(kk * .4), Math.round(cc * .4), i % 2], [tm[1]]: [Math.round(a * .36), 9200, Math.round(kk * .35), Math.round(cc * .3), 0], [tm[2]]: [a - Math.round(a * .38) - Math.round(a * .36), 6200 + i * 6, kk - Math.round(kk * .4) - Math.round(kk * .35), cc - Math.round(cc * .4) - Math.round(cc * .3), i % 3 ? 1 : 0] } }; })),
