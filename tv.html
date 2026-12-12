@@ -608,6 +608,8 @@ function chizOySotuv() {
   const hol = { a: 0, p: 0, y: 0, d: 0 }; sc.forEach((r) => { hol[r[4]] = (hol[r[4]] || 0) + 1; });
   const scRj = sc.filter(rj).length, allRj = all.filter(rj).length;
   const tms = osGuruh(sc, (r) => r[1], rj).sort((a, b) => b.n - a.n);
+  tms.forEach((t) => { t.py = sc.filter((r) => r[1] === t.nom && r[4] === "y").length; const tr = (R.tumanlar || []).find((x) => osTk(x.nom) === osTk(t.nom)); t.reja = tr ? tr.reja : 0; });
+  const fz = (a, b) => b ? String(Math.round(a * 1000 / b) / 10).replace(".", ",") : "0";
   const ops = osGuruh(sc, (r) => r[2], rj).sort((a, b) => b.rj - a.rj || b.n - a.n).slice(0, 8);
   const trf = osGuruh(all, (r) => r[3] || "—", rj).map((t) => ({ ...t, tash: tq.has(osTk(t.nom)) })).sort((a, b) => a.tash - b.tash || b.rj - a.rj || b.n - a.n);
   const trMax = Math.max(1, ...trf.map((t) => t.n));
@@ -634,7 +636,11 @@ function chizOySotuv() {
         <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">📅 ${nom}</span>${OSK ? `<span onclick="osKun(${OSK})" style="cursor:pointer;font-size:22px;color:${SOTUV}">← butun oy</span>` : ""}</div>
         <div style="display:flex;align-items:baseline;gap:18px"><span class="muzB" style="font-size:120px;line-height:1"><span class="qor"></span>${N("os" + OSK, sc.length)}</span><span style="font-size:28px;color:#C5D6F0">ta sotuv · rejaga <b style="color:${YASHIL}">${fmt(scRj)}</b></span></div>
         ${["a", "p", "y", "d"].map((h) => `<div style="display:flex;justify-content:space-between;font-size:27px"><span style="color:#C5D6F0">${OS_HOL[h][0]}</span><b style="color:${OS_HOL[h][1]}">${fmt(hol[h] || 0)} <span style="font-size:20px;color:${XIRA}">${sc.length ? pct(hol[h] || 0, sc.length) + "%" : ""}</span></b></div>`).join("")}
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">${tms.map((t) => `<span style="font-size:22px;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.08)">${esc(t.nom)} · <b>${t.n}</b> <span style="color:${YASHIL}">(${t.rj})</span></span>`).join("")}</div>
+        ${reja ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:2px"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:24px"><span style="color:#C5D6F0">${OSK ? "Oylik rejaga hissasi" : "Reja bajarilishi"} <span style="font-size:20px;color:${XIRA}">${fmt(scRj)} / ${fmt(reja)}</span></span><b style="font-size:34px;color:${SARIQ}">${fz(scRj, reja)}%</b></div>
+          <div style="height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${Math.min(100, scRj * 100 / reja)}%;background:linear-gradient(90deg,${YASHIL},${SARIQ})"></div></div></div>` : ""}
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 64px 76px 100px 120px;gap:8px;font-size:17px;color:${XIRA};margin-top:4px"><span>Tuman</span><span style="text-align:right">Sotuv</span><span style="text-align:right">Rejaga</span><span style="text-align:right">Reja %</span><span style="text-align:right;white-space:nowrap">❌ Puli yo'q</span></div>
+        ${tms.map((t) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 64px 76px 100px 120px;gap:8px;align-items:baseline;font-size:23px">
+          <b class="ell">${esc(t.nom)}</b><span style="text-align:right">${t.n}</span><b style="text-align:right;color:${YASHIL}">${t.rj}</b><b style="text-align:right;color:${SARIQ}">${t.reja ? fz(t.rj, t.reja) + "%" : "·"}</b><b style="text-align:right;color:${t.py ? QIZIL : XIRA}">${t.py || "·"}</b></div>`).join("")}
       </section>
       <section class="blok" style="flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="sarl">Operatorlar</div><span style="font-size:19px;color:${XIRA}">sotuv · <span style="color:${YASHIL}">rejaga</span></span></div>
@@ -670,7 +676,8 @@ function chizOySotuv() {
 }
 
 // ================= 🏆 OY YETAKCHILARI: sotuv (rejaga kirgan) + nofaol ro'yxatdan AAB'ga o'tkazgan = jami hissa
-let YT_T = "all", YT_Y = 0;
+let YT_T = "all", YT_Y = 0, YT_R = "u";   // YT_R: u — umumiy, s — sotuv, n — nofaol
+function ytRejim(r) { YT_R = YT_R === r ? "u" : r; YT_Y = 0; ESKI = {}; chizYetak(); }
 function ytTuman(t) { YT_T = t; YT_Y = 0; ESKI = {}; chizYetak(); }
 function ytSur(n) { const ro = document.getElementById("ytRo"); if (ro) ro.scrollBy({ top: n * 66, behavior: "smooth" }); }
 function ytKalit(nom) { return String(nom || "").toLowerCase().replace(/[ʻʼ’‘`´]/g, "'").replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" "); }
@@ -681,8 +688,8 @@ function chizYetak() {
     return jonlantir();
   }
   const rj = osRejaga(S), m = {};
-  const ol = (nom, tuman) => { const k = ytKalit(nom); return m[k] || (m[k] = { nom: osQisqa(nom), tuman: tuman || "", s: 0, rj: 0, b: 0, nb: 0, na: 0 }); };
-  S.rows.forEach((r) => { if (r[4] === "d") return; const o = ol(r[2], r[1]); o.s++; if (rj(r)) o.rj++; if (r[0] === K) o.b++; });
+  const ol = (nom, tuman) => { const k = ytKalit(nom); return m[k] || (m[k] = { nom: osQisqa(nom), tuman: tuman || "", s: 0, rj: 0, b: 0, py: 0, nb: 0, na: 0 }); };
+  S.rows.forEach((r) => { if (r[4] === "d") return; const o = ol(r[2], r[1]); o.s++; if (rj(r)) o.rj++; if (r[0] === K) o.b++; if (r[4] === "y") o.py++; });
   ((B && (B.barcha || B.top)) || []).forEach((x) => { if (!x.nom || x.nom === "—") return; const o = ol(x.nom, x.tuman); o.nb += x.jami || 0; o.na += x.aab || 0; if (!o.tuman) o.tuman = x.tuman; });
   let L = Object.values(m).map((o) => ({ ...o, h: o.rj + o.na }));
   const tms = [...new Set(L.map((o) => o.tuman).filter(Boolean))].sort();
@@ -690,28 +697,38 @@ function chizYetak() {
   L.sort((a, b) => b.h - a.h || b.rj - a.rj || b.na - a.na || (a.nom < b.nom ? -1 : 1));
   const eng = (f) => L.slice().sort((a, b) => f(b) - f(a))[0];
   const g = L[0], sv = eng((o) => o.rj), nf = eng((o) => o.na);
-  const kat = (lbl, o, v, iz, rang) => `<div class="blok kpi"><span class="lbl">${lbl}</span><span style="font-size:52px;font-weight:900;line-height:1.05" class="ell">${o ? esc(o.nom) : "—"}</span>
+  if (YT_R === "s") L.sort((a, b) => b.rj - a.rj || b.s - a.s || (a.nom < b.nom ? -1 : 1));
+  if (YT_R === "n") { L = L.filter((o) => o.nb); L.sort((a, b) => b.na - a.na || b.nb - a.nb || (a.nom < b.nom ? -1 : 1)); }
+  const kat = (lbl, o, v, iz, rang, r) => `<div class="blok kpi" onclick="ytRejim('${r}')" style="cursor:pointer;${YT_R === r ? `border:3px solid ${rang};box-shadow:0 0 28px ${rang}55` : ""}"><span class="lbl">${lbl}${YT_R === r && r !== "u" ? ` <span style="font-size:18px;color:${XIRA}">· bosing — umumiy</span>` : ""}</span><span style="font-size:52px;font-weight:900;line-height:1.05" class="ell">${o ? esc(o.nom) : "—"}</span>
     <span class="sub"><b style="font-size:34px;color:${rang}">${o ? v(o) : ""}</b> ${o ? iz : ""} ${o && o.tuman ? `· ${esc(o.tuman)}` : ""}</span></div>`;
-  const KOL = "70px minmax(0,1.6fr) 170px 120px 140px 110px 150px 150px 110px 170px";
+  const UST = {
+    s: ["Sotuv", 140, (o) => `<span style="text-align:right">${o.s}</span>`],
+    rj: ["Rejaga", 150, (o) => `<b style="text-align:right;color:${YASHIL};${YT_R === "s" ? "font-size:36px" : ""}">${o.rj}</b>`],
+    b: ["Bugun", 120, (o) => `<span style="text-align:right;color:${o.b ? SOTUV : XIRA}">${o.b ? "+" + o.b : "·"}</span>`],
+    py: ["❌ Puli yo'q", 160, (o) => `<b style="text-align:right;color:${o.py ? QIZIL : XIRA}">${o.py || "·"}</b>`],
+    nb: ["Nofaol berilgan", 190, (o) => `<span style="text-align:right;color:#C5D6F0">${o.nb || "·"}</span>`],
+    na: ["AAB'ga o'tkazgan", 200, (o) => `<b style="text-align:right;color:#A78BFA;${YT_R === "n" ? "font-size:36px" : ""}">${o.na || "·"}</b>`],
+    f: ["%", 110, (o) => `<span style="text-align:right;color:${XIRA}">${o.nb ? pct(o.na, o.nb) + "%" : ""}</span>`],
+    h: ["Jami hissa", 170, (o) => `<b style="text-align:right;font-size:36px;color:${SARIQ}">${o.h}</b>`],
+  };
+  const kols = YT_R === "s" ? ["s", "rj", "b", "py"] : YT_R === "n" ? ["nb", "na", "f"] : ["s", "rj", "b", "nb", "na", "f", "h"];
+  const KOL = `70px minmax(0,1.6fr) 200px ${kols.map((k) => UST[k][1] + "px").join(" ")}`;
   const qator = (o, i) => `<div style="display:grid;grid-template-columns:${KOL};gap:12px;align-items:center;font-size:27px;padding:12px 6px;border-top:1px solid rgba(255,255,255,.07)">
       <span style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;font-weight:900;background:${i < 3 ? MEDAL[i][0] : "rgba(255,255,255,.06)"};color:${i < 3 ? MEDAL[i][1] : "#C5D6F0"}">${i + 1}</span>
       <b class="ell">${esc(o.nom)}</b><span class="ell" style="color:#C5D6F0">${esc(o.tuman)}</span>
-      <span style="text-align:right">${o.s}</span><b style="text-align:right;color:${YASHIL}">${o.rj}</b><span style="text-align:right;color:${o.b ? SOTUV : XIRA}">${o.b ? "+" + o.b : "·"}</span>
-      <span style="text-align:right;color:#C5D6F0">${o.nb || "·"}</span><b style="text-align:right;color:#A78BFA">${o.na || "·"}</b><span style="text-align:right;color:${XIRA}">${o.nb ? pct(o.na, o.nb) + "%" : ""}</span>
-      <b style="text-align:right;font-size:36px;color:${SARIQ}">${o.h}</b></div>`;
+      ${kols.map((k) => UST[k][2](o)).join("")}</div>`;
   stage.innerHTML = tepa("Oy yetakchilari", `${oyIzoh()} · jami hissa = rejaga kirgan sotuv + nofaol ro'yxatdan AAB'ga o'tkazgan`) + `
   <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;flex-shrink:0">
-    ${kat("🥇 Umumiy yetakchi", g, (o) => o.h, "jami hissa", SARIQ)}
-    ${kat("📈 Sotuv bo'yicha 1-o'rin", sv, (o) => o.rj, "rejaga kirgan sotuv", YASHIL)}
-    ${kat("📵 Nofaol bo'yicha 1-o'rin", nf, (o) => o.na, "AAB'ga o'tkazgan", "#A78BFA")}
+    ${kat("🥇 Umumiy yetakchi", g, (o) => o.h, "jami hissa", SARIQ, "u")}
+    ${kat("📈 Sotuv bo'yicha 1-o'rin", sv, (o) => o.rj, "rejaga kirgan sotuv", YASHIL, "s")}
+    ${kat("📵 Nofaol bo'yicha 1-o'rin", nf, (o) => o.na, "AAB'ga o'tkazgan", "#A78BFA", "n")}
   </section>
   <section class="blok" style="flex:1;padding:24px 32px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <div style="display:flex;gap:12px;align-items:center">${["all", ...tms].map((t) => `<button type="button" onclick="ytTuman('${esc(t)}')" style="font:inherit;font-size:24px;padding:8px 20px;border-radius:999px;cursor:pointer;border:2px solid ${YT_T === t ? SOTUV : "rgba(255,255,255,.15)"};background:${YT_T === t ? "rgba(47,168,255,.25)" : "rgba(255,255,255,.05)"};color:#fff">${t === "all" ? "Barcha tumanlar" : esc(t)}</button>`).join("")}</div>
       <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px;color:${XIRA}">${L.length} ta xodim</span><button type="button" onclick="ytSur(-5)" class="surTug">▲</button><button type="button" onclick="ytSur(5)" class="surTug">▼</button></div></div>
     <div style="display:grid;grid-template-columns:${KOL};gap:12px;font-size:19px;color:${XIRA};padding:4px 6px 8px">
-      <span>#</span><span>Xodim</span><span>Tuman</span><span style="text-align:right">Sotuv</span><span style="text-align:right">Rejaga</span><span style="text-align:right">Bugun</span>
-      <span style="text-align:right">Nofaol berilgan</span><span style="text-align:right">AAB'ga o'tkazgan</span><span style="text-align:right">%</span><span style="text-align:right">Jami hissa</span></div>
+      <span>#</span><span>Xodim</span><span>Tuman</span>${kols.map((k) => `<span style="text-align:right">${UST[k][0]}</span>`).join("")}</div>
     <div id="ytRo" onscroll="YT_Y=this.scrollTop" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent">${L.map(qator).join("") || `<div style="font-size:26px;color:${XIRA};padding:20px">Ma'lumot yo'q</div>`}</div>
   </section>`;
   jonlantir();
