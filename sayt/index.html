@@ -45,6 +45,9 @@ button,input,select{font-family:inherit}
 .kok{margin-top:12px;padding:12px;border-radius:12px;background:rgba(62,224,143,.12);color:#9CF5C9;font-size:13.5px;line-height:1.5}
 .kizoh{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted);line-height:1.6}
 .kizoh a{font-weight:800;text-decoration:none}
+.ktab{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:18px}
+.ktab button{border:0;border-radius:11px;padding:9px;background:none;color:var(--soft);font-weight:700;font-size:13px;cursor:pointer}
+.ktab button.on{background:#fff;color:var(--oq)}
 .lnk{background:none;border:0;color:#8DCBFF;font-size:13px;font-weight:700;cursor:pointer;padding:6px 0;margin-top:8px}
 
 /* karkas */
@@ -218,9 +221,27 @@ function kirishKor(xato) {
   $("app").classList.add("hidden"); $("kirish").classList.remove("hidden");
   kQadam1(xato);
 }
+const kTab = (on) => `<div class="ktab"><button class="${on === 0 ? "on" : ""}" onclick="kQadam1()">📱 Telefon orqali</button><button class="${on === 1 ? "on" : ""}" onclick="kAdmin()">🔑 Admin</button></div>`;
+function kAdmin(xato) {
+  $("kSub").textContent = "Admin sifatida kirish";
+  $("kQadam").innerHTML = kTab(1) + `<label for="kLog">Login</label><input class="inp" id="kLog" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="kPar" style="margin-top:12px">Parol</label><input class="inp" id="kPar" type="password" autocomplete="current-password">
+    <button class="kbtn" id="kB" onclick="kParolKir()">Kirish</button>${xato ? `<div class="kxato">${esc(xato)}</div>` : ""}`;
+  $("kLog").focus(); $("kPar").onkeydown = (e) => { if (e.key === "Enter") kParolKir(); };
+}
+async function kParolKir() {
+  const login = $("kLog").value.trim(), parol = $("kPar").value;
+  if (!login || !parol) return kAdmin("Login va parolni kiriting.");
+  $("kB").disabled = true; $("kB").textContent = "Tekshirilmoqda…";
+  try {
+    const r = DEMO ? { ok: true, token: "demo".repeat(16) } : await api({ action: "sayt_parol", login, parol });
+    if (!r.ok) return kAdmin(r.error || "Xatolik");
+    TOKEN = r.token; ls.yoz("sayt_token", TOKEN); $("kirish").classList.add("hidden"); yukla(true);
+  } catch (e) { kAdmin("Server bilan aloqa yo'q. Qayta urinib ko'ring."); }
+}
 function kQadam1(xato) {
   $("kSub").textContent = "Saytga kirish";
-  $("kQadam").innerHTML = `<label for="kTel">Telefon raqamingiz</label>
+  $("kQadam").innerHTML = kTab(0) + `<label for="kTel">Telefon raqamingiz</label>
     <input class="inp" id="kTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" value="${esc(KT.tel ? telKor(KT.tel) : "+998 ")}">
     <button class="kbtn" id="kB" onclick="kKodOl()">Kod olish</button>
     <div class="xs muted" style="margin-top:10px;text-align:center">Kirish kodi Telegram'ga, bot orqali keladi</div>
