@@ -140,6 +140,7 @@ tr:hover td{background:rgba(255,255,255,.035)}
 .yangi{position:fixed;right:24px;top:24px;z-index:150;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:18px;transform:translateX(130%);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
 .yangi.on{transform:none}
 .yuk{opacity:.55;pointer-events:none;transition:opacity .2s}
+.spin{display:inline-block;font-style:normal;animation:aylan 1s linear infinite}@keyframes aylan{to{transform:rotate(360deg)}}
 
 /* TV rejimi */
 body.tv .side,body.tv .top .ctrl{display:none}
@@ -318,7 +319,7 @@ async function kSorovYubor() {
 async function chiqish() {
   if (!confirmChiq()) return;
   try { if (!DEMO) await api({ action: "sayt_chiq", token: TOKEN }); } catch (e) {}
-  TOKEN = null; ls.yoz("sayt_token", null); D = null; clearInterval(window._yt); kirishKor();
+  TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); D = null; clearInterval(window._yt); kirishKor();
 }
 function confirmChiq() { return DEMO || window.confirm("Saytdan chiqasizmi?"); }
 
@@ -326,17 +327,23 @@ function confirmChiq() { return DEMO || window.confirm("Saytdan chiqasizmi?"); }
 let ESKI_BUGUNGI = null;
 async function yukla(birinchi) {
   if (!TOKEN && !DEMO) return kirishKor();
+  if (!D && !SANA && !DEMO) {   // oxirgi ko'rilgan ma'lumot — sayt bir zumda ochiladi, yangisi orqada yuklanadi
+    try { const k = JSON.parse(ls.ol("sayt_d") || "null"); if (k && k.ok) { D = k; $("kirish").classList.add("hidden"); $("app").classList.remove("hidden"); karkas(); chiz();
+      $("jonli").innerHTML = `<i class="spin">⟳</i> Yangilanmoqda… (${esc(D.vaqt || "")} holati)`; } } catch (e) {}
+  }
   if (D && !birinchi) $("sahifa").classList.add("yuk");
   try {
     const r = DEMO ? demoSayt(SANA) : await api({ action: "sayt", token: TOKEN, sana: SANA });
     $("sahifa").classList.remove("yuk");
-    if (!r.ok) { if (r.xato === "sessiya") { TOKEN = null; ls.yoz("sayt_token", null); return kirishKor("Sessiya tugagan yoki ruxsat bekor qilingan. Qaytadan kiring."); } throw new Error(r.error); }
+    if (!r.ok) { if (r.xato === "sessiya") { TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); return kirishKor("Sessiya tugagan yoki ruxsat bekor qilingan. Qaytadan kiring."); } throw new Error(r.error); }
     const eski = D; D = r;
+    if (eski && eski.nf && eski.nf.rows && eski.sana === D.sana && D.nf) { D.nf.rows = eski.nf.rows; D.nf.bor = eski.nf.bor; }
+    if (!D.otmish && !DEMO) { try { const c = Object.assign({}, D, { nf: Object.assign({}, D.nf, { rows: undefined }) }); ls.yoz("sayt_d", JSON.stringify(c)); } catch (e) {} }
     if (!D.otmish) { const n = (D.adm && D.adm.bugungi || []).length;
       if (ESKI_BUGUNGI !== null && n > ESKI_BUGUNGI && eski && eski.sana === D.sana) yangiSotuv(D.adm.bugungi.slice(ESKI_BUGUNGI));
       ESKI_BUGUNGI = n; }
     $("kirish").classList.add("hidden"); $("app").classList.remove("hidden");
-    if (eski === null || birinchi) { OCH = { kun: 0, rows: null }; KIR = { kun: 0, rows: null }; }
+    if (!eski || eski.sana !== D.sana) { OCH = { kun: 0, rows: null }; KIR = { kun: 0, rows: null }; }
     karkas(); chiz();
     $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(D.vaqt || "")}`;
   } catch (e) {
@@ -430,9 +437,11 @@ function tanlov(fk, bosh, L, nom) {  // filtr: F[fk]
   return `<select class="ctl" onchange="F['${fk}']=this.value;chizJadvallar()"><option value="">${bosh}</option>${L.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x];
     return `<option value="${esc(v)}" ${F[fk] === String(v) ? "selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`;
 }
-function exBtn(id) { return `<button class="ctl" onclick="excel('${id}')">⬇ Excel</button>`; }
+const exRuxsat = () => DEMO || !!(D && D.men && D.men.admin);   // Excel — faqat admin login-paroli bilan kirganda
+function exBtn(id) { return exRuxsat() ? `<button class="ctl" onclick="excel('${id}')">⬇ Excel</button>` : ""; }
 function chizJadvallar() { Object.keys(TBL).forEach(jadvalChiz); }
 function excel(id) {
+  if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
   const T = TBL[id || ASOSIY]; if (!T) return xabar("Bu sahifada yuklab olinadigan jadval yo'q");
   if (!T._L) jadvalChiz(id);
   const sar = T.cols.map((c) => c.n), rows = (T._L || []).map((r) => T.cols.map((c) => c.x ? c.x(r) : r[c.k] ?? ""));
@@ -647,15 +656,17 @@ const SAH = {
       const t = (N.tarix || []).filter((e) => !e.bosh);
       h += `<div class="glass card"><div class="between"><div><div class="ttl">Kunlik +/−</div><div class="xs muted">yashil — AAB'ga kirdi · qizil — AAB'dan chiqdi</div></div></div>${pmGrafik(t)}</div>`;
     } else h += bosBlok("Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)");
-    const rows = N.rows || [];
-    if (rows.length) { const g = {}; rows.forEach((r) => { const k = r.tuman || "Boshqa", o = g[k] || (g[k] = { nom: k, n: 0, a: 0 }); o.n++; if (r.aab) o.a++; });
+    const rows = nfQatorlar();
+    if (rows === null) h += `<div class="glass card bos" style="min-height:90px"><span><i class="spin">⟳</i> Xodimlarga berilgan ro'yxat yuklanmoqda…</span></div>`;
+    else if (rows.length) { const g = {}; rows.forEach((r) => { const k = r.tuman || "Boshqa", o = g[k] || (g[k] = { nom: k, n: 0, a: 0 }); o.n++; if (r.aab) o.a++; });
       h += `<div class="glass card"><div class="between"><div class="ttl">Xodimlarga berilgan ro'yxat</div><span class="tag tv">AAB ${fmt(rows.filter((r) => r.aab).length)} / ${fmt(rows.length)}</span></div>
         <div class="g3" style="margin-top:12px">${Object.values(g).map((o, i) => `<div><div class="between sm"><b>${esc(o.nom)}</b><span>${fmt(o.a)} / ${fmt(o.n)} · <b>${vf(pct(o.a, o.n))}%</b></span></div><div class="trk" style="margin-top:7px"><i style="width:${pct(o.a, o.n)}%;background:${RANG[i % RANG.length]}"></i></div></div>`).join("")}</div>
         <div style="margin-top:12px"><button class="ctl" onclick="betga('nfab')">📋 Abonentlar ro'yxati →</button></div></div>`; }
     return h;
   },
   nfab() {
-    const L = (D.nf && D.nf.rows) || []; if (!L.length) return bosBlok("Bu oy uchun xodimlarga nofaol ro'yxat yuklanmagan (📤 Taqsimot fayli)");
+    const L0 = nfQatorlar(); if (L0 === null) return bosBlok(`<span><i class="spin">⟳</i> Nofaol abonentlar ro'yxati yuklanmoqda…</span>`);
+    const L = L0; if (!L.length) return bosBlok("Bu oy uchun xodimlarga nofaol ro'yxat yuklanmagan (📤 Taqsimot fayli)");
     const tm = [...new Set(L.map((r) => r.tuman || "Boshqa"))].sort(), xo = [...new Set(L.map((r) => r.xodim || "—"))].sort();
     const a = L.filter((r) => r.aab).length;
     return `<div class="g4">${kpi("📋", "Ro'yxatda", L.length, "xodimlarga berilgan")}${kpi("✅", "AAB'ga o'tdi", a, `${vf(pct(a, L.length))}%`, { rang: "var(--green)", bos: "F.nfH='1';chizJadvallar()" })}
@@ -668,7 +679,7 @@ const SAH = {
   },
   och() {
     const o = D.och; if (!o || !o.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : "Bu oy uchun o'chadiganlar ro'yxati yuklanmagan (botda: 📥 SBMS yuklash → 📵 → O'chadiganlar)");
-    const { k: K } = sanaQ(); if (!OCH.kun) { OCH.kun = K; OCH.rows = o.rows || []; }
+    const { k: K } = sanaQ(); if (!OCH.kun) { OCH.kun = K; OCH.rows = o.rows || null; if (!OCH.rows) { OCH.yuk = true; setTimeout(() => ochKun(K, true)); } }
     const tk = OCH.kun, q = (o.kunlar || [])[tk - 1] || { n: 0, t: 0, c: 0 }, b = o.bugun || {}, tc = (o.t || 0) + (o.c || 0);
     let h = `<div class="g4">${kpi("🔌", tk === K ? "Bugun o'chadi" : `${tk}-${OYNOM[sanaQ().o - 1]} o'chadi`, tk === K ? b.n || 0 : q.n, tk === K ? "30 kunlik muddati tugaydi" : "", { rang: "var(--yellow)" })}
       ${kpi("✅", "To'ladi", q.t, q.t + q.c ? `${vf(pct(q.t, q.t + q.c))}% saqlab qolindi` : "", { rang: "var(--green)" })}${kpi("❌", "O'chdi", q.c, q.q ? `↩ keyin to'ladi: ${fmt(q.q)}` : "", { rang: "var(--red)" })}
@@ -682,7 +693,7 @@ const SAH = {
   },
   kirim() {
     const o = D.kirim; if (!o || !o.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — qo'shilganlar faqat bugungi holatda ko'rinadi." : "Ma'lumot hali yo'q — keyingi tekshirish faylidan keyin chiqadi.");
-    const { k: K } = sanaQ(); if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || []; }
+    const { k: K } = sanaQ(); if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || null; if (!KIR.rows) { KIR.yuk = true; setTimeout(() => kirKun(K, true)); } }
     const tk = KIR.kun, q = (o.kunlar || [])[tk - 1] || {}, J = o.jami || {};
     const M = [["saqlab", "🛡 Saqlab qolindi", "var(--green)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "var(--yellow)"], ["nofaol", "💤 Oldingi nofaol to'ladi", "#C4B5FD"], ["sotuv", "🆕 Yangi sotuv", "#8DCBFF"], ["boshqa", "❔ Boshqa", "var(--soft)"]];
     let h = `<div class="g2"><div class="glass card"><div class="between"><div class="ttl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${OYNOM[sanaQ().o - 1]} qo'shildi`}</div>${tk !== K ? `<button class="ctl" onclick="kirKun(${K})">← Bugun</button>` : ""}</div>
@@ -722,6 +733,14 @@ function bugunKerak(U, R) {
   return L.map(([ic, bg, b, s, bos]) => `<div class="todo" onclick="${bos}"><span class="kic" style="background:${bg}">${ic}</span><div><b class="sm">${b}</b><div class="xs muted">${s}</div></div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
     || `<div class="bos" style="min-height:120px">✅ Hammasi joyida</div>`;
 }
+let NFYUK = false;
+async function nfYukla() {
+  if (NFYUK || !D || (D.nf && D.nf.rows)) return; NFYUK = true;
+  try { const r = DEMO ? { ok: true, bor: true, rows: [] } : await api({ action: "sayt_nf", token: TOKEN, sana: SANA });
+    if (r.ok && D.nf) { D.nf.rows = r.rows || []; D.nf.bor = r.bor; } else if (r.xato === "sessiya") return yukla(true); }
+  catch (e) {} NFYUK = false; if (BET === "nf" || BET === "nfab") chiz();
+}
+function nfQatorlar() { if (!D.nf || D.nf.rows === undefined) { nfYukla(); return null; } return D.nf.rows; }
 function nfTaqqos() {
   const N = D.nf || {}, K = sanaQ().k, nk = (e) => +String(e.s).slice(0, 2) || 0;
   const kes = (tarix) => { const t = (tarix || []).filter((e) => nk(e) <= K).sort((a, b) => nk(a) - nk(b)); if (!t.length) return null;
@@ -757,19 +776,19 @@ function kalendar(kunlar, ichi, tanlangan, fn, kelgusiYoq) {
     h += `<button class="${d === tanlangan ? "on" : ""} ${d === K ? "bug" : ""}" ${kel ? "disabled" : `onclick="${fn}(${d})"`}><div class="xs" style="color:${haftaKuni(d) === 0 ? "#FF9AA5" : "var(--muted)"}">${d}</div>${kel ? "&nbsp;" : ichi(x || {}, d)}</button>`; });
   return `<div class="kal">${h}</div>`;
 }
-async function ochKun(d) {
+async function ochKun(d, maj) {
   OCH.kun = d; const { k } = sanaQ();
-  if (d === k) { OCH.rows = D.och.rows || []; return chiz(); }
+  if (d === k && D.och.rows && !maj) { OCH.rows = D.och.rows; return chiz(); }
   OCH.yuk = true; chiz();
-  try { const r = DEMO ? { ok: true, rows: D.och.rows } : await api({ action: "sayt_och", token: TOKEN, kun: d }); if (OCH.kun !== d) return; OCH.rows = r.ok ? r.rows || [] : []; }
+  try { const r = DEMO ? { ok: true, rows: D.och.rows || [] } : await api({ action: "sayt_och", token: TOKEN, kun: d }); if (OCH.kun !== d) return; OCH.rows = r.ok ? r.rows || [] : []; if (d === k) D.och.rows = OCH.rows; }
   catch (e) { OCH.rows = []; }
   OCH.yuk = false; if (BET === "och") chiz();
 }
-async function kirKun(d) {
+async function kirKun(d, maj) {
   KIR.kun = d; const { k } = sanaQ();
-  if (d === k) { KIR.rows = D.kirim.rows || []; return chiz(); }
+  if (d === k && D.kirim.rows && !maj) { KIR.rows = D.kirim.rows; return chiz(); }
   KIR.yuk = true; chiz();
-  try { const r = DEMO ? { ok: true, rows: D.kirim.rows } : await api({ action: "sayt_kirim", token: TOKEN, kun: d }); if (KIR.kun !== d) return; KIR.rows = r.ok ? r.rows || [] : []; }
+  try { const r = DEMO ? { ok: true, rows: D.kirim.rows || [] } : await api({ action: "sayt_kirim", token: TOKEN, kun: d }); if (KIR.kun !== d) return; KIR.rows = r.ok ? r.rows || [] : []; if (d === k) D.kirim.rows = KIR.rows; }
   catch (e) { KIR.rows = []; }
   KIR.yuk = false; if (BET === "kirim") chiz();
 }
@@ -786,7 +805,7 @@ function chiz() {
   $("ogoh").innerHTML = D.otmish ? `<div class="ogoh"><span>📅 <b>${esc(D.sana)}</b> holati ko'rsatilmoqda</span><button class="ctl" onclick="sanaTanla('')">Bugunga qaytish</button></div>` : "";
   $("sahifa").innerHTML = `<div class="pg">${tm ? SAH.tuman(tm) : (SAH[BET] || SAH.bosh)()}</div>`;
   chizJadvallar();
-  $("exBtn").style.display = ASOSIY ? "" : "none";
+  $("exBtn").style.display = ASOSIY && exRuxsat() ? "" : "none";
   if (TV.on) $("tvNom").textContent = nom;
 }
 
