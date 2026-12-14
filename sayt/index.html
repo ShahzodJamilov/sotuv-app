@@ -957,17 +957,17 @@ function bugunKerak(U, R) {
   const fakt = (f, matn, r) => `${bar(f, r || rang(f))}<span style="color:${r || rang(f)}">${matn}</span></div>`;
   const izoh = (matn) => `<div class="fk"><span class="muted" style="font-weight:600">${matn}</span></div>`;
   if (R && (R.qolgan > 0 || R.bugun)) { const bt = R.bugun || 0, ker = Math.max(1, Math.ceil(((R.qolgan || 0) + bt) / qk));
-    L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta active kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('sotuv')", bugun ? fakt(bt / ker, `rejaga qo'shildi ${fmt(bt)} / ${fmt(ker)}`) : "",
-      "Fakt — bugun rejaga qo'shilganlar: bugungi yangi sotuvlar (active yoki puli bor idle) va idle'dan active/puli bor bo'lganlar"]); }
+    const es = R.bugunEski || 0, ya = Math.max(0, bt - es);
+    L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta sotuv kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('bugun')", bugun ? fakt(bt / ker, `fakt ${fmt(bt)} / ${fmt(ker)} · yangi ${fmt(ya)} + puli yo'qdan ${fmt(es)}`) : "",
+      "Fakt — bugun rejaga qo'shilganlar: puli bilan kiritilgan yangi sotuvlar (active yoki puli bor) va oldingi puli yo'qlardan to'lov qilganlar"]); }
+  if (R && R.jami) { const actH = Math.max(0, (R.bajarildi || 0) - (R.puliBor || 0)), bu = bugun ? U.bugunUlangan || 0 : 0, act0 = Math.max(0, actH - bu), ker = Math.max(1, Math.ceil((R.jami - act0) / qk)), ib = U.idledanBugun;
+    if (act0 < R.jami) L.push(["🔗", "rgba(62,224,143,.18)", `Bugun ~${ker} ta ulash (active) kerak`, `${fmt(U.idle - U.puliYoq)} ta puli bor idle — ularni ulash eng tez yo'l`, "F.idP='0';betga('idle')",
+      bugun ? fakt(bu / ker, `ulandi ${fmt(bu)} / ${fmt(ker)}${ib !== undefined ? ` · shundan idle'dan ${fmt(ib)}` : ""}`) : "",
+      "Kerak — active reja: (oylik reja − kun boshidagi active) ÷ qolgan ish kunlari. Fakt — bugun active bo'lganlar (idle'dan ulanganlar va bugun sotilib ulanganlar)"]); }
   const NT = nfOxirgi(), nr = D.nf && D.nf.reja;
   if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), bug = bugunSanami(NT.s), sof = bug ? (NT.k || 0) - (NT.c || 0) : 0, a0 = NT.a - sof, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
     if (a0 < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(ker)} AAB kerak`, `AAB rejasigacha ${fmt(Math.max(0, nr - NT.a))} qoldi`, "betga('nf')",
       bugun ? (bug ? fakt(sof / ker, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} / +${fmt(ker)}`) : izoh("bugungi tekshiruv hali yuklanmagan")) : ""]); }
-  if (U.idle - U.puliYoq > 0) { const pb = D.pyFakt && D.pyFakt.pb, ib = U.idledanBugun;
-    L.push(["💰", "rgba(62,224,143,.18)", `${fmt(U.idle - U.puliYoq)} ta puli bor idle`, "faollashtirilsa — darhol rejaga", "F.idP='0';betga('idle')",
-      !bugun ? "" : pb && pb.bosh ? fakt(pb.active / pb.bosh, `kun boshidagi ${fmt(pb.bosh)} tadan ${fmt(pb.active)} tasi active bo'ldi`, pb.active ? "var(--green)" : "var(--dim)")
-        : ib !== undefined ? fakt(ib / Math.max(1, U.idle - U.puliYoq + ib), `idle'dan bugun active bo'ldi +${fmt(ib)}`, ib ? "var(--green)" : "var(--dim)") : "",
-      "Fakt — shartnomasi bugundan oldin tuzilgan (kecha idle bo'lgan) va bugun active bo'lgan abonentlar"]); }
   if (U.puliYoq) { const P = D.pyFakt;
     L.push(["❌", "rgba(255,107,122,.18)", `${fmt(U.puliYoq)} ta puli yo'q`, "to'lovni eslating", "F.idP='1';betga('idle')",
       !bugun ? "" : P && P.bosh ? fakt(P.toladi / P.bosh, `kun boshidagi ${fmt(P.bosh)} tadan ${fmt(P.toladi)} to'ladi${P.active ? ` (${fmt(P.active)} active)` : ""}`, P.toladi ? "var(--green)" : "var(--dim)") : izoh("fakt ertadan (kun boshi ro'yxati kerak)")]); }
