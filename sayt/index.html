@@ -99,6 +99,10 @@ input.ctl{color-scheme:dark}
 .g3h>.hero{display:flex;flex-direction:column}
 .htm{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:11px}.htm .tr{height:7px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}.htm .tr i{display:block;height:100%;border-radius:9px;background:#fff}
 .g3h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:16px}
+.hmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.hmini.h2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hmini>div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hmini span{font-size:12px;opacity:.85;font-weight:600}.hmini b{font-size:24px;font-weight:900;line-height:1.15}.hmini i{font-style:normal;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgraf{margin-top:14px;background:rgba(0,10,40,.18);border-radius:14px;padding:8px 10px 4px}.hgraf .lg{display:flex;gap:12px;font-size:11px;opacity:.85;flex-wrap:wrap}
 .blab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:4px 2px -6px}
 .htag{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18)}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -179,7 +183,6 @@ body.tv .tvchiq{display:flex}
     <div class="top glass">
       <div style="min-width:0"><h1 id="sar">Bosh sahifa</h1><div class="xs muted" id="sarIzoh"></div></div>
       <div style="flex:1"></div>
-      <div class="seg ctrl"><span class="pill"></span><button id="bS" class="on" onclick="qismTanla('s')">📈 Sotuv</button><button id="bN" onclick="qismTanla('n')">📵 Nofaol</button></div>
       <label class="ctl ctrl" style="position:relative" title="Sana tanlash" onclick="try{$('sana').showPicker()}catch(e){}">📅 <span id="sanaT"></span>
         <input type="date" id="sana" onchange="sanaTanla(this.value)" style="position:absolute;inset:0;opacity:0;pointer-events:none;width:100%"></label>
       <button class="btn ctrl" id="exBtn" onclick="excelAsosiy()">⬇ Excel</button>
@@ -389,7 +392,7 @@ function tumanlarRoyxat() {
 
 // ======================================================================= MENYU
 const MENYU = [
-  ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📈", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"],
+  ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["sotuv", "📈", "Sotuv umumiy"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📅", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"],
     ["idle", "⏳", "Idle abonentlar", () => (D.umumiy || {}).idle], ["active", "✅", "Active abonentlar"], ["poyga", "🏁", "Tumanlar poygasi"],
     ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => (D.frod || []).length, "r"]]],
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"]]],
@@ -415,7 +418,7 @@ function betga(k) {
   $("side").querySelectorAll(".nav").forEach((el) => el.classList.toggle("on", el.dataset.bet === k));
   chiz();
 }
-function qismBelgi(q) { QISM = q; document.body.classList.toggle("nf", q === "n"); $("bS").classList.toggle("on", q === "s"); $("bN").classList.toggle("on", q === "n"); }
+function qismBelgi(q) { QISM = q; document.body.classList.toggle("nf", q === "n"); }
 function qismTanla(q) { if (QISM === q) return; betga(q === "n" ? "nf" : "bosh"); }
 function sanaTanla(v) {
   const [y, m, d] = String(v).split("-"); SANA = y ? `${d}.${m}.${y}` : ""; if (SANA === D.bugunSana) SANA = "";
@@ -454,15 +457,68 @@ function tanlov(fk, bosh, L, nom) {  // filtr: F[fk]
 const exRuxsat = () => DEMO || !!(D && D.men && D.men.admin);   // Excel — faqat admin login-paroli bilan kirganda
 function exBtn(id) { return exRuxsat() ? `<button class="ctl" onclick="excel('${id}')">⬇ Excel</button>` : ""; }
 function chizJadvallar() { Object.keys(TBL).forEach(jadvalChiz); }
+// Excel: haqiqiy .xlsx (ZIP, siqilmagan) — har qiymat o'z ustunida, sarlavha qotirilgan, filtr bilan
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipYasa(fayllar) {   // [[nom, matn]] -> Blob
+  const te = new TextEncoder(), qism = [], mark = []; let off = 0;
+  const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  fayllar.forEach(([nom, matn]) => { const n = te.encode(nom), d = te.encode(matn), c = crc32(d);
+    const h = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(n.length), ...u16(0)]);
+    qism.push(h, n, d); mark.push({ n, c, l: d.length, off }); off += h.length + n.length + d.length; });
+  let cd = 0; const bosh = off;
+  mark.forEach((m) => { const h = new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(m.c), ...u32(m.l), ...u32(m.l), ...u16(m.n.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(m.off)]);
+    qism.push(h, m.n); cd += h.length + m.n.length; });
+  qism.push(new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(mark.length), ...u16(mark.length), ...u32(cd), ...u32(bosh), ...u16(0)]));
+  return new Blob(qism, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xlsxYasa(sar, rows, varaq) {
+  const x = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+  const ust = (i) => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const son = (v) => typeof v === "number" && isFinite(v);
+  const kat = (v, r, c, st) => { const ref = ust(c) + r; if (v === null || v === undefined || v === "") return `<c r="${ref}"${st ? ` s="${st}"` : ""}/>`;
+    return son(v) ? `<c r="${ref}"${st ? ` s="${st}"` : ""}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st ? ` s="${st}"` : ""}><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
+  const ken = sar.map((h, c) => Math.min(60, Math.max(8, String(h).length + 3, ...rows.slice(0, 500).map((r) => String(r[c] ?? "").length + 2))));
+  const n = rows.length + 1, oxir = ust(sar.length - 1) + n;
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<dimension ref="A1:${oxir}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>
+<cols>${ken.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>
+<row r="1">${sar.map((h, c) => kat(h, 1, c, 1)).join("")}</row>${rows.map((r, i) => `<row r="${i + 2}">${r.map((v, c) => kat(v, i + 2, c, son(v) ? 3 : 2)).join("")}</row>`).join("")}</sheetData>
+<autoFilter ref="A1:${oxir}"/></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A55E0"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD0D7E2"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const vn = x(String(varaq || "Jadval").replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 31));
+  return zipYasa([
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${vn}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${vn.replace(/'/g, "''")}'!$A$1:$${ust(sar.length - 1)}$${n}</definedName></definedNames></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", styles], ["xl/worksheets/sheet1.xml", sheet]]);
+}
+function exQiymat(v) {   // HTML/teglarni tozalab, sonlarni son qilib beradi; telefon/login kabi uzun raqamlar — matn
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") return isFinite(v) ? v : "";
+  if (typeof v === "boolean") return v ? "ha" : "yo'q";
+  let s = String(v).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  if (/^[+-]?\d{1,9}([.,]\d+)?$/.test(s) && !/^0\d/.test(s)) return Number(s.replace(",", "."));
+  return s;
+}
 function excel(id) {
   if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
   const T = TBL[id || ASOSIY]; if (!T) return xabar("Bu sahifada yuklab olinadigan jadval yo'q");
-  if (!T._L) jadvalChiz(id);
-  const sar = T.cols.map((c) => c.n), rows = (T._L || []).map((r) => T.cols.map((c) => c.x ? c.x(r) : r[c.k] ?? ""));
-  const csv = "﻿" + [sar, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `${T.nom || id}_${String(D.sana).replace(/\./g, "-")}.csv`; document.body.appendChild(a); a.click(); a.remove();
-  xabar(`⬇ ${fmt(rows.length)} qator yuklab olindi (Excel'da ochiladi)`);
+  if (!T._L) jadvalChiz(id || ASOSIY);
+  const sar = T.cols.map((c) => c.n), rows = (T._L || []).map((r) => T.cols.map((c) => exQiymat(c.x ? c.x(r) : r[c.k])));
+  const blob = xlsxYasa(sar, rows, NOMLAR[BET] || T.nom || id);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `${T.nom || id}_${String(D.sana).replace(/\./g, "-")}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  xabar(`⬇ ${fmt(rows.length)} qator Excel faylga yuklandi`);
 }
 function excelAsosiy() { excel(ASOSIY); }
 
@@ -524,53 +580,65 @@ function bosBlok(matn) { return `<section class="glass bos">${matn}</section>`; 
 // ======================================================================= SAHIFALAR
 const SAH = {
   bosh() {
-    const U = D.umumiy || {}, R = D.reja, T = D.taqqos, acc = "#2FA8FF", qk = qolganIsh();
+    const U = D.umumiy || {}, R = D.reja, T = D.taqqos, acc = "#2FA8FF", qk = qolganIsh(), { k: K } = sanaQ();
+    const N = D.nf || {}, NT = nfOxirgi(), nreja = N.reja, nqk = Math.max(1, oyKunlari() - K + 1), NQ = nfTaqqos(), OB = nfOyBosh();
+    if (NT) nfQatorlar();   // "hali AAB emas" bandi uchun ro'yxat orqa fonda yuklanadi
     let h = "";
     const tq = T && T.otgan ? teg(yig(T.shu.active), yig(T.otgan.active)) : "";
-    const N = D.nf || {}, NT = nfOxirgi(), nreja = N.reja, nqk = Math.max(1, oyKunlari() - sanaQ().k + 1), NQ = nfTaqqos(), OB = nfOyBosh(), nrows = NT ? nfQatorlar() : null;
-    h += `<div class="g3h">${R ? `<div class="hero" style="cursor:pointer" onclick="betga('poyga')"><div class="between" style="align-items:flex-start;gap:16px"><div style="min-width:0">
+    // --- Sotuv kartasi: active grafigi va ko'rsatkichlari
+    let sAct = "";
+    if (R) { const ka = T && T.shu ? T.shu.active || [] : [], ish = (() => { let a = 0, b = 0; for (let d = 1; d <= oyKunlari(); d++) if (ishKuni(d)) { b++; if (d <= K) a++; } return [Math.max(1, a), Math.max(1, b)]; })();
+      const bugA = ka.length >= K && !D.otmish ? ka[K - 1] || 0 : U.bugunUlangan || 0, y7 = yig(ka.slice(Math.max(0, K - 7), K)), prog = Math.round(R.bajarildi / ish[0] * ish[1]), kam = R.jami - prog;
+      sAct = `${ka.length ? heroChiziq(kumul(ka).slice(0, K), R.jami, T.otgan ? kumul(T.otgan.active || []).slice(0, oyKunlari()) : null) : ""}
+        <div class="hmini"><div><span>Bugun active bo'ldi</span><b>+${fmt(bugA)}</b></div><div><span>Oxirgi 7 kunda</span><b>+${fmt(y7)}</b></div>
+          <div><span>Shu sur'atda oy oxirida</span><b>~${fmt(prog)}</b><i>${kam > 0 ? `${fmt(kam)} ta kam` : "reja bajariladi ✓"}</i></div></div>`; }
+    // --- Nofaol kartasi: bugungi prirost va oy boshidan o'sish
+    let nPr = "";
+    if (NT) { const sof = (NT.k || 0) - (NT.c || 0), ker = nreja && NT.a < nreja ? Math.ceil((nreja - NT.a) / nqk) : 0, tl = (N.tarix || []).filter((e) => !e.bosh);
+      const ish = (v) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v))}`, rang = (v) => v >= 0 ? "#7CF0B8" : "#FFB3BC";
+      nPr = `<div class="hmini h2"><div><span>Bugungi prirost (sof)</span><b style="color:${rang(sof)}">${ish(sof)}</b><i>+${fmt(NT.k)} kirdi · −${fmt(NT.c)} chiqdi</i>
+          <i>${ker ? (sof >= ker ? "✓ sur'at yetarli" : `kerak edi +${fmt(ker)} → ${fmt(ker - sof)} ta kam`) : nreja ? "reja bajarildi ✓" : ""}</i></div>
+        <div><span>Oy boshidan o'sish</span><b style="color:${rang(OB.sof)}">${ish(OB.sof)}</b><i>${OB.bosh ? `${esc(String(OB.bosh.s || "").slice(0, 5)) || "oy boshi"}da ${fmt(OB.bosh.a)} edi` : "oy boshidan yig'indi"} · +${fmt(OB.k)} / −${fmt(OB.c)}</i>
+          <i>${NQ && NQ.otg.sof ? (() => { const f = Math.round((NQ.shu.sof - NQ.otg.sof) * 1000 / Math.abs(NQ.otg.sof)) / 10; return `${f >= 0 ? "▲" : "▼"} ${vf(Math.abs(f))}% o'tgan oyning shu kuniga`; })() : ""}</i></div></div>
+        ${heroUstun(tl)}`; }
+    h += `<div class="g3h">${R ? `<div class="hero" style="cursor:pointer" onclick="betga('sotuv')"><div class="between" style="align-items:flex-start;gap:16px"><div style="min-width:0">
         <div class="sm" style="font-weight:700;opacity:.85">📈 Sotuv · oylik reja (active)</div>
         <div class="num" style="font-size:54px;line-height:1.05;margin:8px 0 4px">${fmt(R.bajarildi)} <span style="font-size:24px;opacity:.75">/ ${fmt(R.jami)}</span></div>
         <div class="sm" style="opacity:.92">${R.qolgan > 0 ? `Qolgan <b>${fmt(R.qolgan)}</b> · ${qk} ish kuni qoldi` : "<b>Reja bajarildi! 🎉</b>"}</div></div>${halqa(R.foiz, 128, 12)}</div>
       <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px">${R.bugun ? `<span class="htag">⚡ bugun +${R.bugun}</span>` : ""}
         ${T && T.otgan && yig(T.otgan.active) ? `<span class="htag">${(() => { const a = yig(T.shu.active), b = yig(T.otgan.active), f = Math.round((a - b) * 100 / b); return `${f >= 0 ? "▲" : "▼"} ${Math.abs(f)}% o'tgan oyga`; })()}</span>` : ""}
-        ${R.qolgan > 0 ? `<span class="htag">🎯 kuniga ${Math.ceil(R.qolgan / qk)} kerak</span>` : ""}<span class="htag">💰 puli bor idle: ${fmt(R.puliBor)}</span></div>${heroTm(sotuvPoyga())}</div>`
+        ${R.qolgan > 0 ? `<span class="htag">🎯 kuniga ${Math.ceil(R.qolgan / qk)} kerak</span>` : ""}<span class="htag">💰 puli bor idle: ${fmt(R.puliBor)}</span></div>${sAct}${heroTm(sotuvPoyga())}</div>`
       : bosBlok("Bu oy uchun sotuv rejasi kiritilmagan (botda: 📊 Hisobotlar → 🎯 Oylik reja)")}
       ${NT ? `<div class="hero nfh" style="cursor:pointer" onclick="betga('nf')"><div class="between" style="align-items:flex-start;gap:16px"><div style="min-width:0">
         <div class="sm" style="font-weight:700;opacity:.85">📵 Nofaol · bog'lama AAB${nreja ? " rejasi" : ""}</div>
         <div class="num" style="font-size:54px;line-height:1.05;margin:8px 0 4px">${fmt(NT.a)} <span style="font-size:24px;opacity:.75">/ ${fmt(nreja || NT.j)}</span></div>
         <div class="sm" style="opacity:.92">${nreja ? (NT.a < nreja ? `Qolgan <b>${fmt(nreja - NT.a)}</b> · ${nqk} kun qoldi` : "<b>Reja bajarildi! 🎉</b>") : `AB'da ${fmt(NT.j)} abonent`}</div></div>${halqa(pct(NT.a, nreja || NT.j), 128, 12)}</div>
-      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px"><span class="htag">➕ ${fmt(NT.k)} / ➖ ${fmt(NT.c)}</span>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px">
         ${NQ && NQ.otg.a ? `<span class="htag">${(() => { const f = Math.round((NQ.shu.a - NQ.otg.a) * 1000 / NQ.otg.a) / 10; return `${f >= 0 ? "▲" : "▼"} ${vf(Math.abs(f))}% o'tgan oyga`; })()}</span>` : ""}
-        ${nreja && NT.a < nreja ? `<span class="htag">🎯 kuniga +${fmt(Math.ceil((nreja - NT.a) / nqk))} AAB kerak</span>` : ""}<span class="htag">🕒 ${esc(NT.s)}</span></div>${heroTm(aabPoyga())}</div>`
+        ${nreja && NT.a < nreja ? `<span class="htag">🎯 kuniga +${fmt(Math.ceil((nreja - NT.a) / nqk))} AAB kerak</span>` : ""}<span class="htag">🕒 ${esc(NT.s)}</span></div>${nPr}${heroTm(aabPoyga())}</div>`
       : bosBlok("Nofaol: hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)")}
       <div class="glass card"><div class="between"><div class="ttl">✅ Bugun nima qilish kerak</div></div><div class="todos" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${bugunKerak(U, R)}</div></div></div>`;
-    h += `<div class="blab">📈 Sotuv</div>`;
     h += `<div class="g4">
       ${kpi("⚡", "Bugun sotuv", U.bugun, `kecha: ${fmt(U.kecha)}`, { spark: spark(U.kunlik, acc), teg: teg(U.bugun, U.kecha), bos: "betga('bugun')" })}
-      ${kpi("📈", "Oy bo'yicha sotuv", U.jami, `1–${sanaQ().k} ${OYNOM[sanaQ().o - 1]}`, { spark: spark(kumul(U.kunlik), acc), teg: T && T.otgan ? teg(yig(T.shu.sotuv), yig(T.otgan.sotuv)) : "", bos: "betga('oysot')" })}
+      ${kpi("📈", "Oy bo'yicha sotuv", U.jami, `1–${K} ${OYNOM[sanaQ().o - 1]}`, { spark: spark(kumul(U.kunlik), acc), teg: T && T.otgan ? teg(yig(T.shu.sotuv), yig(T.otgan.sotuv)) : "", bos: "betga('oysot')" })}
       ${kpi("✅", "Active", U.active, U.oldingiActive ? `shundan oldingi oy: ${fmt(U.oldingiActive)}` : "ulangan sana bo'yicha", { rang: "var(--green)", spark: T && T.shu ? spark(kumul(T.shu.active), "#3EE08F") : "", teg: tq, bos: "betga('active')" })}
       ${kpi("⏳", "Idle", U.idle, `${fmt(U.idle - U.puliYoq)} puli bor · ${fmt(U.puliYoq)} puli yo'q`, { rang: "var(--yellow)", bos: "betga('idle')" })}</div>`;
-    if (NT) { const vio = "#A78BFA", sof = (NT.k || 0) - (NT.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
-      h += `<div class="blab">📵 Nofaol · AAB</div><div class="g4">
-      ${kpi("🔁", "Kunlik kirdi / chiqdi", `<span style="color:var(--green)">+${fmt(NT.k)}</span> <span style="color:var(--red)">−${fmt(NT.c)}</span>`, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} · ${esc(NT.s)}${nreja && NT.a < nreja ? ` · kerak +${fmt(Math.ceil((nreja - NT.a) / nqk))}` : ""}`, { spark: spark(tl.map((e) => (e.k || 0) - (e.c || 0)), vio), bos: "betga('nf')" })}
-      ${kpi("📆", "Oy boshidan", `<span style="color:${OB.sof >= 0 ? "var(--green)" : "var(--red)"}">${OB.sof >= 0 ? "+" : "−"}${fmt(Math.abs(OB.sof))}</span>`, OB.bosh ? `oy boshida ${fmt(OB.bosh.a)} AAB edi` : `kirdi +${fmt(OB.k)} · chiqdi −${fmt(OB.c)}`, { spark: spark(tl.map((e) => e.a), vio), teg: NQ ? teg(NQ.shu.sof, NQ.otg.sof) : "", bos: "betga('taqqos')" })}
-      ${kpi("📋", "Xodimlarga berilgan → AAB", nrows === null ? `<i class="spin">⟳</i>` : nrows.length ? `${fmt(nab)}<span style="font-size:18px;color:var(--dim)"> / ${fmt(nrows.length)}</span>` : "—", nrows === null ? "yuklanmoqda…" : nrows.length ? `${vf(pct(nab, nrows.length))}% AAB'ga o'tdi · ${fmt(nrows.length - nab)} ta qoldi` : "ro'yxat yuklanmagan", { rang: vio, bos: "betga('nfab')" })}
-      ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlandi ${vf(pct(och.t || 0, otc))}% · o'chdi ${fmt(och.c || 0)}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}</div>`; }
-    h += `<div class="g2"><div class="glass card"><div class="between"><div><div class="ttl">Kunlik sotuvlar</div><div class="xs muted">ustun — kunlik sotuv${T && T.otgan ? " · punktir — o'tgan oyning shu kunlari" : ""} · sariq — rekord</div></div>
+    return h;
+  },
+  sotuv() {
+    const U = D.umumiy || {}, T = D.taqqos;
+    let h = `<div class="g2"><div class="glass card"><div class="between"><div><div class="ttl">Kunlik sotuvlar</div><div class="xs muted">ustun — kunlik sotuv${T && T.otgan ? " · punktir — o'tgan oyning shu kunlari" : ""} · sariq — rekord</div></div>
         ${U.rekord && U.rekord.son ? `<span class="tag ty">rekord ${U.rekord.son} · ${U.rekord.kun}-kun</span>` : ""}</div>${ustunGrafik(U.kunlik || [], { chiziq: T && T.otgan ? T.otgan.sotuv.slice(0, (U.kunlik || []).length) : null })}</div>
       <div class="glass card"><div class="between"><div class="ttl">🏁 Tumanlar poygasi</div><span class="xs muted">marra — 100%</span></div>${poyga(sotuvPoyga(), "Tumanlar rejasi kiritilmagan")}</div></div>`;
     const tm = (D.reja && D.reja.tumanlar) || [];
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha</div><div class="xs muted">ustun nomini bosing — saralanadi · tuman nomini bosing — tuman sahifasi</div></div>${exBtn("tumanlar")}</div>
-      ${jadval("tumanlar", { nom: "tumanlar", rows: () => (D.tumanlar || []).map((t) => { const r = tm.find((x) => x.nom === t.nom) || {}; return { ...t, reja: r.reja || 0, son: r.son || 0, foiz: r.reja ? pct(r.son, r.reja) : 0, puliBor: r.puliBor || 0, bugun: r.bugun || 0, ...nfTm(t.nom) }; }),
+      ${jadval("tumanlar", { nom: "tumanlar_sotuv", rows: () => (D.tumanlar || []).map((t) => { const r = tm.find((x) => x.nom === t.nom) || {}; return { ...t, reja: r.reja || 0, son: r.son || 0, foiz: r.reja ? pct(r.son, r.reja) : 0, puliBor: r.puliBor || 0, bugun: r.bugun || 0 }; }),
         sort: { k: "foiz", d: -1 }, cols: [
         { k: "nom", n: "Tuman", f: (r) => `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` },
         { k: "jami", n: "Sotuv", r: 1 }, { k: "active", n: "Active", r: 1, f: (r) => `<span style="color:var(--green)">${fmt(r.active)}</span>` },
         { k: "idle", n: "Idle", r: 1, f: (r) => `<span style="color:var(--yellow)">${fmt(r.idle)}</span>` }, { k: "puliBor", n: "Puli bor idle", r: 1 },
         { k: "son", n: "Rejaga kirgan", r: 1 }, { k: "reja", n: "Reja", r: 1 }, { k: "bugun", n: "Bugun", r: 1, f: (r) => r.bugun ? `<b style="color:var(--green)">+${r.bugun}</b>` : "·" },
-        { k: "foiz", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:200px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.foiz)}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></i></div><b style="width:56px;text-align:right">${vf(r.foiz)}%</b></div>`, x: (r) => r.foiz },
-        ...(NT ? [{ k: "aab", n: "AAB", r: 1, f: (r) => r.aab === null ? "·" : `<b style="color:#A78BFA">${fmt(r.aab)}</b>` }, { k: "aabD", n: "AAB ±", r: 1, f: (r) => r.aabD === null ? "·" : `<span style="color:${r.aabD >= 0 ? "var(--green)" : "var(--red)"}">${r.aabD >= 0 ? "+" : "−"}${fmt(Math.abs(r.aabD))}</span>` },
-          { k: "aabF", n: "AAB reja", r: 1, f: (r) => r.aabF === null ? "·" : `<b style="color:${r.aabF >= 80 ? "#A78BFA" : "var(--yellow)"}">${vf(r.aabF)}%</b>` }] : [])] })}</div>`;
+        { k: "foiz", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:200px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.foiz)}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></i></div><b style="width:56px;text-align:right">${vf(r.foiz)}%</b></div>`, x: (r) => r.foiz }] })}</div>`;
     return h;
   },
   bugun() {
@@ -673,8 +741,15 @@ const SAH = {
         { k: "tuman", n: "Tuman" }, { k: "op", n: "Xodim" }, { k: "login", n: "Yangi login", f: (r) => `<b>${esc(r.login)}</b>` }, { k: "avval", n: "Avvalgi login(lar)", f: (r) => `<span style="color:#FF9AA5">${esc(r.avval)}</span>` }] })}</div>`;
   },
   nf() {
-    const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {};
+    const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {}, nrows = T ? nfQatorlar() : null;
     let h = "";
+    if (T) { const vio = "#A78BFA", sof = (T.k || 0) - (T.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
+      const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null, nqk = Math.max(1, oyKunlari() - sanaQ().k + 1);
+      h += `<div class="g4">
+      ${kpi("🔁", "Kunlik kirdi / chiqdi", `<span style="color:var(--green)">+${fmt(T.k)}</span> <span style="color:var(--red)">−${fmt(T.c)}</span>`, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} · ${esc(T.s)}${reja && T.a < reja ? ` · kerak +${fmt(Math.ceil((reja - T.a) / nqk))}` : ""}`, { spark: spark(tl.map((e) => (e.k || 0) - (e.c || 0)), vio) })}
+      ${kpi("📋", "Xodimlarga berilgan → AAB", nrows === null ? `<i class="spin">⟳</i>` : nrows.length ? `${fmt(nab)}<span style="font-size:18px;color:var(--dim)"> / ${fmt(nrows.length)}</span>` : "—", nrows === null ? "yuklanmoqda…" : nrows.length ? `${vf(pct(nab, nrows.length))}% AAB'ga o'tdi · ${fmt(nrows.length - nab)} ta qoldi` : "ro'yxat yuklanmagan", { rang: vio, bos: "betga('nfab')" })}
+      ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlandi ${vf(pct(och.t || 0, otc))}% · o'chdi ${fmt(och.c || 0)}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}
+      ${kpi("➕", "Bugun AAB'ga qo'shildi", kq ? `+${fmt(kq.n || 0)}` : "—", ki ? `oy bo'yicha +${fmt(yig((ki.kunlar || []).map((x) => (x && x.n) || 0)))}` : "ma'lumot hali yo'q", { rang: "var(--green)", bos: "betga('kirim')" })}</div>`; }
     if (T) { const asos = reja || T.j, f = pct(T.a, asos), qk = Math.max(1, oyKunlari() - sanaQ().k + 1);
       h += `<div class="g2"><div class="hero"><div class="between" style="align-items:flex-start;gap:20px"><div style="min-width:0"><div class="sm" style="font-weight:700;opacity:.85">Bog'lama AAB${reja ? " rejasi" : ""}</div>
         <div class="num" style="font-size:60px;line-height:1.05;margin:8px 0 4px">${fmt(T.a)} <span style="font-size:24px;opacity:.75">/ ${fmt(asos)}</span></div>
@@ -694,6 +769,12 @@ const SAH = {
       h += `<div class="glass card"><div class="between"><div class="ttl">Xodimlarga berilgan ro'yxat</div><span class="tag tv">AAB ${fmt(rows.filter((r) => r.aab).length)} / ${fmt(rows.length)}</span></div>
         <div class="g3" style="margin-top:12px">${Object.values(g).map((o, i) => `<div><div class="between sm"><b>${esc(o.nom)}</b><span>${fmt(o.a)} / ${fmt(o.n)} · <b>${vf(pct(o.a, o.n))}%</b></span></div><div class="trk" style="margin-top:7px"><i style="width:${pct(o.a, o.n)}%;background:${RANG[i % RANG.length]}"></i></div></div>`).join("")}</div>
         <div style="margin-top:12px"><button class="ctl" onclick="betga('nfab')">📋 Abonentlar ro'yxati →</button></div></div>`; }
+    if (T && T.t) h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha · AAB</div><div class="xs muted">ustun nomini bosing — saralanadi</div></div>${exBtn("tmAab")}</div>
+      ${jadval("tmAab", { nom: "tumanlar_aab", sort: { k: "f", d: -1 }, rows: () => Object.keys(T.t).map((t) => { const q = T.t[t]; return { nom: t, a: q[0], j: q[1], k: q[2] || 0, c: q[3] || 0, d: (q[2] || 0) - (q[3] || 0), r: rT[t] || 0, f: rT[t] ? pct(q[0], rT[t]) : pct(q[0], q[1]) }; }), cols: [
+        { k: "nom", n: "Tuman", f: (r) => `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` }, { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` }, { k: "j", n: "AB'da jami", r: 1, f: (r) => fmt(r.j) },
+        { k: "k", n: "Kirdi", r: 1, f: (r) => `<span style="color:var(--green)">+${fmt(r.k)}</span>` }, { k: "c", n: "Chiqdi", r: 1, f: (r) => `<span style="color:var(--red)">−${fmt(r.c)}</span>` },
+        { k: "d", n: "Sof", r: 1, f: (r) => `<b style="color:${r.d >= 0 ? "var(--green)" : "var(--red)"}">${r.d >= 0 ? "+" : "−"}${fmt(Math.abs(r.d))}</b>` }, { k: "r", n: "AAB reja", r: 1, f: (r) => r.r ? fmt(r.r) : "·" },
+        { k: "f", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:180px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.f)}%;background:linear-gradient(90deg,#4B3BE0,#A78BFA)"></i></div><b style="width:56px;text-align:right">${vf(r.f)}%</b></div>`, x: (r) => r.f }] })}</div>`;
     return h;
   },
   nfab() {
@@ -755,6 +836,30 @@ const SAH = {
     return h;
   },
 };
+function heroChiziq(q, reja, otg) {   // oy boshidan yig'ilgan active; punktir — rejaga teng sur'at; xira — o'tgan oy
+  const n = oyKunlari(), W = 600, H = 118, L = 4, T = 10, B = 16, mx = Math.max(reja, ...q, ...(otg || [])) * 1.06;
+  const x = (d) => L + (d - 1) / (n - 1) * (W - L - 8), y = (v) => T + (1 - v / mx) * (H - T - B), K = q.length;
+  const pts = q.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(" "), oxir = q[K - 1] || 0, kerak = Math.round(reja * K / n);
+  let g = `<line x1="${x(1)}" y1="${y(0)}" x2="${x(n)}" y2="${y(reja)}" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-dasharray="5 5"/><text x="${x(n) - 2}" y="${y(reja) - 3}" text-anchor="end" font-size="11" fill="rgba(255,255,255,.8)">reja ${fmt(reja)}</text>`;
+  if (otg && otg.length) g += `<polyline points="${otg.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>`;
+  if (K) g += `<polygon points="${x(1)},${y(0)} ${pts} ${x(K)},${y(0)}" fill="rgba(255,255,255,.16)"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="${x(K)}" cy="${y(oxir)}" r="5" fill="#fff"/><text x="${x(K) + (K > n * .8 ? -8 : 8)}" y="${y(oxir) - 8}" text-anchor="${K > n * .8 ? "end" : "start"}" font-size="12" font-weight="800" fill="#fff">${fmt(oxir)}</text>`;
+  for (const d of [1, 10, 20, n]) g += `<text x="${x(d)}" y="${H - 2}" text-anchor="${d === 1 ? "start" : d === n ? "end" : "middle"}" font-size="10" fill="rgba(255,255,255,.6)">${d}</text>`;
+  return `<div class="hgraf"><div class="between"><b class="sm">Rejaga yetish</b><span class="lg"><span>━ shu oy</span><span>┅ reja sur'ati${K ? ` (bugungacha ${fmt(kerak)})` : ""}</span>${otg ? "<span style='opacity:.6'>━ o'tgan oy</span>" : ""}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:118px;display:block">${g}</svg></div>`;
+}
+function heroUstun(tl) {   // nofaol: kunlik sof o'sish ustunlari
+  const n = oyKunlari(), W = 600, H = 96, L = 4, T = 14, B = 16, kun = {}; tl.forEach((e) => { const d = +String(e.s).slice(0, 2); if (d) kun[d] = (e.k || 0) - (e.c || 0); });
+  const v = Object.values(kun); if (!v.length) return "";
+  const mx = Math.max(5, ...v.map(Math.abs)), y0 = T + (H - T - B) / 2, s = (q) => q / mx * (H - T - B) / 2, x = (d) => L + (d - .5) / n * (W - L - 8), bw = (W - L) / n * .6, so = Math.max(...Object.keys(kun).map(Number));
+  let g = `<line x1="${L}" x2="${W - 8}" y1="${y0}" y2="${y0}" stroke="rgba(255,255,255,.3)"/>`;
+  Object.entries(kun).forEach(([d, q]) => { d = +d; const r = q >= 0 ? "#7CF0B8" : "#FF8E9B", h = Math.max(2, Math.abs(s(q)));
+    g += `<rect x="${x(d) - bw / 2}" y="${q >= 0 ? y0 - h : y0}" width="${bw}" height="${h}" rx="2.5" fill="${r}"${d === so ? ` stroke="#fff" stroke-width="1.5"` : ` opacity=".85"`}/>`;
+    if (d === so || Math.abs(q) === mx) g += `<text x="${x(d)}" y="${q >= 0 ? y0 - h - 3 : y0 + h + 10}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${q >= 0 ? "+" : "−"}${Math.abs(q)}</text>`; });
+  for (const d of [1, 10, 20, n]) g += `<text x="${x(d)}" y="${H - 2}" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.6)">${d}</text>`;
+  return `<div class="hgraf"><div class="between"><b class="sm">Kunlik sof o'sish</b><span class="lg"><span style="color:#7CF0B8">▮ o'sdi</span><span style="color:#FF8E9B">▮ kamaydi</span></span></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:96px;display:block">${g}</svg></div>`;
+}
 function heroTm(L) {
   if (!L.length) return "";
   return `<div class="htm">${L.slice().sort((a, b) => b.f - a.f).map((t) => `<div><div class="between sm"><b>${esc(t.nom)}</b><span style="opacity:.92">${t.izoh} · <b>${vf(t.f.toFixed(1))}%</b></span></div><div class="tr"><i style="width:${Math.min(100, t.f)}%"></i></div></div>`).join("")}</div>`;
@@ -858,7 +963,7 @@ function chiz() {
 }
 
 // ======================================================================= TV REJIMI
-const TV = { on: false, i: 0, t: null, BETLAR: ["bosh", "poyga", "taqqos", "yetak", "oysot", "nf", "och", "kirim", "idle"], SEK: 25 };
+const TV = { on: false, i: 0, t: null, BETLAR: ["bosh", "sotuv", "poyga", "taqqos", "yetak", "oysot", "nf", "och", "kirim", "idle"], SEK: 25 };
 function tvRejim(on) {
   TV.on = on; document.body.classList.toggle("tv", on); clearInterval(TV.t);
   if (on) { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
