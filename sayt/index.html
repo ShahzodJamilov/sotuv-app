@@ -422,6 +422,7 @@ const MENYU = [
     ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => frodHolat().kut, "r"]]],
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"]]],
   ["Texnik", [["texnik", "🔧", "Texnik ishlar"]]],
+  ["Debitor", [["debitor", "💰", "Debitor"]]],
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
@@ -930,6 +931,53 @@ const SAH = {
         { k: "tuman", n: "Tuman" }, { k: "tarif", n: "Tarif" }, { k: "holat", n: "Natija", f: (r) => `<span class="tag ${{ "to'ladi": "tg", "o'chdi": "tr", kutilmoqda: "tb", qaytdi: "tg", "vaqti o'tdi": "ty", "AAB emas": "ty" }[r.holat] || "tx"}">${esc(r.holat)}</span>` }] })}`}</div>`;
     return h;
   },
+  debitor() {
+    const Q = debQ();
+    if (Q === null) return bosBlok(`<i class="spin">⟳</i> Debitor ma'lumoti yuklanmoqda…`);
+    if (!Q.rows.length) return bosBlok("Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 SBMS yuklash → 💰 Debitor fayli)");
+    const { rows: L, yuk: Y, A, tm, J } = Q, O = Y[Y.length - 1];
+    const seg = (x) => L.filter((r) => r.seg === x).length;
+    let h = `<div class="g4">
+      ${kpi("💰", "Umumiy qarz", mln(J.jami), `${fmt(L.length)} ta qarzdor · holat ${esc(O.oxir)}`, { spark: Y.length > 1 ? spark(Y.map((y) => y.jami), "#FFC94A") : "" })}
+      ${kpi("⏰", "Muddati o'tgan", mln(J.ot), `30 kundan oshgan · umumiy qarzning ${vf(pct(J.ot, J.jami))}%`, { rang: "var(--red)", spark: Y.length > 1 ? spark(Y.map((y) => y.ot), "#FF6B7A") : "" })}
+      ${kpi("✅", "Undirildi (muddati o'tgan)", mln(J.und), `reja ${mln(J.reja)} · <b>${vf(pct(J.und, J.reja))}%</b>${J.yangi ? ` · yangi muddati o'tgan +${mln(J.yangi)}` : ""}`, { rang: "var(--green)" })}
+      ${kpi("👥", "Qarzdorlar", L.length, `B2B ${seg("B2B")} · B2G ${seg("B2G")} · B2C ${seg("B2C")}${J.yopdi ? ` · to'liq yopdi ${J.yopdi}` : ""}`)}</div>`;
+    h += `<div class="glass card"><div class="between"><div class="ttl">🎯 Reja: muddati o'tgan qarzni undirish</div><span class="xs muted">asos — ${esc(Y[0].bosh)} – ${esc(Y[0].oxir)} fayli · reja = asosdagi muddati o'tgan qarz (30 kundan oshgan)</span></div>
+      <div class="row" style="gap:14px;margin-top:12px"><div class="trk" style="flex:1;height:14px"><i style="width:${Math.min(100, pct(J.und, J.reja))}%;background:linear-gradient(90deg,#3EE08F,#7CF0B8)"></i></div><b class="num" style="font-size:22px">${vf(pct(J.und, J.reja))}%</b></div>
+      <div class="g3" style="margin-top:14px">${tm.map((t, i) => `<div><div class="between sm"><b>${esc(t.nom)}</b><span>${mln(t.und)} / ${mln(t.reja)} · <b style="color:${RANG[i % RANG.length]}">${vf(pct(t.und, t.reja))}%</b></span></div><div class="trk" style="margin-top:7px"><i style="width:${Math.min(100, pct(t.und, t.reja))}%;background:${RANG[i % RANG.length]}"></i></div></div>`).join("")}</div></div>`;
+    // dinamika + muddat bo'yicha
+    const bk = [["30 kungacha", "d30", "#8DCBFF"], ["31–60 kun", "d60", "#FFC94A"], ["61–90 kun", "d90", "#FF9A5B"], ["90 kundan ko'p", "d90p", "#FF6B7A"]].map(([n, k, r]) => [n, L.reduce((a, x) => a + x[k], 0), r]), bmx = Math.max(1, ...bk.map((x) => x[1]));
+    h += `<div class="g2"><div class="glass card"><div class="between"><div class="ttl">📉 Qarz dinamikasi</div><span class="xs muted">har bir yuklangan fayl · mln so'm</span></div>
+        ${Y.length > 1 ? chiziqGrafik([{ q: Y.map((y) => Math.round(y.jami / 1e5) / 10), x: Y.map((y) => +String(y.oxir).slice(0, 2)), r: "#FFC94A" }, { q: Y.map((y) => Math.round(y.ot / 1e5) / 10), x: Y.map((y) => +String(y.oxir).slice(0, 2)), r: "#FF6B7A" }], oyKunlari(), true)
+          : `<div class="bos" style="min-height:160px">Dinamika ikkinchi fayldan keyin chiqadi</div>`}
+        <div class="row xs" style="gap:14px;margin-top:6px"><span style="color:#FFC94A">● umumiy qarz</span><span style="color:#FF6B7A">● muddati o'tgan</span></div></div>
+      <div class="glass card"><div class="ttl">⏳ Qarz muddati bo'yicha</div>${bk.map(([n, v, r]) => `<div style="margin:12px 0"><div class="between sm"><span>${n}</span><b>${mln(v)} <span class="xs muted">(${vf(pct(v, J.jami))}%)</span></b></div><div class="trk" style="height:8px;margin-top:5px"><i style="width:${v * 100 / bmx}%;background:${r}"></i></div></div>`).join("")}
+        <div class="xs muted">muddati o'tgan = 31–60 + 61–90 + 90 kundan ko'p</div></div></div>`;
+    // tumanlar
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📍 Tumanlar bo'yicha</div>${exBtn("debTm")}</div>${jadval("debTm", { nom: "debitor_tumanlar", rows: () => tm, sort: { k: "ot", d: -1 }, cols: [
+      { k: "nom", n: "Tuman", f: (r) => `<b>${esc(r.nom)}</b>` }, { k: "n", n: "Qarzdor", r: 1 }, { k: "jami", n: "Umumiy qarz", r: 1, f: (r) => fmt(Math.round(r.jami)) },
+      { k: "ot", n: "Muddati o'tgan", r: 1, f: (r) => `<b style="color:var(--red)">${fmt(Math.round(r.ot))}</b>` }, { k: "reja", n: "Reja (asos)", r: 1, f: (r) => fmt(Math.round(r.reja)) },
+      { k: "und", n: "Undirildi", r: 1, f: (r) => `<b style="color:var(--green)">${fmt(Math.round(r.und))}</b>` },
+      { k: "f", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:160px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.f)}%;background:var(--green)"></i></div><b style="width:52px;text-align:right">${vf(r.f)}%</b></div>`, x: (r) => r.f },
+      { k: "yangi", n: "Yangi muddati o'tgan", r: 1, f: (r) => r.yangi ? `<span style="color:#FF9AA5">+${fmt(Math.round(r.yangi))}</span>` : "·", x: (r) => Math.round(r.yangi) }] })}</div>`;
+    // ro'yxat
+    const tms = tm.map((t) => t.nom), X = L.concat(Q.yopdi);
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📋 Qarzdorlar ro'yxati</div>${exBtn("debL")}</div>
+      <div class="tblbar">${qidiruv("debL", "Nomi, kod, login, telefon...")}${tanlov("dbT", "Barcha tumanlar", tms)}${tanlov("dbS", "Barcha segmentlar", ["B2B", "B2G", "B2C"])}
+        ${tanlov("dbM", "Muddat: hammasi", [["ot", "⏰ Muddati o'tgan bor"], ["90", "90 kundan ko'p"], ["und", "✅ Undirilmoqda"], ["yop", "🏁 To'liq yopdi"]])}</div>
+      ${jadval("debL", { nom: "debitorlar", sort: { k: "ot", d: -1 }, rows: () => X.filter((r) => (!F.dbT || r.tuman === F.dbT) && (!F.dbS || r.seg === F.dbS)
+          && (!F.dbM || (F.dbM === "ot" ? r.ot > 0 : F.dbM === "90" ? r.d90p > 0 : F.dbM === "und" ? r.und > 0 : r.yop))), cols: [
+        { k: "nomi", n: "Qarzdor", f: (r) => `<b>${esc(r.nomi)}</b><div class="xs muted">${esc(r.kod)}${r.login ? ` · ${esc(r.login)}` : ""}</div>`, x: (r) => r.nomi },
+        { k: "kod", n: "Kod" }, { k: "tuman", n: "Tuman" }, { k: "seg", n: "Segment" },
+        { k: "jami", n: "Umumiy qarz", r: 1, f: (r) => r.yop ? `<span class="tag tg">🏁 yopdi</span>` : fmt(Math.round(r.jami)) },
+        { k: "ot", n: "Muddati o'tgan", r: 1, f: (r) => r.ot ? `<b style="color:var(--red)">${fmt(Math.round(r.ot))}</b>` : "·" },
+        { k: "kun", n: "Kun", r: 1, f: (r) => r.yop ? "·" : `<span style="color:${r.kun > 90 ? "var(--red)" : r.kun > 30 ? "var(--yellow)" : "inherit"}">${r.kun}</span>` },
+        { k: "und", n: "Undirildi", r: 1, f: (r) => r.und ? `<b style="color:var(--green)">${fmt(Math.round(r.und))}</b>` : "·", x: (r) => Math.round(r.und) },
+        { k: "otSana", n: "Oxirgi to'lov", f: (r) => r.otSana ? `${esc(String(r.otSana).slice(0, 10))}<div class="xs muted">${fmt(Math.round(r.otSum))}</div>` : "·", x: (r) => r.otSana },
+        { k: "balH", n: "Joriy balans", r: 1, f: (r) => r.yop ? "·" : `<span style="color:${r.balH >= 0 ? "var(--green)" : "inherit"}">${fmt(Math.round(r.balH))}</span>`, x: (r) => Math.round(r.balH) },
+        { k: "holat", n: "Holat" }, { k: "tel", n: "Telefon" }, { k: "manzil", n: "Manzil", x: (r) => r.manzil, f: (r) => `<span class="xs">${esc(String(r.manzil).slice(0, 60))}</span>` }] })}</div>`;
+    return h;
+  },
   texnik() {
     const L = txQatorlar();
     if (L === null) return bosBlok(`<i class="spin">⟳</i> Texnik ishlar yuklanmoqda…`);
@@ -1075,6 +1123,43 @@ function heroUstun(tl) {   // nofaol: kunlik sof o'sish ustunlari
 function heroTm(L) {
   if (!L.length) return "";
   return `<div class="htm">${L.slice().sort((a, b) => b.f - a.f).map((t) => `<div><div class="between sm"><b>${esc(t.nom)}</b><span style="opacity:.92">${t.izoh} · <b>${vf(t.f.toFixed(1))}%</b></span></div><div class="tr"><i style="width:${Math.min(100, t.f)}%"></i></div>${t.kun ? `<div class="xs" style="opacity:.8;margin-top:3px">${t.kun}</div>` : ""}</div>`).join("")}</div>`;
+}
+// ---------------- 💰 Debitor
+let DB = { d: null, yuk: false, sana: "" };
+function mln(x) { return `${vf(Math.round((x || 0) / 1e5) / 10)} mln`; }
+function debQ() {
+  if (DB.d && DB.sana === D.sana) return DB.d;
+  if (DB.yuk) return null;
+  DB.yuk = true;
+  (async () => {
+    await 0;
+    try { const r = DEMO ? debDemo() : await api({ action: "sayt_debitor", token: TOKEN, sana: SANA || "" }); DB.d = debHisob(r.ok ? r : {}); DB.sana = D.sana; }
+    catch (e) { DB.d = debHisob({}); }
+    DB.yuk = false; if (BET === "debitor" || BET === "bosh") chiz();
+  })();
+  return null;
+}
+function debHisob(r) {   // reja = asosdagi muddati o'tgan qarz; undirildi = har qarzdor bo'yicha asosdan kamayish (yo'qolgan — to'liq yopgan)
+  const n = (v) => Number(String(v).replace(",", ".")) || 0, Y = r.yuklashlar || [];
+  const rows = (r.rows || []).map((x) => { const o = { kod: x[0], tuman: x[1], seg: x[2], login: x[3], nomi: x[4], d30: n(x[5]), d60: n(x[6]), d90: n(x[7]), d90p: n(x[8]), jami: n(x[9]), kun: n(x[10]),
+    otSana: x[11], otSum: n(x[12]), balP: n(x[13]), balH: n(x[14]), holat: x[15], tel: x[16], manzil: x[17] }; o.ot = o.d60 + o.d90 + o.d90p; return o; });
+  const A = {}; (r.asos || []).forEach((a) => { const k = a[0] + "|" + a[1], q = A[k] || (A[k] = { kod: a[0], login: a[1], tuman: a[2], seg: a[3], nomi: a[4], ot: 0, jami: 0 }); q.ot += n(a[5]); q.jami += n(a[6]); });
+  const bor = {}; rows.forEach((o) => { const k = o.kod + "|" + o.login, a = A[k]; bor[k] = 1; const ao = a ? a.ot : 0; o.und = Math.max(0, ao - o.ot); o.yangi = Math.max(0, o.ot - ao); });
+  const yopdi = Object.keys(A).filter((k) => !bor[k] && A[k].ot > 0).map((k) => { const a = A[k]; return { ...a, d30: 0, d60: 0, d90: 0, d90p: 0, jami: 0, ot: 0, kun: 0, otSana: "", otSum: 0, balH: 0, holat: "", tel: "", manzil: "", und: a.ot, yangi: 0, yop: 1 }; });
+  const tmM = {}, T = (nom) => tmM[nom] || (tmM[nom] = { nom, n: 0, jami: 0, ot: 0, reja: 0, und: 0, yangi: 0 });
+  Object.values(A).forEach((a) => (T(a.tuman).reja += a.ot));
+  rows.concat(yopdi).forEach((o) => { const t = T(o.tuman); if (!o.yop) { t.n++; t.jami += o.jami; t.ot += o.ot; } t.und += o.und; t.yangi += o.yangi; });
+  const tm = Object.values(tmM).map((t) => ({ ...t, f: t.reja ? pct(t.und, t.reja) : 0 })).sort((a, b) => b.ot - a.ot);
+  const J = tm.reduce((a, t) => { for (const k of ["jami", "ot", "reja", "und", "yangi"]) a[k] += t[k]; return a; }, { jami: 0, ot: 0, reja: 0, und: 0, yangi: 0 }); J.yopdi = yopdi.length;
+  return { rows, yuk: Y, A, tm, J, yopdi };
+}
+function debDemo() {   // namuna rejimi
+  const tm = ["Qiziltepa", "Konimex", "Navbahor"], sg = ["B2B", "B2G", "B2C"], R = [], As = [], rnd = (i) => (Math.sin(i * 77.3) + 1) / 2;
+  for (let i = 0; i < 90; i++) { const d = [rnd(i) * 3e5, rnd(i + 1) * 2e5, rnd(i + 2) * 1e5, rnd(i + 3) < .5 ? rnd(i + 4) * 2e6 : 0], j = d.reduce((a, b) => a + b, 0), ot = d[1] + d[2] + d[3];
+    const kod = String(3700000 + i); As.push([kod, "", tm[i % 3], sg[i % 3], `Tashkilot ${i + 1}`, ot * (1 + rnd(i + 5) * .6), j]);
+    if (i % 11) R.push([kod, tm[i % 3], sg[i % 3], "", `Tashkilot ${i + 1}`, ...d, j, Math.round(13 + rnd(i + 6) * 400), "10.11.2026 10:00:00", 500000, -j, -j * .9, "active", "900000004", "Navoiy viloyati"]); }
+  const J = (k) => Math.round(R.reduce((a, r) => a + r[9], 0) * k);
+  return { ok: true, yuklashlar: [{ oxir: "01.11.2026", bosh: "01.11.2026", jami: J(1.25), ot: J(.95) }, { oxir: "13.11.2026", bosh: "01.11.2026", jami: J(1.1), ot: J(.85) }, { oxir: "20.11.2026", bosh: "01.11.2026", jami: J(1), ot: J(.75) }], asos: As, rows: R };
 }
 // ---------------- 🔧 Texnik ishlar
 let TX = { rows: null, yuk: false, sana: "" };
@@ -1223,10 +1308,12 @@ function bugunKerak(U, R) {
   const nrw = D.nf && D.nf.rows; if (nrw && nrw.length) { const q = nrw.filter((r) => !r.aab).length, bo = nrw.filter((r) => r.aab && bugunSanami(r.aabSana)).length;
     if (q) L.push(["📋", "rgba(167,139,250,.2)", `${fmt(q)} ta nofaol abonent hali AAB emas`, "xodimlarga berilgan ro'yxat", "F.nfH='0';betga('nfab')",
       bugun ? fakt(bo / Math.max(1, q + bo), `bugun AAB'ga o'tdi +${fmt(bo)}`, bo ? "var(--green)" : "var(--dim)") : ""]); }
+  const DQ = debQ();
+  if (DQ && DQ.rows.length) L.push(["💰", "rgba(255,201,74,.18)", `Muddati o'tgan ${mln(DQ.J.ot)}`, `undirildi ${mln(DQ.J.und)} / ${mln(DQ.J.reja)}`, "betga('debitor')", "", "Debitor: muddati o'tgan (30 kundan oshgan) qarz"]);
   const FH = frodHolat();
   if (FH.jami) L.push(["⚠️", "rgba(255,201,74,.18)", FH.kut ? `${FH.kut} ta FROD shubhasi kutilmoqda` : "FROD shubhalari tekshirildi ✓", `jami ${FH.jami} ta shubha`, "betga('frod')",
     fakt((FH.emas + FH.frod) / FH.jami, `tekshirildi ${FH.emas + FH.frod} (${FH.emas} emas · ${FH.frod} FROD) · kutilmoqda ${FH.kut}`)]);
-  const KICH = /puli yo'q|AAB emas|FROD/, A = L.filter((x) => !KICH.test(x[2])), Kc = L.filter((x) => KICH.test(x[2]));
+  const KICH = /puli yo'q|AAB emas|FROD|Muddati o'tgan/, A = L.filter((x) => !KICH.test(x[2])), Kc = L.filter((x) => KICH.test(x[2]));
   const chip = ([ic, , b, s, bos, , tt]) => `<span class="tchip" onclick="${bos}" title="${esc(tt || s)}">${ic} ${b.replace(/ ta /, " ").replace("nofaol abonent hali ", "").replace(" FROD shubhasi kutilmoqda", " FROD kutilmoqda").replace("FROD shubhalari tekshirildi ✓", "FROD ✓")}</span>`;
   return A.map(([ic, bg, b, s, bos, fk, tt]) => `<div class="todo" onclick="${bos}"${tt ? ` title="${esc(tt)}"` : ""}><span class="kic" style="background:${bg}">${ic}</span><div class="tdm"><b class="sm">${b}</b><div class="xs muted">${s}</div>${fk || ""}</div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
     + (Kc.length ? `<div class="tchips">${Kc.map(chip).join("")}</div>` : "") || `<div class="bos" style="min-height:120px">✅ Hammasi joyida</div>`;
