@@ -626,9 +626,10 @@ const SAH = {
         ${blok("🔗", "Active", pct(act, R.jami), fmt(act), bu, prg(act), "Shu oy active bo'lgan (oldingi shartnomalar ham)")}</div>`; }
     // --- Nofaol kartasi: bugungi prirost va oy boshidan o'sish
     let nPr = "";
-    if (NT) { const sof = (NT.k || 0) - (NT.c || 0), ker = nreja && NT.a < nreja ? Math.ceil((nreja - NT.a) / nqk) : 0, tl = (N.tarix || []).filter((e) => !e.bosh);
+    const NB = NT ? nfBugun() : null;
+    if (NT) { const sof = NB ? NB.d : 0, a0 = NB ? NB.b.a : NT.a, ker = nreja && a0 < nreja ? Math.ceil((nreja - a0) / nqk) : 0, tl = (N.tarix || []).filter((e) => !e.bosh);
       const ish = (v) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v))}`, rang = (v) => v >= 0 ? "#7CF0B8" : "#FFB3BC";
-      nPr = `<div class="hmini"><div title="+${fmt(NT.k)} kirdi · −${fmt(NT.c)} chiqdi"><span>Bugun (sof)</span><b style="color:${rang(sof)}">${ish(sof)}</b><i>+${fmt(NT.k)} / −${fmt(NT.c)}</i></div>
+      nPr = `<div class="hmini"><div><span>Bugun</span><b style="color:${NB ? rang(sof) : "inherit"}">${NB ? ish(sof) : "—"}</b><i>${NB ? `${esc(NB.b.v || "")} dan beri` : "bugun yuklanmagan"}</i></div>
         <div><span>Oy boshidan</span><b style="color:${rang(OB.sof)}">${ish(OB.sof)}</b><i>${NQ && NQ.otg.sof ? (() => { const f = Math.round((NQ.shu.sof - NQ.otg.sof) * 1000 / Math.abs(NQ.otg.sof)) / 10; return `${f >= 0 ? "▲" : "▼"} ${vf(Math.abs(f))}% o'tgan oyga`; })() : `+${fmt(OB.k)} / −${fmt(OB.c)}`}</i></div>
         <div><span>Kuniga kerak</span><b>${ker ? `+${fmt(ker)}` : "✓"}</b><i>${ker ? `${nqk} kun qoldi` : nreja ? "reja bajarildi" : ""}</i></div></div>`; }
     h += `<div class="g3h">${R ? `<div class="hero" style="cursor:pointer" onclick="betga('sotuv')"><div class="between" style="gap:12px;flex-wrap:wrap">
@@ -643,6 +644,22 @@ const SAH = {
       ${nPr}${heroTm(aabPoyga())}</div>`
       : bosBlok("Nofaol: hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)")}
       <div class="glass card"><div class="between"><div class="ttl">✅ Bugun nima qilish kerak</div></div><div class="todos" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${bugunKerak(U, R)}</div></div></div>`;
+    // --- pastki qator: ⚡ bugungi sotuv · 📵 bugungi AAB o'sishi
+    const BS = (D.adm && D.adm.bugungi) || [], top = {}; BS.forEach((x) => { if (x.op) top[x.op] = (top[x.op] || 0) + 1; });
+    const T3 = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 3), med = ["🥇", "🥈", "🥉"], ba = BS.filter((x) => x.active).length;
+    const sCard = `<div class="glass card" style="cursor:pointer" onclick="betga('bugun')"><div class="between"><div class="ttl">⚡ Bugungi sotuv</div>${teg(U.bugun, U.kecha)}</div>
+      <div class="hmini"><div><span>Sotuv</span><b>${fmt(U.bugun || 0)}</b><i>kecha: ${fmt(U.kecha || 0)}</i></div>
+        <div><span>Ulandi (active)</span><b style="color:var(--green)">${fmt(D.otmish ? 0 : U.bugunUlangan || 0)}</b><i>bugun active bo'lgan</i></div>
+        <div><span>Bugungi sotuvlardan</span><b style="font-size:20px"><span style="color:var(--green)">${fmt(ba)}</span> <span style="opacity:.5">/</span> <span style="color:var(--yellow)">${fmt(BS.length - ba)}</span></b><i>active / idle</i></div></div>
+      ${miniUstun((U.kunlik || []).slice(0, K), "#2FA8FF")}
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">${T3.length ? T3.map(([n, c], i) => `<span class="row" style="gap:6px">${med[i]} ${avatar(n)}<b class="sm">${esc(n)}</b> <span class="tag tg">${c}</span></span>`).join("") : `<span class="xs muted">bugun hali sotuv yo'q</span>`}</div></div>`;
+    const aCard = NT ? `<div class="glass card" style="cursor:pointer" onclick="betga('nf')"><div class="between"><div class="ttl">📵 Bugungi AAB o'sishi</div>${NB ? `<span class="xs muted">${NB.L.length} ta yuklash</span>` : ""}</div>
+      ${NB ? `<div class="row" style="gap:14px;align-items:baseline;margin-top:8px"><b class="num" style="font-size:40px;color:${NB.d >= 0 ? "var(--green)" : "var(--red)"}">${NB.d >= 0 ? "+" : "−"}${fmt(Math.abs(NB.d))}</b><span class="sm muted">${esc(NB.b.v || "")} dagi ${fmt(NB.b.a)} dan → hozir ${fmt(NB.o.a)}</span></div>
+        <div class="tchips" style="margin-top:8px"><span class="tchip">🌅 ${esc(NB.b.v || "")} · ${fmt(NB.b.a)}</span>${NB.L.slice(1).map((e, i) => { const d = e.a - NB.L[i].a; return `<span class="tchip">→ ${esc(e.v || "")} <b style="color:${d >= 0 ? "var(--green)" : "var(--red)"}">${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}</b></span>`; }).join("")}</div>
+        ${zinapoya(NB.L)}
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${Object.entries(NB.td).sort((a, b) => b[1] - a[1]).map(([t, d]) => `<span class="tag" style="background:rgba(255,255,255,.06)">${esc(t)} <b style="color:${d >= 0 ? "var(--green)" : "var(--red)"}">${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}</b></span>`).join("")}</div>`
+      : `<div class="bos" style="min-height:160px">Bugun hali tekshirish fayli yuklanmagan</div>`}</div>` : "";
+    h += `<div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${sCard}${aCard}</div>`;
     return h;
   },
   sotuv() {
@@ -1127,6 +1144,27 @@ function nfTekshiruvlar() {   // har bir yuklash; d — oldingi yuklashga nisbat
     return { ...e, n: i, d: p ? e.a - p.a : null, td }; });
   return L;
 }
+function nfBugun() {   // bugungi yuklashlar: ertalabki (birinchi) yuklashga nisbatan o'sish
+  const L = nfTekshiruvlar().filter((e) => bugunSanami(e.s)); if (!L.length) return null;
+  const b = L[0], o = L[L.length - 1], td = {}; for (const t in o.t || {}) td[t] = (o.t[t] || 0) - ((b.t || {})[t] || 0);
+  return { L, b, o, d: o.a - b.a, td };
+}
+function miniUstun(q, rang) {   // oy bo'yicha kunlik kichik ustunlar
+  const n = oyKunlari(), W = 600, H = 84, mx = Math.max(1, ...q), { k: K } = sanaQ(), bw = W / n * .64;
+  let g = ""; q.forEach((v, i) => { const h = Math.max(v ? 3 : 1, v / mx * (H - 16)); g += `<rect x="${(i + .18) * W / n}" y="${H - 14 - h}" width="${bw}" height="${h}" rx="2" fill="${rang}" opacity="${i + 1 === K ? 1 : .55}"/>`;
+    if (i + 1 === K || v === mx) g += `<text x="${(i + .5) * W / n}" y="${H - 17 - h}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${v}</text>`; });
+  for (const d of [1, 10, 20, n]) g += `<text x="${(d - .5) * W / n}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#6E86AD">${d}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:84px;display:block;margin-top:10px">${g}</svg>`;
+}
+function zinapoya(L) {   // bugungi yuklashlar bo'yicha AAB zinapoyasi
+  if (L.length < 2) return "";
+  const W = 600, H = 84, m = (e) => { const q = String(e.v || "0:0").split(":"); return +q[0] * 60 + +q[1]; }, x0 = Math.min(...L.map(m)), x1 = Math.max(x0 + 60, ...L.map(m));
+  const a0 = Math.min(...L.map((e) => e.a)), a1 = Math.max(a0 + 5, ...L.map((e) => e.a)), X = (e) => 14 + (m(e) - x0) / (x1 - x0) * (W - 60), Y = (v) => 10 + (1 - (v - a0) / (a1 - a0)) * (H - 30);
+  let pts = `${X(L[0])},${Y(L[0].a)}`; for (let i = 1; i < L.length; i++) pts += ` ${X(L[i])},${Y(L[i - 1].a)} ${X(L[i])},${Y(L[i].a)}`;
+  let g = `<polyline points="${pts}" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linejoin="round"/>`;
+  L.forEach((e, i) => { g += `<circle cx="${X(e)}" cy="${Y(e.a)}" r="4" fill="${i ? (e.a >= L[i - 1].a ? "#7CF0B8" : "#FF8E9B") : "#fff"}"/><text x="${X(e)}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#6E86AD">${esc(e.v || "")}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:84px;display:block;margin-top:10px">${g}</svg>`;
+}
 function nfOyBosh() {
   const t = ((D.nf && D.nf.tarix) || []).slice().sort((a, b) => (+String(a.s).slice(0, 2) || 0) - (+String(b.s).slice(0, 2) || 0)), bosh = t.find((e) => e.bosh) || null, L = t[t.length - 1];
   let k = 0, c = 0; t.forEach((e) => { if (!e.bosh) { k += e.k || 0; c += e.c || 0; } });
@@ -1173,9 +1211,9 @@ function bugunKerak(U, R) {
       bugun ? fakt(bu / ker, `ulandi ${fmt(bu)} / ${fmt(ker)}${ib !== undefined ? ` · shundan idle'dan ${fmt(ib)}` : ""}`) : "",
       "Kerak — active reja: (oylik reja − kun boshidagi active, shu oy active bo'lganlar) ÷ qolgan ish kunlari. Fakt — bugun active bo'lganlar (idle'dan ulanganlar va bugun sotilib ulanganlar)"]); }
   const NT = nfOxirgi(), nr = D.nf && D.nf.reja;
-  if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), bug = bugunSanami(NT.s), sof = bug ? (NT.k || 0) - (NT.c || 0) : 0, a0 = NT.a - sof, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
+  if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), NB = nfBugun(), bug = !!NB, sof = NB ? NB.d : 0, a0 = NB ? NB.b.a : NT.a, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
     if (a0 < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(ker)} AAB kerak`, `AAB rejasigacha ${fmt(Math.max(0, nr - NT.a))} qoldi`, "betga('nf')",
-      bugun ? (bug ? fakt(sof / ker, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} / +${fmt(ker)}`) : izoh("bugungi tekshiruv hali yuklanmagan")) : ""]); }
+      bugun ? (bug ? fakt(sof / ker, `ertalabdan ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} / +${fmt(ker)}`) : izoh("bugungi tekshiruv hali yuklanmagan")) : ""]); }
   if (U.puliYoq) { const P = D.pyFakt;
     L.push(["❌", "rgba(255,107,122,.18)", `${fmt(U.puliYoq)} ta puli yo'q`, "to'lovni eslating", "F.idP='1';betga('idle')",
       !bugun ? "" : P && P.bosh ? fakt(P.toladi / P.bosh, `kun boshidagi ${fmt(P.bosh)} tadan ${fmt(P.toladi)} to'ladi${P.active ? ` (${fmt(P.active)} active)` : ""}`, P.toladi ? "var(--green)" : "var(--dim)") : izoh("fakt ertadan (kun boshi ro'yxati kerak)")]); }
