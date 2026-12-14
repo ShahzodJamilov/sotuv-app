@@ -324,18 +324,21 @@ async function chiqish() {
 function confirmChiq() { return DEMO || window.confirm("Saytdan chiqasizmi?"); }
 
 // ======================================================================= MA'LUMOT
-let ESKI_BUGUNGI = null;
+let ESKI_BUGUNGI = null, ESKI_XOM = "";
 async function yukla(birinchi) {
   if (!TOKEN && !DEMO) return kirishKor();
   if (!D && !SANA && !DEMO) {   // oxirgi ko'rilgan ma'lumot — sayt bir zumda ochiladi, yangisi orqada yuklanadi
     try { const k = JSON.parse(ls.ol("sayt_d") || "null"); if (k && k.ok) { D = k; $("kirish").classList.add("hidden"); $("app").classList.remove("hidden"); karkas(); chiz();
       $("jonli").innerHTML = `<i class="spin">⟳</i> Yangilanmoqda… (${esc(D.vaqt || "")} holati)`; } } catch (e) {}
   }
-  if (D && !birinchi) $("sahifa").classList.add("yuk");
+  if (D && !birinchi) { const j = $("jonli"); if (j) j.innerHTML = `<i class="spin">⟳</i> Yangilanmoqda…`; }   // orqa fonda — sahifa xiralashmaydi
   try {
     const r = DEMO ? demoSayt(SANA) : await api({ action: "sayt", token: TOKEN, sana: SANA });
     $("sahifa").classList.remove("yuk");
     if (!r.ok) { if (r.xato === "sessiya") { TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); return kirishKor("Sessiya tugagan yoki ruxsat bekor qilingan. Qaytadan kiring."); } throw new Error(r.error); }
+    const xom = JSON.stringify(r);
+    if (D && !birinchi && xom === ESKI_XOM) { $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(r.vaqt || "")}`; return; }   // o'zgarish yo'q — qayta chizilmaydi
+    ESKI_XOM = xom;
     const eski = D; D = r;
     if (eski && eski.nf && eski.nf.rows && eski.sana === D.sana && D.nf) { D.nf.rows = eski.nf.rows; D.nf.bor = eski.nf.bor; }
     if (!D.otmish && !DEMO) { try { const c = Object.assign({}, D, { nf: Object.assign({}, D.nf, { rows: undefined }) }); ls.yoz("sayt_d", JSON.stringify(c)); } catch (e) {} }
@@ -344,7 +347,11 @@ async function yukla(birinchi) {
       ESKI_BUGUNGI = n; }
     $("kirish").classList.add("hidden"); $("app").classList.remove("hidden");
     if (!eski || eski.sana !== D.sana) { OCH = { kun: 0, rows: null }; KIR = { kun: 0, rows: null }; }
-    karkas(); chiz();
+    if (eski && !birinchi) {   // orqa fondagi yangilanish: joy (scroll), qidiruv maydoni va kursor saqlanadi
+      const y = window.scrollY, f = document.activeElement, fq = f && f.classList && f.classList.contains("search") ? [f.getAttribute("oninput"), f.selectionStart] : null;
+      karkas(); chiz(); window.scrollTo(0, y);
+      if (fq) { const e = [...document.querySelectorAll(".search")].find((x) => x.getAttribute("oninput") === fq[0]); if (e) { e.focus(); try { e.setSelectionRange(fq[1], fq[1]); } catch (er) {} } }
+    } else { karkas(); chiz(); }
     $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(D.vaqt || "")}`;
   } catch (e) {
     $("sahifa").classList.remove("yuk");
@@ -413,7 +420,7 @@ const TBL = {};
 let ASOSIY = null;
 function jadval(id, o) {  // o: {cols:[{k,n,r,f,s,x}], rows:()=>[], nom, n}
   const eski = TBL[id];
-  TBL[id] = Object.assign({ q: eski ? eski.q : "", sort: eski ? eski.sort : o.sort || null, n: 100 }, o);
+  TBL[id] = Object.assign({ q: eski ? eski.q : "", sort: eski ? eski.sort : o.sort || null, n: eski ? eski.n : 100 }, o);
   if (!ASOSIY) ASOSIY = id;
   return `<div id="t-${id}"></div>`;
 }
