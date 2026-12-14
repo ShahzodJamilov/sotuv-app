@@ -620,7 +620,8 @@ const SAH = {
         <div class="sm" style="opacity:.92">${nreja ? (NT.a < nreja ? `Qolgan <b>${fmt(nreja - NT.a)}</b> · ${nqk} kun qoldi` : "<b>Reja bajarildi! 🎉</b>") : `AB'da ${fmt(NT.j)} abonent`}</div></div>${halqa(pct(NT.a, nreja || NT.j), 128, 12)}</div>
       <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px">
         ${NQ && NQ.otg.a ? `<span class="htag">${(() => { const f = Math.round((NQ.shu.a - NQ.otg.a) * 1000 / NQ.otg.a) / 10; return `${f >= 0 ? "▲" : "▼"} ${vf(Math.abs(f))}% o'tgan oyga`; })()}</span>` : ""}
-        ${nreja && NT.a < nreja ? `<span class="htag">🎯 kuniga +${fmt(Math.ceil((nreja - NT.a) / nqk))} AAB kerak</span>` : ""}<span class="htag">🕒 ${esc(NT.s)}</span></div>${nPr}${heroTm(aabPoyga())}</div>`
+        ${nreja && NT.a < nreja ? `<span class="htag">🎯 kuniga +${fmt(Math.ceil((nreja - NT.a) / nqk))} AAB kerak</span>` : ""}${(() => { const tk = nfTekshiruvlar(), o = tk[tk.length - 1];
+          return o && o.d !== null ? `<span class="htag" style="background:${o.d >= 0 ? "rgba(62,224,143,.28)" : "rgba(255,107,122,.3)"}">oxirgi yuklash: ${o.d > 0 ? "▲ +" : o.d < 0 ? "🔻 −" : ""}${fmt(Math.abs(o.d))} (${esc(String(o.s).slice(0, 5))} ${esc(o.v || "")})</span>` : `<span class="htag">🕒 ${esc(NT.s)}</span>`; })()}</div>${nPr}${heroTm(aabPoyga())}</div>`
       : bosBlok("Nofaol: hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)")}
       <div class="glass card"><div class="between"><div class="ttl">✅ Bugun nima qilish kerak</div></div><div class="todos" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${bugunKerak(U, R)}</div></div></div>`;
     h += `<div class="g4">
@@ -785,6 +786,16 @@ const SAH = {
       h += `<div class="glass card"><div class="between"><div class="ttl">Xodimlarga berilgan ro'yxat</div><span class="tag tv">AAB ${fmt(rows.filter((r) => r.aab).length)} / ${fmt(rows.length)}</span></div>
         <div class="g3" style="margin-top:12px">${Object.values(g).map((o, i) => `<div><div class="between sm"><b>${esc(o.nom)}</b><span>${fmt(o.a)} / ${fmt(o.n)} · <b>${vf(pct(o.a, o.n))}%</b></span></div><div class="trk" style="margin-top:7px"><i style="width:${pct(o.a, o.n)}%;background:${RANG[i % RANG.length]}"></i></div></div>`).join("")}</div>
         <div style="margin-top:12px"><button class="ctl" onclick="betga('nfab')">📋 Abonentlar ro'yxati →</button></div></div>`; }
+    const TK = nfTekshiruvlar();
+    if (TK.length) { const tms = [...new Set(TK.flatMap((e) => Object.keys(e.t || {})))].filter((t) => t !== "Boshqa").sort();
+      const ish = (x) => x === null ? "·" : `<b style="color:${x > 0 ? "var(--green)" : x < 0 ? "var(--red)" : "var(--dim)"}">${x > 0 ? "▲ +" : x < 0 ? "🔻 −" : ""}${fmt(Math.abs(x))}</b>`;
+      h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🔍 Tekshiruvlar tarixi</div><div class="xs muted">har bir yuklangan tekshirish fayli — oldingi yuklashga nisbatan AAB qancha o'zgargani</div></div>${exBtn("nfTk")}</div>
+      ${jadval("nfTk", { nom: "tekshiruvlar_tarixi", sort: { k: "n", d: -1 }, rows: () => TK.slice().reverse(), cols: [
+        { k: "n", n: "Yuklangan", f: (r) => `<b>${esc(String(r.s).slice(0, 5))}</b> <span class="muted">${esc(r.v || "")}</span>`, x: (r) => `${r.s} ${r.v || ""}` },
+        { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` },
+        { k: "d", n: "Oldingisiga nisbatan", r: 1, f: (r) => ish(r.d) },
+        { k: "k", n: "Kirdi", r: 1, f: (r) => `<span style="color:var(--green)">+${fmt(r.k)}</span>` }, { k: "c", n: "Chiqdi", r: 1, f: (r) => `<span style="color:var(--red)">−${fmt(r.c)}</span>` },
+        ...tms.map((t) => ({ k: "tm_" + t, n: t, r: 1, f: (r) => ish(r.td[t] === undefined ? null : r.td[t]), x: (r) => r.td[t] === undefined ? "" : r.td[t] }))] })}</div>`; }
     if (T && T.t) h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha · AAB</div><div class="xs muted">ustun nomini bosing — saralanadi</div></div>${exBtn("tmAab")}</div>
       ${jadval("tmAab", { nom: "tumanlar_aab", sort: { k: "f", d: -1 }, rows: () => Object.keys(T.t).map((t) => { const q = T.t[t]; return { nom: t, a: q[0], j: q[1], k: q[2] || 0, c: q[3] || 0, d: (q[2] || 0) - (q[3] || 0), r: rT[t] || 0, f: rT[t] ? pct(q[0], rT[t]) : pct(q[0], q[1]) }; }), cols: [
         { k: "nom", n: "Tuman", f: (r) => `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` }, { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` }, { k: "j", n: "AB'da jami", r: 1, f: (r) => fmt(r.j) },
@@ -879,6 +890,12 @@ function heroUstun(tl) {   // nofaol: kunlik sof o'sish ustunlari
 function heroTm(L) {
   if (!L.length) return "";
   return `<div class="htm">${L.slice().sort((a, b) => b.f - a.f).map((t) => `<div><div class="between sm"><b>${esc(t.nom)}</b><span style="opacity:.92">${t.izoh} · <b>${vf(t.f.toFixed(1))}%</b></span></div><div class="tr"><i style="width:${Math.min(100, t.f)}%"></i></div></div>`).join("")}</div>`;
+}
+function nfTekshiruvlar() {   // har bir yuklash; d — oldingi yuklashga nisbatan AAB farqi, td — tumanlar bo'yicha
+  const L = ((D.nf && D.nf.tekshiruvlar) || []).map((e, i, a) => { const p = i ? a[i - 1] : null, td = {};
+    for (const t in e.t || {}) td[t] = p && p.t && p.t[t] !== undefined ? e.t[t] - p.t[t] : null;
+    return { ...e, n: i, d: p ? e.a - p.a : null, td }; });
+  return L;
 }
 function nfOyBosh() {
   const t = ((D.nf && D.nf.tarix) || []).slice().sort((a, b) => (+String(a.s).slice(0, 2) || 0) - (+String(b.s).slice(0, 2) || 0)), bosh = t.find((e) => e.bosh) || null, L = t[t.length - 1];
