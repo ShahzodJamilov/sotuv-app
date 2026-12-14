@@ -1073,7 +1073,7 @@ function txQatorlar() {
         return { tur: x[0], tuman: x[1], ki: x[2], ochS: x[3], yopS: x[4], kun: y ? y.getDate() : 0, soat: o && y ? (y - o) / 36e5 : -1, kech: !!(y && m && y > m),
           ijro: String(x[6] || "").split(";").filter(Boolean), tex: x[7], murojaat: x[8], natija: x[9] }; });
       TX.rows.forEach((r, i) => { const x = r2[i], t = String(x[10] || ""), a = String(x[11] || "");
-        r.takror = /^\d+$/.test(t) || t === "kro"; r.qisman = !r.takror && !!t && t !== "0"; r.aslKI = /^\d+$/.test(t) ? t : "";
+        r.takror = /^\d{5,}$/.test(t) || t === "kro"; r.qisman = !r.takror && !!t && t !== "0"; r.aslKI = /^\d{5,}$/.test(t) ? t : "";
         r.aslTop = !!a; r.aybdor = a ? a.split(";").filter(Boolean) : r.ijro; r.aslYop = x[12] || "";
         const ay = txSana(r.aslYop), oc = txSana(r.ochS); r.oraliq = ay && oc ? (oc - ay) / 36e5 : -1; });
       TX.sana = D.sana; }
