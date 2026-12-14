@@ -918,13 +918,17 @@ function bugunKerak(U, R) {
   const fakt = (f, matn, r) => `${bar(f, r || rang(f))}<span style="color:${r || rang(f)}">${matn}</span></div>`;
   const izoh = (matn) => `<div class="fk"><span class="muted" style="font-weight:600">${matn}</span></div>`;
   if (R && (R.qolgan > 0 || R.bugun)) { const bt = R.bugun || 0, ker = Math.max(1, Math.ceil(((R.qolgan || 0) + bt) / qk));
-    L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta active kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('sotuv')", bugun ? fakt(bt / ker, `fakt ${fmt(bt)} / ${fmt(ker)}`) : ""]); }
+    L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta active kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('sotuv')", bugun ? fakt(bt / ker, `rejaga qo'shildi ${fmt(bt)} / ${fmt(ker)}`) : "",
+      "Fakt — bugun rejaga qo'shilganlar: bugungi yangi sotuvlar (active yoki puli bor idle) va idle'dan active/puli bor bo'lganlar"]); }
   const NT = nfOxirgi(), nr = D.nf && D.nf.reja;
   if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), bug = bugunSanami(NT.s), sof = bug ? (NT.k || 0) - (NT.c || 0) : 0, a0 = NT.a - sof, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
     if (a0 < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(ker)} AAB kerak`, `AAB rejasigacha ${fmt(Math.max(0, nr - NT.a))} qoldi`, "betga('nf')",
       bugun ? (bug ? fakt(sof / ker, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} / +${fmt(ker)}`) : izoh("bugungi tekshiruv hali yuklanmagan")) : ""]); }
-  if (U.idle - U.puliYoq > 0) { const bu = U.bugunUlangan || 0;
-    L.push(["💰", "rgba(62,224,143,.18)", `${fmt(U.idle - U.puliYoq)} ta puli bor idle`, "faollashtirilsa — darhol rejaga", "F.idP='0';betga('idle')", bugun ? fakt(bu / Math.max(1, U.idle - U.puliYoq + bu), `bugun faollashdi +${fmt(bu)}`, "var(--green)") : ""]); }
+  if (U.idle - U.puliYoq > 0) { const pb = D.pyFakt && D.pyFakt.pb, ib = U.idledanBugun;
+    L.push(["💰", "rgba(62,224,143,.18)", `${fmt(U.idle - U.puliYoq)} ta puli bor idle`, "faollashtirilsa — darhol rejaga", "F.idP='0';betga('idle')",
+      !bugun ? "" : pb && pb.bosh ? fakt(pb.active / pb.bosh, `kun boshidagi ${fmt(pb.bosh)} tadan ${fmt(pb.active)} tasi active bo'ldi`, pb.active ? "var(--green)" : "var(--dim)")
+        : ib !== undefined ? fakt(ib / Math.max(1, U.idle - U.puliYoq + ib), `idle'dan bugun active bo'ldi +${fmt(ib)}`, ib ? "var(--green)" : "var(--dim)") : "",
+      "Fakt — shartnomasi bugundan oldin tuzilgan (kecha idle bo'lgan) va bugun active bo'lgan abonentlar"]); }
   if (U.puliYoq) { const P = D.pyFakt;
     L.push(["❌", "rgba(255,107,122,.18)", `${fmt(U.puliYoq)} ta puli yo'q`, "to'lovni eslating", "F.idP='1';betga('idle')",
       !bugun ? "" : P && P.bosh ? fakt(P.toladi / P.bosh, `kun boshidagi ${fmt(P.bosh)} tadan ${fmt(P.toladi)} to'ladi${P.active ? ` (${fmt(P.active)} active)` : ""}`, P.toladi ? "var(--green)" : "var(--dim)") : izoh("fakt ertadan (kun boshi ro'yxati kerak)")]); }
@@ -937,7 +941,7 @@ function bugunKerak(U, R) {
   const FH = frodHolat();
   if (FH.jami) L.push(["⚠️", "rgba(255,201,74,.18)", FH.kut ? `${FH.kut} ta FROD shubhasi kutilmoqda` : "FROD shubhalari tekshirildi ✓", `jami ${FH.jami} ta shubha`, "betga('frod')",
     fakt((FH.emas + FH.frod) / FH.jami, `tekshirildi ${FH.emas + FH.frod} (${FH.emas} emas · ${FH.frod} FROD) · kutilmoqda ${FH.kut}`)]);
-  return L.map(([ic, bg, b, s, bos, fk]) => `<div class="todo" onclick="${bos}"><span class="kic" style="background:${bg}">${ic}</span><div class="tdm"><b class="sm">${b}</b><div class="xs muted">${s}</div>${fk || ""}</div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
+  return L.map(([ic, bg, b, s, bos, fk, tt]) => `<div class="todo" onclick="${bos}"${tt ? ` title="${esc(tt)}"` : ""}><span class="kic" style="background:${bg}">${ic}</span><div class="tdm"><b class="sm">${b}</b><div class="xs muted">${s}</div>${fk || ""}</div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
     || `<div class="bos" style="min-height:120px">✅ Hammasi joyida</div>`;
 }
 const FRQL = {};   // shu sessiyada saytdan bosilgan FROD qarorlari (server keshi yangilanguncha)
