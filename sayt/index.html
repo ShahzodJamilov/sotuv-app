@@ -682,17 +682,44 @@ const SAH = {
         { k: "hol", n: "Holat", f: (r) => ({ a: `<span class="tag tg">active</span>`, p: `<span class="tag ty">💰 puli bor</span>`, y: `<span class="tag tr">❌ puli yo'q</span>`, d: `<span class="tag tx">deaktiv</span>` }[r.hol]), x: (r) => ({ a: "active", p: "puli bor", y: "puli yo'q", d: "deaktiv" }[r.hol]) }] })}</div>`;
     return h;
   },
-  yetak() {
-    const L = (D.adm && D.adm.reyting) || [];
-    if (!L.length) return bosBlok("Reyting hali yo'q");
-    const tm = [...new Set(L.map((o) => o.tuman))].sort();
-    return `<div class="glass card"><div class="ttl">🏆 Oy yetakchilari</div>${podium(L)}</div>
-      <div class="glass card"><div class="tblbar">${qidiruv("yetak", "Xodim ismi...")}${tanlov("ytT", "Barcha tumanlar", tm)}${exBtn("yetak")}</div>
-      ${jadval("yetak", { nom: "yetakchilar", rows: () => L.map((o, i) => ({ ...o, o: i + 1 })).filter((o) => !F.ytT || o.tuman === F.ytT), cols: [
+  yetak() {   // TV kabi: jami hissa = rejaga kirgan sotuv + nofaol ro'yxatdan AAB'ga o'tkazgan
+    const S = D.oysot, { k: K } = sanaQ();
+    if (!S || S.xato || !S.rows) return bosBlok("Ma'lumot yuklanmoqda…");
+    const tq = new Set((S.tashqari || []).map((t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim()));
+    const rj = (r) => (r[4] === "a" || r[4] === "p") && !tq.has(String(r[3] || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const kalit = (nom) => String(nom || "").toLowerCase().replace(/[ʻʼ’‘`´]/g, "'").replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
+    const qisqa = (x) => String(x).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
+    const m = {}, ol = (nom, tuman) => { const k = kalit(nom); return m[k] || (m[k] = { nom: qisqa(nom), tuman: tuman || "", s: 0, rj: 0, b: 0, py: 0, nb: 0, na: 0, nbg: 0 }); };
+    S.rows.forEach((r) => { if (r[4] === "d") return; const o = ol(r[2], r[1]); o.s++; if (rj(r)) o.rj++; if (r[0] === K) o.b++; if (r[4] === "y") o.py++; });
+    const NR = nfOxirgi() ? nfQatorlar() : [];
+    (NR || []).forEach((x) => { if (!x.xodim || x.xodim === "—") return; const o = ol(x.xodim, x.tuman); o.nb++; if (x.aab) { o.na++; if (bugunSanami(x.aabSana)) o.nbg++; } if (!o.tuman) o.tuman = x.tuman; });
+    let L = Object.values(m).map((o) => ({ ...o, h: o.rj + o.na, f: o.nb ? pct(o.na, o.nb) : 0 }));
+    const tms = [...new Set(L.map((o) => o.tuman).filter(Boolean))].sort();
+    if (F.ytT) L = L.filter((o) => o.tuman === F.ytT);
+    L.sort((a, b) => b.h - a.h || b.rj - a.rj || b.na - a.na || (a.nom < b.nom ? -1 : 1));
+    const eng = (f) => L.slice().sort((a, b) => f(b) - f(a))[0], g = L[0], sv = eng((o) => o.rj), nf = eng((o) => o.na), R = YTR;
+    if (R === "s") L.sort((a, b) => b.rj - a.rj || b.s - a.s || (a.nom < b.nom ? -1 : 1));
+    if (R === "n") { L = L.filter((o) => o.nb); L.sort((a, b) => b.na - a.na || b.nb - a.nb || (a.nom < b.nom ? -1 : 1)); }
+    L = L.map((o, i) => ({ ...o, o: i + 1 }));
+    const kat = (lbl, o, v, iz, rang, r) => `<div class="glass card kpi" onclick="ytRejim('${r}')" style="cursor:pointer;${R === r ? `border:2px solid ${rang};box-shadow:0 0 24px ${rang}44` : ""}">
+      <div class="xs muted" style="font-weight:700">${lbl}${R === r && r !== "u" ? " · bosing — umumiy" : ""}</div>
+      <div class="row" style="gap:12px;margin-top:10px">${o ? avatar(o.nom, 46) : ""}<div style="min-width:0"><b style="font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o ? esc(o.nom) : "—"}</b>
+        <span class="sm"><b style="font-size:22px;color:${rang}">${o ? fmt(v(o)) : ""}</b> <span class="muted">${o ? iz : ""}${o && o.tuman ? ` · ${esc(o.tuman)}` : ""}</span></span></div></div></div>`;
+    const pod = L.slice(0, 3).map((o) => ({ nom: o.nom, son: R === "s" ? o.rj : R === "n" ? o.na : o.h }));
+    const UST = {
+      s: { k: "s", n: "Sotuv", r: 1 }, rj: { k: "rj", n: "Rejaga", r: 1, f: (o) => `<b style="color:var(--green)">${fmt(o.rj)}</b>` },
+      b: { k: "b", n: "Bugun", r: 1, f: (o) => o.b ? `<span class="tag tg">+${o.b}</span>` : "·" }, py: { k: "py", n: "❌ Puli yo'q", r: 1, f: (o) => o.py ? `<b style="color:var(--red)">${o.py}</b>` : "·" },
+      nb: { k: "nb", n: "Nofaol berilgan", r: 1, f: (o) => o.nb ? fmt(o.nb) : "·" }, na: { k: "na", n: "AAB'ga o'tkazgan", r: 1, f: (o) => o.na ? `<b style="color:#A78BFA">${fmt(o.na)}</b>` : "·" },
+      nbg: { k: "nbg", n: "Bugun AAB", r: 1, f: (o) => o.nbg ? `<span class="tag" style="background:rgba(167,139,250,.2);color:#C4B5FD">+${o.nbg}</span>` : "·" },
+      f: { k: "f", n: "%", r: 1, f: (o) => o.nb ? `${vf(o.f)}%` : "" }, h: { k: "h", n: "Jami hissa", r: 1, f: (o) => `<b style="color:var(--yellow);font-size:16px">${fmt(o.h)}</b>` } };
+    const kols = R === "s" ? ["s", "rj", "b", "py"] : R === "n" ? ["nb", "na", "f", "nbg"] : ["s", "rj", "b", "nb", "na", "f", "h"];
+    return `<div class="g3">${kat("🥇 Umumiy yetakchi", g, (o) => o.h, "jami hissa", "#FFC94A", "u")}${kat("📈 Sotuv bo'yicha 1-o'rin", sv, (o) => o.rj, "rejaga kirgan sotuv", "#3EE08F", "s")}${kat("📵 Nofaol bo'yicha 1-o'rin", nf, (o) => o.na, "AAB'ga o'tkazgan", "#A78BFA", "n")}</div>
+      <div class="glass card"><div class="between"><div class="ttl">🏆 ${R === "s" ? "Sotuv yetakchilari" : R === "n" ? "Nofaol yetakchilari" : "Oy yetakchilari"}</div><span class="xs muted">${R === "n" ? "xodimlarga berilgan nofaol ro'yxatdan AAB'ga o'tkazganlar" : R === "s" ? "rejaga kirgan sotuv" : "jami hissa = rejaga kirgan sotuv + nofaol ro'yxatdan AAB'ga o'tkazgan"}</span></div>${podium(pod)}</div>
+      <div class="glass card"><div class="tblbar">${qidiruv("yetak", "Xodim ismi...")}${tanlov("ytT", "Barcha tumanlar", tms)}${exBtn("yetak")}</div>
+      ${NR === null ? `<div class="xs muted" style="margin:6px 0"><i class="spin">⟳</i> nofaol ro'yxat yuklanmoqda…</div>` : ""}
+      ${jadval("yetak", { nom: R === "n" ? "nofaol_yetakchilar" : R === "s" ? "sotuv_yetakchilar" : "oy_yetakchilari", rows: () => L, cols: [
         { k: "o", n: "#", r: 1, f: (r) => `<b style="color:${r.o <= 3 ? ["#FFC94A", "#C9D6E8", "#E39A5B"][r.o - 1] : "var(--dim)"}">${r.o}</b>` },
-        { k: "nom", n: "Xodim", f: (r) => `${avatar(r.nom)}<b>${esc(r.nom)}</b>` }, { k: "tuman", n: "Tuman" }, { k: "son", n: "Sotuv", r: 1, f: (r) => `<b>${fmt(r.son)}</b>` },
-        { k: "active", n: "Active", r: 1, f: (r) => `<span style="color:var(--green)">${fmt(r.active)}</span>` }, { k: "idle", n: "Idle", r: 1, f: (r) => `<span style="color:var(--yellow)">${fmt(r.idle)}</span>` },
-        { k: "puliYoq", n: "Puli yo'q", r: 1, f: (r) => r.puliYoq ? `<span style="color:var(--red)">${fmt(r.puliYoq)}</span>` : "·" }, { k: "bugun", n: "Bugun", r: 1, f: (r) => r.bugun ? `<span class="tag tg">+${r.bugun}</span>` : "·" }] })}</div>`;
+        { k: "nom", n: "Xodim", f: (r) => `${avatar(r.nom)}<b>${esc(r.nom)}</b>` }, { k: "tuman", n: "Tuman" }, ...kols.map((k) => UST[k])] })}</div>`;
   },
   idle() {
     const L = (D.adm && D.adm.idlelar) || [], tv = D.tvidle || {}, faol = tv.faol || [];
@@ -994,12 +1021,13 @@ async function frodQaror(login, holat) {
     xabar(holat === "frod" ? "🚫 FROD deb belgilandi" : holat ? "✅ FROD emas deb belgilandi (AB Izoh'ga yozildi)" : "Qaror bekor qilindi"); }
   catch (e) { if (eski) FRQL[lg] = eski; else delete FRQL[lg]; chiz(); xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
-let NFYUK = false;
+let NFYUK = false, YTR = "u";   // YTR: yetakchilar rejimi — u umumiy, s sotuv, n nofaol
+function ytRejim(r) { YTR = YTR === r ? "u" : r; if (TBL.yetak) TBL.yetak.sort = null; chiz(); }
 async function nfYukla() {
   if (NFYUK || !D || (D.nf && D.nf.rows)) return; NFYUK = true;
   try { const r = DEMO ? { ok: true, bor: true, rows: [] } : await api({ action: "sayt_nf", token: TOKEN, sana: SANA });
     if (r.ok && D.nf) { D.nf.rows = r.rows || []; D.nf.bor = r.bor; } else if (r.xato === "sessiya") return yukla(true); }
-  catch (e) {} NFYUK = false; if (BET === "nf" || BET === "nfab" || BET === "bosh") chiz();
+  catch (e) {} NFYUK = false; if (BET === "nf" || BET === "nfab" || BET === "bosh" || BET === "yetak") chiz();
 }
 function nfQatorlar() { if (!D.nf || D.nf.rows === undefined) { nfYukla(); return null; } return D.nf.rows; }
 function nfTaqqos() {
