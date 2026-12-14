@@ -761,8 +761,18 @@ const SAH = {
         { k: "pulisiz", n: "Pul", f: (r) => r.pulisiz ? `<span class="tag tr">❌ yo'q</span>` : `<span class="tag tg">💰 bor</span>`, x: (r) => r.pulisiz ? "yo'q" : "bor" }] })}</div>`;
   },
   active() {
-    const L = (D.adm && D.adm.activelar) || [], tm = [...new Set(L.map((a) => a.tuman))].sort(), op = [...new Set(L.map((a) => a.op))].sort();
-    return `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tanlov("acT", "Barcha tumanlar", tm)}${tanlov("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
+    const L = (D.adm && D.adm.activelar) || [], tm = [...new Set(L.map((a) => a.tuman))].sort(), op = [...new Set(L.map((a) => a.op))].sort(), R = D.reja;
+    let h = "";
+    if (R && R.jami) { const kar = (nom, Lx, reja, katta) => { const a = actHisob(Lx, reja);
+        return `<div class="glass card" ${nom ? `onclick="F.acT=F.acT==='${esc(nom)}'?'':'${esc(nom)}';chiz()" style="cursor:pointer;${F.acT === nom ? "border:2px solid var(--green)" : ""}"` : ""}>
+          <div class="row" style="gap:14px;align-items:center">${halqa(a.f, katta ? 118 : 92, katta ? 12 : 10)}<div style="min-width:0">
+          <div class="sm" style="font-weight:800">${nom ? "📍 " + esc(nom) : "🔗 Active rejasi · umumiy"}</div>
+          <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(a.son)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(reja)}</span></div>
+          <div class="xs muted">bugun <b style="color:var(--green)">+${fmt(a.bu)}</b> · kunlik reja <b>${fmt(a.ker)} ta</b></div>
+          <div class="xs" style="color:${a.prog >= reja ? "var(--green)" : "#FF9AA5"}">sur'at ${vf(Math.round(a.sur * 10) / 10)}/kun → prognoz ~${fmt(a.prog)}${a.prog >= reja ? " ✓" : ` (${fmt(reja - a.prog)} kam)`}</div></div></div></div>`; };
+      const tr = (R.tumanlar || []).filter((t) => t.reja);
+      h += `<div class="g4" style="grid-template-columns:minmax(0,1.3fr) repeat(${Math.max(1, tr.length)},minmax(0,1fr))">${kar("", L, R.jami, true)}${tr.map((t) => kar(t.nom, L.filter((a) => a.tuman === t.nom), t.reja)).join("")}</div>`; }
+    return h + `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tanlov("acT", "Barcha tumanlar", tm)}${tanlov("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
       ${jadval("active", { nom: "active_abonentlar", rows: () => L.filter((a) => (!F.acT || a.tuman === F.acT) && (!F.acX || a.op === F.acX)), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login || "—")}</b>` },
         { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}${esc(r.abonent)}` }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }, { k: "sana", n: "Shartnoma" }, { k: "ulangan", n: "Ulangan" },
         { k: "oldingi", n: "", f: (r) => r.oldingi ? `<span class="tag tb">oldingi oy</span>` : "", x: (r) => r.oldingi ? "oldingi oy" : "" }] })}</div>`;
@@ -926,7 +936,9 @@ const SAH = {
   tuman(nom) {
     const t = (D.tumanlar || []).find((x) => x.nom === nom) || {}, r = ((D.reja && D.reja.tumanlar) || []).find((x) => x.nom === nom), A = D.adm || {};
     const T = nfOxirgi(), q = T && T.t && T.t[nom], rT = (D.nf && D.nf.rejaT || {})[nom], kun = (A.tumanKunlik || {})[nom] || [];
-    let h = `<div class="g4">${kpi("🎯", "Sotuv rejasi", r ? `${vf(r.foiz)}%` : "—", r ? `${fmt(r.son)} / ${fmt(r.reja)}${r.son < r.reja ? ` · ${fmt(r.reja - r.son)} qoldi` : " · bajarildi ✓"}` : "reja kiritilmagan", { kichik: 1 })}
+    const aL = ((A.activelar) || []).filter((a) => a.tuman === nom), aH = r ? actHisob(aL, r.reja) : null;
+    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${kpi("🎯", "Sotuv rejasi", r ? `${vf(r.foiz)}%` : "—", r ? `${fmt(r.son)} / ${fmt(r.reja)}${r.son < r.reja ? ` · ${fmt(r.reja - r.son)} qoldi` : " · bajarildi ✓"}` : "reja kiritilmagan", { kichik: 1 })}
+      ${kpi("🔗", "Active rejasi", aH ? `${vf(aH.f)}%` : "—", aH ? `${fmt(aH.son)} / ${fmt(r.reja)} · bugun +${fmt(aH.bu)} · kuniga ${fmt(aH.ker)} kerak · prognoz ~${fmt(aH.prog)}` : "reja kiritilmagan", { kichik: 1, rang: "var(--green)", bos: `F.acT='${esc(nom)}';betga('active')` })}
       ${kpi("📈", "Sotuv", t.jami || 0, `active ${fmt(t.active)} · idle ${fmt(t.idle)}`)}${kpi("📶", "AAB", q ? q[0] : 0, q ? `${rT ? `reja ${fmt(rT)} · ${vf(pct(q[0], rT))}%` : `AB'da ${fmt(q[1])}`} · +${q[2]} / −${q[3]}` : "tekshiruv yo'q", { rang: "#C4B5FD" })}
       ${kpi("⚡", "Bugun", kun[kun.length - 1] || 0, `kecha: ${kun[kun.length - 2] || 0}`, { spark: spark(kun, "#2FA8FF") })}</div>`;
     h += `<div class="glass card"><div class="ttl">Kunlik sotuvlar</div>${ustunGrafik(kun)}</div>`;
@@ -966,6 +978,11 @@ function heroUstun(tl) {   // nofaol: kunlik sof o'sish ustunlari
 function heroTm(L) {
   if (!L.length) return "";
   return `<div class="htm">${L.slice().sort((a, b) => b.f - a.f).map((t) => `<div><div class="between sm"><b>${esc(t.nom)}</b><span style="opacity:.92">${t.izoh} · <b>${vf(t.f.toFixed(1))}%</b></span></div><div class="tr"><i style="width:${Math.min(100, t.f)}%"></i></div>${t.kun ? `<div class="xs" style="opacity:.8;margin-top:3px">${t.kun}</div>` : ""}</div>`).join("")}</div>`;
+}
+function actHisob(L, reja) {   // active reja: shu oy active bo'lganlar (ulangan sana bo'yicha bugungilar — "bugun")
+  const son = L.length, bu = D.otmish ? 0 : L.filter((a) => bugunSanami(a.ulangan)).length, qk = qolganIsh(), ish = ishKunSoni();
+  const ker = Math.max(0, Math.ceil((reja - (son - bu)) / qk)), sur = son / ish[0];
+  return { son, bu, ker, sur, prog: Math.round(sur * ish[1]), f: reja ? pct(son, reja) : 0 };
 }
 function nfTekshiruvlar() {   // har bir yuklash; d — oldingi yuklashga nisbatan AAB farqi, td — tumanlar bo'yicha
   const L = ((D.nf && D.nf.tekshiruvlar) || []).map((e, i, a) => { const p = i ? a[i - 1] : null, td = {};
