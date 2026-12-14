@@ -102,6 +102,8 @@ input.ctl{color-scheme:dark}
 .hmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.hmini.h2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hmini>div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hmini span{font-size:12px;opacity:.85;font-weight:600}.hmini b{font-size:24px;font-weight:900;line-height:1.15}.hmini i{font-style:normal;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.hring{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 14px;min-width:0}
+@media (max-width:1700px){.hrings{grid-template-columns:minmax(0,1fr)}}
 .hgraf{margin-top:14px;background:rgba(0,10,40,.18);border-radius:14px;padding:8px 10px 4px}.hgraf .lg{display:flex;gap:12px;font-size:11px;opacity:.85;flex-wrap:wrap}
 .blab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:4px 2px -6px}
 .htag{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18)}
@@ -595,11 +597,11 @@ const SAH = {
     const tq = T && T.otgan ? teg(yig(T.shu.active), yig(T.otgan.active)) : "";
     // --- Sotuv kartasi: active grafigi va ko'rsatkichlari
     let sAct = "";
-    if (R) { const ka = T && T.shu ? T.shu.active || [] : [], ish = (() => { let a = 0, b = 0; for (let d = 1; d <= oyKunlari(); d++) if (ishKuni(d)) { b++; if (d <= K) a++; } return [Math.max(1, a), Math.max(1, b)]; })();
-      const bugA = ka.length >= K && !D.otmish ? ka[K - 1] || 0 : U.bugunUlangan || 0, y7 = yig(ka.slice(Math.max(0, K - 7), K)), prog = Math.round(R.bajarildi / ish[0] * ish[1]), kam = R.jami - prog;
-      sAct = `${ka.length ? heroChiziq(kumul(ka).slice(0, K), R.jami, T.otgan ? kumul(T.otgan.active || []).slice(0, oyKunlari()) : null) : ""}
-        <div class="hmini"><div><span>Bugun active bo'ldi</span><b>+${fmt(bugA)}</b></div><div><span>Oxirgi 7 kunda</span><b>+${fmt(y7)}</b></div>
-          <div><span>Shu sur'atda oy oxirida</span><b>~${fmt(prog)}</b><i>${kam > 0 ? `${fmt(kam)} ta kam` : "reja bajariladi ✓"}</i></div></div>`; }
+    if (R) { const bt = R.bugun || 0, kS = Math.max(1, Math.ceil(((R.qolgan || 0) + bt) / qk)), act = U.active || 0, bu = D.otmish ? 0 : U.bugunUlangan || 0, kA = Math.max(0, Math.ceil((R.jami - (act - bu)) / qk));
+      const blok = (ic, nom, f, son, iz1, iz2) => `<div class="hring">${halqa(f, 112, 11)}<div style="min-width:0"><div class="sm" style="font-weight:800;opacity:.9">${ic} ${nom}</div>
+        <div class="num" style="font-size:30px;line-height:1.1;margin:4px 0">${son} <span style="font-size:15px;opacity:.75">/ ${fmt(R.jami)}</span></div><div class="xs" style="opacity:.9">${iz1}</div><div class="xs" style="opacity:.8">${iz2}</div></div></div>`;
+      sAct = `<div class="hrings">${blok("📈", "Sotuv", R.foiz, fmt(R.bajarildi), "rejaga kirgan (active + puli bor)", `bugun +${fmt(bt)} · kuniga ~${fmt(kS)} kerak`)}
+        ${blok("🔗", "Active", pct(act, R.jami), fmt(act), "shu oy active bo'lgan", `bugun +${fmt(bu)} · kuniga ~${fmt(kA)} kerak`)}</div>`; }
     // --- Nofaol kartasi: bugungi prirost va oy boshidan o'sish
     let nPr = "";
     if (NT) { const sof = (NT.k || 0) - (NT.c || 0), ker = nreja && NT.a < nreja ? Math.ceil((nreja - NT.a) / nqk) : 0, tl = (N.tarix || []).filter((e) => !e.bosh);
@@ -612,7 +614,7 @@ const SAH = {
     h += `<div class="g3h">${R ? `<div class="hero" style="cursor:pointer" onclick="betga('sotuv')"><div class="between" style="align-items:flex-start;gap:16px"><div style="min-width:0">
         <div class="sm" style="font-weight:700;opacity:.85">📈 Sotuv · oylik reja (active)</div>
         <div class="num" style="font-size:54px;line-height:1.05;margin:8px 0 4px">${fmt(R.bajarildi)} <span style="font-size:24px;opacity:.75">/ ${fmt(R.jami)}</span></div>
-        <div class="sm" style="opacity:.92">${R.qolgan > 0 ? `Qolgan <b>${fmt(R.qolgan)}</b> · ${qk} ish kuni qoldi` : "<b>Reja bajarildi! 🎉</b>"}</div></div>${halqa(R.foiz, 128, 12)}</div>
+        <div class="sm" style="opacity:.92">${R.qolgan > 0 ? `Qolgan <b>${fmt(R.qolgan)}</b> · ${qk} ish kuni qoldi` : "<b>Reja bajarildi! 🎉</b>"}</div></div></div>
       <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px">${R.bugun ? `<span class="htag">⚡ bugun +${R.bugun}</span>` : ""}
         ${T && T.otgan && yig(T.otgan.active) ? `<span class="htag">${(() => { const a = yig(T.shu.active), b = yig(T.otgan.active), f = Math.round((a - b) * 100 / b); return `${f >= 0 ? "▲" : "▼"} ${Math.abs(f)}% o'tgan oyga`; })()}</span>` : ""}
         ${R.qolgan > 0 ? `<span class="htag">🎯 kuniga ${Math.ceil(R.qolgan / qk)} kerak</span>` : ""}<span class="htag">💰 puli bor idle: ${fmt(R.puliBor)}</span></div>${sAct}${heroTm(sotuvPoyga())}</div>`
@@ -987,10 +989,10 @@ function bugunKerak(U, R) {
     const es = R.bugunEski || 0, ya = Math.max(0, bt - es);
     L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta sotuv kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('bugun')", bugun ? fakt(bt / ker, `fakt ${fmt(bt)} / ${fmt(ker)} · yangi ${fmt(ya)} + puli yo'qdan ${fmt(es)}`) : "",
       "Fakt — bugun rejaga qo'shilganlar: puli bilan kiritilgan yangi sotuvlar (active yoki puli bor) va oldingi puli yo'qlardan to'lov qilganlar"]); }
-  if (R && R.jami) { const actH = Math.max(0, (R.bajarildi || 0) - (R.puliBor || 0)), bu = bugun ? U.bugunUlangan || 0 : 0, act0 = Math.max(0, actH - bu), ker = Math.max(1, Math.ceil((R.jami - act0) / qk)), ib = U.idledanBugun;
+  if (R && R.jami) { const actH = U.active || 0, bu = bugun ? U.bugunUlangan || 0 : 0, act0 = Math.max(0, actH - bu), ker = Math.max(1, Math.ceil((R.jami - act0) / qk)), ib = U.idledanBugun;
     if (act0 < R.jami) L.push(["🔗", "rgba(62,224,143,.18)", `Bugun ~${ker} ta ulash (active) kerak`, `${fmt(U.idle - U.puliYoq)} ta puli bor idle — ularni ulash eng tez yo'l`, "F.idP='0';betga('idle')",
       bugun ? fakt(bu / ker, `ulandi ${fmt(bu)} / ${fmt(ker)}${ib !== undefined ? ` · shundan idle'dan ${fmt(ib)}` : ""}`) : "",
-      "Kerak — active reja: (oylik reja − kun boshidagi active) ÷ qolgan ish kunlari. Fakt — bugun active bo'lganlar (idle'dan ulanganlar va bugun sotilib ulanganlar)"]); }
+      "Kerak — active reja: (oylik reja − kun boshidagi active, shu oy active bo'lganlar) ÷ qolgan ish kunlari. Fakt — bugun active bo'lganlar (idle'dan ulanganlar va bugun sotilib ulanganlar)"]); }
   const NT = nfOxirgi(), nr = D.nf && D.nf.reja;
   if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), bug = bugunSanami(NT.s), sof = bug ? (NT.k || 0) - (NT.c || 0) : 0, a0 = NT.a - sof, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
     if (a0 < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(ker)} AAB kerak`, `AAB rejasigacha ${fmt(Math.max(0, nr - NT.a))} qoldi`, "betga('nf')",
