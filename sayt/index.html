@@ -228,7 +228,20 @@ async function api(body) {
   const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });
   return r.json();
 }
+// Xodim rasmlari: bot yuboradi (Telegram profil rasmi yoki admin yuklagan); kalit — botdagi bilan bir xil
+let RASM = (() => { try { return (JSON.parse(ls.ol("sayt_rasm") || "null") || {}).r || {}; } catch (e) { return {}; } })(), RASMV = 0;
+function rasmKalit(ism) { return String(ism || "").toLowerCase().replace(/[ʻʼ’‘`´]/g, "'").replace(/\s*\([^)]*\)?\s*$/, "").trim().split(/\s+/).slice(0, 2).join(" "); }
+async function rasmYukla() {
+  if (DEMO || !TOKEN) return;
+  try { const k = JSON.parse(ls.ol("sayt_rasm") || "null"); if (k && Date.now() - k.v < 30 * 60e3 && RASMV) return; } catch (e) {}
+  RASMV = 1;
+  try { const r = await api({ action: "sayt_rasm", token: TOKEN }); if (!r.ok) return;
+    const yangi = JSON.stringify(r.rasm || {}); if (yangi !== JSON.stringify(RASM)) { RASM = r.rasm || {}; if (D) { karkas(); chiz(); } }
+    ls.yoz("sayt_rasm", JSON.stringify({ v: Date.now(), r: RASM })); } catch (e) {}
+}
 function avatar(ism, katta, qosh) {
+  const rs = RASM[rasmKalit(ism)];
+  if (rs) return `<span class="av" style="background:#123 url('${rs}') center/cover;${katta ? `width:${katta}px;height:${katta}px;` : ""}${qosh || ""}" title="${esc(ism)}"></span>`;
   const t = String(ism || "?").trim().split(/\s+/), h = (((t[0] || "?")[0] || "") + ((t[1] || "")[0] || "")).replace(/[^\p{L}\p{N}]/gu, "") || "?";
   let k = 0; for (const c of String(ism || "")) k = (k * 31 + c.codePointAt(0)) >>> 0;
   return `<span class="av" style="background:linear-gradient(140deg,${AVR[k % AVR.length]});${katta ? `width:${katta}px;height:${katta}px;font-size:${Math.round(katta / 3)}px;` : ""}${qosh || ""}">${esc(h.toUpperCase())}</span>`;
@@ -339,7 +352,7 @@ async function kSorovYubor() {
 async function chiqish() {
   if (!confirmChiq()) return;
   try { if (!DEMO) await api({ action: "sayt_chiq", token: TOKEN }); } catch (e) {}
-  TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); D = null; clearInterval(window._yt); kirishKor();
+  TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); ls.yoz("sayt_rasm", null); RASM = {}; D = null; clearInterval(window._yt); kirishKor();
 }
 function confirmChiq() { return DEMO || window.confirm("Saytdan chiqasizmi?"); }
 
@@ -373,6 +386,7 @@ async function yukla(birinchi) {
       if (fq) { const e = [...document.querySelectorAll(".search")].find((x) => x.getAttribute("oninput") === fq[0]); if (e) { e.focus(); try { e.setSelectionRange(fq[1], fq[1]); } catch (er) {} } }
     } else { karkas(); chiz(); }
     $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(D.vaqt || "")}`;
+    rasmYukla();
   } catch (e) {
     $("sahifa").classList.remove("yuk");
     if (!D) return kirishKor("Ma'lumotni olib bo'lmadi. Birozdan keyin qayta urinib ko'ring.");
