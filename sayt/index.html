@@ -119,6 +119,11 @@ input.ctl{color-scheme:dark}
 .trk{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.trk i{display:block;height:100%;border-radius:999px}
 .todo{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer}
 .todo:hover{background:rgba(255,255,255,.09)}
+.todo .tdm{flex:1;min-width:0}.todo .tdm b,.todo .tdm .xs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo .fk{display:flex;align-items:center;gap:8px;margin-top:6px}.todo .fk .trk{flex:1;height:5px}.todo .fk span{font-size:11.5px;font-weight:700;white-space:nowrap}
+.fr{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.fr.q{background:rgba(255,107,122,.18);color:#FF9AA5}.fr.y{background:rgba(62,224,143,.16);color:#7CF0B8}.fr.s{background:rgba(255,201,74,.16);color:#FFD77A}
+.qb{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#E6F0FF;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.qb:hover{background:rgba(255,255,255,.14)}
 .bos{display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--muted);font-size:14px;text-align:center;padding:20px}
 .av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#fff;vertical-align:middle;margin-right:10px;flex-shrink:0}
 .pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:460px;margin:8px auto 6px}
@@ -394,7 +399,7 @@ function tumanlarRoyxat() {
 const MENYU = [
   ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["sotuv", "📈", "Sotuv umumiy"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📅", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"],
     ["idle", "⏳", "Idle abonentlar", () => (D.umumiy || {}).idle], ["active", "✅", "Active abonentlar"], ["poyga", "🏁", "Tumanlar poygasi"],
-    ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => (D.frod || []).length, "r"]]],
+    ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => frodHolat().kut, "r"]]],
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"]]],
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
@@ -733,12 +738,23 @@ const SAH = {
     return h;
   },
   frod() {
-    const L = D.frod || [];
-    if (!L.length) return bosBlok("✅ Bu oy FROD shubhasi yo'q");
-    return `<div class="glass card"><div class="between"><div><div class="ttl">⚠️ FROD shubhasi</div><div class="xs muted">Abonent nomida AB'da avvaldan boshqa login bor (F.I.O + tuman bir xil). Frod bo'lmasa — botdagi «✅ FROD emas» tugmasi.</div></div>${exBtn("frod")}</div>
-      <div style="height:10px"></div>${qidiruv("frod", "Abonent, login yoki xodim...")}<div style="height:10px"></div>
-      ${jadval("frod", { nom: "frod_shubhasi", rows: () => L.map((r) => ({ sana: r[0], abonent: r[1], tuman: r[2], op: r[3], login: r[4], avval: r[5] })), cols: [{ k: "sana", n: "Sana" }, { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}<b>${esc(r.abonent)}</b>` },
-        { k: "tuman", n: "Tuman" }, { k: "op", n: "Xodim" }, { k: "login", n: "Yangi login", f: (r) => `<b>${esc(r.login)}</b>` }, { k: "avval", n: "Avvalgi login(lar)", f: (r) => `<span style="color:#FF9AA5">${esc(r.avval)}</span>` }] })}</div>`;
+    const FH = frodHolat(), L = D.frod || [], adm = exRuxsat();
+    if (!FH.jami) return bosBlok("✅ Bu oy FROD shubhasi yo'q");
+    let h = `<div class="g4">${kpi("⚠️", "Jami shubha", FH.jami, "shu oy")}${kpi("⏳", "Kutilmoqda", FH.kut, "hali tekshirilmagan", { rang: "var(--yellow)", bos: "F.frH='kut';chizJadvallar()" })}
+      ${kpi("✅", "FROD emas", FH.emas, "admin tasdiqladi", { rang: "var(--green)", bos: "F.frH='emas';chizJadvallar()" })}${kpi("🚫", "FROD tasdiqlandi", FH.frod, "admin belgiladi", { rang: "var(--red)", bos: "F.frH='frod';chizJadvallar()" })}</div>`;
+    const qatorlar = L.map((r) => { const q = FH.qr(r), [ic, im] = frodIshora(r[5]); return { sana: r[0], abonent: r[1], tuman: r[2], op: r[3], login: r[4], avval: r[5], ish: ic, ishM: im, qaror: q ? q.h : "", kim: q ? `${q.kim || ""}${q.s && q.s !== "hozir" ? " · " + q.s : ""}` : "" }; });
+    const ichi = new Set(qatorlar.map((r) => String(r.login).toLowerCase()));
+    Object.entries(FH.Q).forEach(([lg, q]) => { if (!ichi.has(lg)) qatorlar.push({ sana: String(q.s || "").slice(0, 10), abonent: "—", tuman: "", op: "", login: lg, avval: "(AB'da «FROD emas» deb belgilangan)", ish: "y", ishM: "—", qaror: q.h, kim: `${q.kim || ""}${q.s ? " · " + q.s : ""}` }); });
+    h += `<div class="glass card"><div class="between"><div><div class="ttl">⚠️ FROD shubhasi</div><div class="xs muted">Abonent nomida AB'da avvaldan boshqa login bor (F.I.O + tuman bir xil). Ishora — avvalgi login holatiga qarab: 🔴 hali faol/to'xtatilgan, 🟢 hammasi yopilgan. Qaror — admin tugmasi${adm ? "" : " (login-parol bilan kirganda ko'rinadi)"}.</div></div>${exBtn("frod")}</div>
+      <div class="tblbar" style="margin-top:10px">${qidiruv("frod", "Abonent, login yoki xodim...")}${tanlov("frH", "Holat: hammasi", [["kut", "⏳ Kutilmoqda"], ["emas", "✅ FROD emas"], ["frod", "🚫 FROD"]])}${tanlov("frI", "Ishora: hammasi", [["q", "🔴 Ehtimol FROD"], ["s", "🟡 Noaniq"], ["y", "🟢 Ehtimol emas"]])}</div>
+      ${jadval("frod", { nom: "frod_shubhasi", sort: { k: "ish", d: 1 }, rows: () => qatorlar.filter((r) => (!F.frH || (F.frH === "kut" ? !r.qaror : r.qaror === F.frH)) && (!F.frI || r.ish === F.frI)), cols: [
+        { k: "sana", n: "Sana" }, { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}<b>${esc(r.abonent)}</b>` }, { k: "tuman", n: "Tuman" }, { k: "op", n: "Xodim" },
+        { k: "login", n: "Yangi login", f: (r) => `<b>${esc(r.login)}</b>` }, { k: "avval", n: "Avvalgi login(lar)", f: (r) => `<span style="color:#FF9AA5">${esc(r.avval)}</span>` },
+        { k: "ish", n: "Ishora", f: (r) => `<span class="fr ${r.ish}">${r.ishM}</span>`, x: (r) => r.ishM.replace(/^\S+\s/, "") },
+        { k: "qaror", n: "Qaror", f: (r) => r.qaror ? `<span class="tag ${r.qaror === "frod" ? "tr" : "tg"}">${r.qaror === "frod" ? "🚫 FROD" : "✅ FROD emas"}</span><div class="xs dim">${esc(r.kim)}</div>${adm ? `<button class="qb" style="margin-top:4px" onclick="event.stopPropagation();frodQaror('${esc(r.login)}','')">↺ bekor</button>` : ""}`
+          : adm ? `<div class="row" style="gap:6px"><button class="qb" onclick="event.stopPropagation();frodQaror('${esc(r.login)}','emas')">✅ FROD emas</button><button class="qb" style="color:#FF9AA5" onclick="event.stopPropagation();frodQaror('${esc(r.login)}','frod')">🚫 FROD</button></div>` : `<span class="tag ty">⏳ kutilmoqda</span>`,
+          x: (r) => r.qaror === "frod" ? "FROD" : r.qaror === "emas" ? "FROD emas" : "kutilmoqda" }] })}</div>`;
+    return h;
   },
   nf() {
     const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {}, nrows = T ? nfQatorlar() : null;
@@ -873,18 +889,64 @@ function nfTm(nom) {
   const L = nfOxirgi(), q = L && L.t ? L.t[nom] : null, rT = (D.nf && D.nf.rejaT) || {};
   return q ? { aab: q[0], aabD: (q[2] || 0) - (q[3] || 0), aabF: rT[nom] ? pct(q[0], rT[nom]) : null } : { aab: null, aabD: null, aabF: null };
 }
+function bugunSanami(x) {   // "14.12.2026 ..." yoki "14.12" — tanlangan kunmi
+  const m = String(x || "").match(/(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?/); if (!m) return false; const { k, o, y } = sanaQ();
+  return +m[1] === k && +m[2] === o && (!m[3] || +m[3] === y);
+}
+function frodHolat() {   // FROD: qarorlar (server + shu sessiyada bosilganlar) va kutilayotganlar
+  const Q = Object.assign({}, D.frodQ || {}, FRQL); Object.keys(Q).forEach((k) => { if (!Q[k] || !Q[k].h) delete Q[k]; });
+  const L = D.frod || [], qr = (r) => Q[String(r[4]).trim().toLowerCase()];
+  const vals = Object.values(Q).filter((x) => x && x.h), emas = vals.filter((x) => x.h === "emas").length, frod = vals.filter((x) => x.h === "frod").length;
+  const kut = L.filter((r) => !qr(r)).length;
+  return { Q, qr, kut, emas, frod, jami: kut + emas + frod };
+}
+function frodIshora(avval) {   // avvalgi loginlar holatiga qarab: q — ehtimol FROD, y — ehtimol emas, s — noaniq
+  const H = [...String(avval || "").matchAll(/\(([^,)]*)/g)].map((m) => m[1].toLowerCase());
+  if (!H.length) return ["s", "🟡 Noaniq"];
+  const faol = (h) => /актив|active|приост|suspend|блок|block|огранич/.test(h), yopiq = (h) => /растор|deactiv|закры|отключ|ликвид|termin|архив|удал/.test(h);
+  if (H.some(faol)) return ["q", "🔴 Ehtimol FROD"];
+  if (H.every(yopiq)) return ["y", "🟢 Ehtimol emas"];
+  return ["s", "🟡 Noaniq"];
+}
 function bugunKerak(U, R) {
-  const L = [], qk = qolganIsh();
-  if (R && R.qolgan > 0) L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${Math.ceil(R.qolgan / qk)} ta active kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('poyga')"]);
+  const L = [], qk = qolganIsh(), { k: K } = sanaQ(), bugun = !D.otmish;
+  const bar = (f, r) => `<div class="fk"><div class="trk"><i style="width:${Math.max(0, Math.min(100, f * 100))}%;background:${r}"></i></div>`;
+  const rang = (f) => f >= 1 ? "var(--green)" : f >= .5 ? "var(--yellow)" : "var(--red)";
+  const fakt = (f, matn, r) => `${bar(f, r || rang(f))}<span style="color:${r || rang(f)}">${matn}</span></div>`;
+  const izoh = (matn) => `<div class="fk"><span class="muted" style="font-weight:600">${matn}</span></div>`;
+  if (R && (R.qolgan > 0 || R.bugun)) { const bt = R.bugun || 0, ker = Math.max(1, Math.ceil(((R.qolgan || 0) + bt) / qk));
+    L.push(["🎯", "rgba(47,168,255,.18)", `Bugun ~${ker} ta active kerak`, `rejagacha ${fmt(R.qolgan)} qoldi`, "betga('sotuv')", bugun ? fakt(bt / ker, `fakt ${fmt(bt)} / ${fmt(ker)}`) : ""]); }
   const NT = nfOxirgi(), nr = D.nf && D.nf.reja;
-  if (NT && nr && NT.a < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(Math.ceil((nr - NT.a) / Math.max(1, oyKunlari() - sanaQ().k + 1)))} AAB kerak`, `AAB rejasigacha ${fmt(nr - NT.a)} qoldi`, "betga('nf')"]);
-  if (U.idle - U.puliYoq > 0) L.push(["💰", "rgba(62,224,143,.18)", `${fmt(U.idle - U.puliYoq)} ta puli bor idle`, "faollashtirilsa — darhol rejaga", "F.idP='0';betga('idle')"]);
-  if (U.puliYoq) L.push(["❌", "rgba(255,107,122,.18)", `${fmt(U.puliYoq)} ta puli yo'q`, "to'lovni eslating", "F.idP='1';betga('idle')"]);
-  if (D.och && D.och.bugun && D.och.bugun.n) L.push(["🔌", "rgba(255,201,74,.18)", `${fmt(D.och.bugun.n)} ta bugun o'chadi`, "to'lovini eslatib saqlab qoling", "betga('och')"]);
-  const nrw = D.nf && D.nf.rows; if (nrw && nrw.length) { const q = nrw.filter((r) => !r.aab).length; if (q) L.push(["📋", "rgba(167,139,250,.2)", `${fmt(q)} ta nofaol abonent hali AAB emas`, "xodimlarga berilgan ro'yxat", "F.nfH='0';betga('nfab')"]); }
-  if ((D.frod || []).length) L.push(["⚠️", "rgba(255,201,74,.18)", `${D.frod.length} ta FROD shubhasi`, "tekshirib chiqing", "betga('frod')"]);
-  return L.map(([ic, bg, b, s, bos]) => `<div class="todo" onclick="${bos}"><span class="kic" style="background:${bg}">${ic}</span><div><b class="sm">${b}</b><div class="xs muted">${s}</div></div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
+  if (NT && nr) { const nqk = Math.max(1, oyKunlari() - K + 1), bug = bugunSanami(NT.s), sof = bug ? (NT.k || 0) - (NT.c || 0) : 0, a0 = NT.a - sof, ker = Math.max(1, Math.ceil((nr - a0) / nqk));
+    if (a0 < nr) L.push(["📵", "rgba(167,139,250,.2)", `Bugun +${fmt(ker)} AAB kerak`, `AAB rejasigacha ${fmt(Math.max(0, nr - NT.a))} qoldi`, "betga('nf')",
+      bugun ? (bug ? fakt(sof / ker, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} / +${fmt(ker)}`) : izoh("bugungi tekshiruv hali yuklanmagan")) : ""]); }
+  if (U.idle - U.puliYoq > 0) { const bu = U.bugunUlangan || 0;
+    L.push(["💰", "rgba(62,224,143,.18)", `${fmt(U.idle - U.puliYoq)} ta puli bor idle`, "faollashtirilsa — darhol rejaga", "F.idP='0';betga('idle')", bugun ? fakt(bu / Math.max(1, U.idle - U.puliYoq + bu), `bugun faollashdi +${fmt(bu)}`, "var(--green)") : ""]); }
+  if (U.puliYoq) { const P = D.pyFakt;
+    L.push(["❌", "rgba(255,107,122,.18)", `${fmt(U.puliYoq)} ta puli yo'q`, "to'lovni eslating", "F.idP='1';betga('idle')",
+      !bugun ? "" : P && P.bosh ? fakt(P.toladi / P.bosh, `kun boshidagi ${fmt(P.bosh)} tadan ${fmt(P.toladi)} to'ladi${P.active ? ` (${fmt(P.active)} active)` : ""}`, P.toladi ? "var(--green)" : "var(--dim)") : izoh("fakt ertadan (kun boshi ro'yxati kerak)")]); }
+  if (D.och && D.och.bugun && D.och.bugun.n) { const q = (D.och.kunlar || [])[K - 1] || {}, n = D.och.bugun.n, t = q.t || 0, c = q.c || 0, kut = Math.max(0, n - t - c);
+    L.push(["🔌", "rgba(255,201,74,.18)", `${fmt(n)} ta bugun o'chadi`, "to'lovini eslatib saqlab qoling", "betga('och')",
+      fakt(t / Math.max(1, t + c || n), `to'ladi ${fmt(t)} · o'chdi ${fmt(c)} · kutilmoqda ${fmt(kut)}`, t + c ? rang(t / (t + c) / .7) : "var(--dim)")]); }
+  const nrw = D.nf && D.nf.rows; if (nrw && nrw.length) { const q = nrw.filter((r) => !r.aab).length, bo = nrw.filter((r) => r.aab && bugunSanami(r.aabSana)).length;
+    if (q) L.push(["📋", "rgba(167,139,250,.2)", `${fmt(q)} ta nofaol abonent hali AAB emas`, "xodimlarga berilgan ro'yxat", "F.nfH='0';betga('nfab')",
+      bugun ? fakt(bo / Math.max(1, q + bo), `bugun AAB'ga o'tdi +${fmt(bo)}`, bo ? "var(--green)" : "var(--dim)") : ""]); }
+  const FH = frodHolat();
+  if (FH.jami) L.push(["⚠️", "rgba(255,201,74,.18)", FH.kut ? `${FH.kut} ta FROD shubhasi kutilmoqda` : "FROD shubhalari tekshirildi ✓", `jami ${FH.jami} ta shubha`, "betga('frod')",
+    fakt((FH.emas + FH.frod) / FH.jami, `tekshirildi ${FH.emas + FH.frod} (${FH.emas} emas · ${FH.frod} FROD) · kutilmoqda ${FH.kut}`)]);
+  return L.map(([ic, bg, b, s, bos, fk]) => `<div class="todo" onclick="${bos}"><span class="kic" style="background:${bg}">${ic}</span><div class="tdm"><b class="sm">${b}</b><div class="xs muted">${s}</div>${fk || ""}</div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
     || `<div class="bos" style="min-height:120px">✅ Hammasi joyida</div>`;
+}
+const FRQL = {};   // shu sessiyada saytdan bosilgan FROD qarorlari (server keshi yangilanguncha)
+async function frodQaror(login, holat) {
+  if (!exRuxsat()) return xabar("Faqat admin (login-parol bilan) belgilay oladi");
+  const lg = String(login).trim().toLowerCase(), eski = FRQL[lg];
+  FRQL[lg] = holat ? { h: holat, kim: (D.men || {}).ism || "", s: "hozir" } : { h: "" }; karkas(); chiz();
+  if (DEMO) return xabar(holat === "frod" ? "🚫 FROD deb belgilandi" : holat ? "✅ FROD emas deb belgilandi" : "Qaror bekor qilindi");
+  try { const r = await api({ action: "sayt_frod", token: TOKEN, login: lg, holat });
+    if (!r.ok) { if (eski) FRQL[lg] = eski; else delete FRQL[lg]; chiz(); return xabar(r.error || "Saqlab bo'lmadi"); }
+    xabar(holat === "frod" ? "🚫 FROD deb belgilandi" : holat ? "✅ FROD emas deb belgilandi (AB Izoh'ga yozildi)" : "Qaror bekor qilindi"); }
+  catch (e) { if (eski) FRQL[lg] = eski; else delete FRQL[lg]; chiz(); xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
 let NFYUK = false;
 async function nfYukla() {
