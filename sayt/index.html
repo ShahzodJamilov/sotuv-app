@@ -901,10 +901,13 @@ function frodHolat() {   // FROD: qarorlar (server + shu sessiyada bosilganlar) 
   return { Q, qr, kut, emas, frod, jami: kut + emas + frod };
 }
 function frodIshora(avval) {   // avvalgi loginlar holatiga qarab: q — ehtimol FROD, y — ehtimol emas, s — noaniq
-  const H = [...String(avval || "").matchAll(/\(([^,)]*)/g)].map((m) => m[1].toLowerCase());
+  const H = [...String(avval || "").matchAll(/\(([^,)]*)/g)].map((m) => m[1].toLowerCase().trim());
   if (!H.length) return ["s", "🟡 Noaniq"];
-  const faol = (h) => /актив|active|приост|suspend|блок|block|огранич/.test(h), yopiq = (h) => /растор|deactiv|закры|отключ|ликвид|termin|архив|удал/.test(h);
-  if (H.some(faol)) return ["q", "🔴 Ehtimol FROD"];
+  const qarz = (h) => /pre-?deactiv|предрасторж|предотключ/.test(h);
+  const faol = (h) => !qarz(h) && !/deactiv|неактив|деактив/.test(h) && /актив|active|приост|suspend|блок|block|огранич/.test(h);
+  const yopiq = (h) => !qarz(h) && /deactiv|растор|закры|отключ|ликвид|termin|архив|удал/.test(h);
+  if (H.some(qarz)) return ["q", "🔴 Ehtimol FROD · qarz"];
+  if (H.some(faol)) return ["q", "🔴 Ehtimol FROD · faol"];
   if (H.every(yopiq)) return ["y", "🟢 Ehtimol emas"];
   return ["s", "🟡 Noaniq"];
 }
