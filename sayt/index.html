@@ -616,7 +616,7 @@ const SAH = {
       const ish = (v) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v))}`, rang = (v) => v >= 0 ? "#7CF0B8" : "#FFB3BC";
       nPr = `<div class="hmini h2"><div><span>Bugungi prirost (sof)</span><b style="color:${rang(sof)}">${ish(sof)}</b><i>+${fmt(NT.k)} kirdi · −${fmt(NT.c)} chiqdi</i>
           <i>${ker ? (sof >= ker ? "✓ sur'at yetarli" : `kerak edi +${fmt(ker)} → ${fmt(ker - sof)} ta kam`) : nreja ? "reja bajarildi ✓" : ""}</i></div>
-        <div><span>Oy boshidan o'sish</span><b style="color:${rang(OB.sof)}">${ish(OB.sof)}</b><i>${OB.bosh ? `${esc(String(OB.bosh.s || "").slice(0, 5)) || "oy boshi"}da ${fmt(OB.bosh.a)} edi` : "oy boshidan yig'indi"} · +${fmt(OB.k)} / −${fmt(OB.c)}</i>
+        <div><span>Oy boshidan o'sish</span><b style="color:${rang(OB.sof)}">${ish(OB.sof)}</b><i>${OB.bosh ? `${esc(String(OB.bosh.s || "").slice(0, 5)) || "oy boshi"}da ${fmt(OB.bosh.a)} edi` : "oy boshidan yig'indi"} · +${fmt(OB.k)} / −${fmt(OB.c)} · AB'dan o'chdi ${fmt(tl.reduce((x, e) => x + (e.o || 0), 0))}</i>
           <i>${NQ && NQ.otg.sof ? (() => { const f = Math.round((NQ.shu.sof - NQ.otg.sof) * 1000 / Math.abs(NQ.otg.sof)) / 10; return `${f >= 0 ? "▲" : "▼"} ${vf(Math.abs(f))}% o'tgan oyning shu kuniga`; })() : ""}</i></div></div>
         ${heroUstun(tl)}`; }
     h += `<div class="g3h">${R ? `<div class="hero" style="cursor:pointer" onclick="betga('sotuv')"><div class="between" style="align-items:flex-start;gap:16px"><div style="min-width:0">
@@ -802,8 +802,10 @@ const SAH = {
     let h = "";
     if (T) { const vio = "#A78BFA", sof = (T.k || 0) - (T.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
       const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null, nqk = Math.max(1, oyKunlari() - sanaQ().k + 1);
-      h += `<div class="g4">
+      const oyO = tl.reduce((x, e) => x + (e.o || 0), 0), bugO = bugunSanami(T.s) ? T.o || 0 : 0;
+      h += `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       ${kpi("🔁", "Kunlik kirdi / chiqdi", `<span style="color:var(--green)">+${fmt(T.k)}</span> <span style="color:var(--red)">−${fmt(T.c)}</span>`, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} · ${esc(T.s)}${reja && T.a < reja ? ` · kerak +${fmt(Math.ceil((reja - T.a) / nqk))}` : ""}`, { spark: spark(tl.map((e) => (e.k || 0) - (e.c || 0)), vio) })}
+      ${kpi("🗑", "AB'dan o'chib ketgan", `<span style="color:var(--soft)">${fmt(oyO)}</span>`, `shu oy SBMS'dan yo'qolgan · bugun +${fmt(bugO)}`, { spark: spark(tl.map((e) => e.o || 0), "#8FA6CC") })}
       ${kpi("📋", "Xodimlarga berilgan → AAB", nrows === null ? `<i class="spin">⟳</i>` : nrows.length ? `${fmt(nab)}<span style="font-size:18px;color:var(--dim)"> / ${fmt(nrows.length)}</span>` : "—", nrows === null ? "yuklanmoqda…" : nrows.length ? `${vf(pct(nab, nrows.length))}% AAB'ga o'tdi · ${fmt(nrows.length - nab)} ta qoldi` : "ro'yxat yuklanmagan", { rang: vio, bos: "betga('nfab')" })}
       ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlandi ${vf(pct(och.t || 0, otc))}% · o'chdi ${fmt(och.c || 0)}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}
       ${kpi("➕", "Bugun AAB'ga qo'shildi", kq ? `+${fmt(kq.n || 0)}` : "—", ki ? `oy bo'yicha +${fmt(yig((ki.kunlar || []).map((x) => (x && x.n) || 0)))}` : "ma'lumot hali yo'q", { rang: "var(--green)", bos: "betga('kirim')" })}</div>`; }
@@ -835,6 +837,7 @@ const SAH = {
         { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` },
         { k: "d", n: "Oldingisiga nisbatan", r: 1, f: (r) => ish(r.d) },
         { k: "k", n: "Kirdi", r: 1, f: (r) => `<span style="color:var(--green)">+${fmt(r.k)}</span>` }, { k: "c", n: "Chiqdi", r: 1, f: (r) => `<span style="color:var(--red)">−${fmt(r.c)}</span>` },
+        { k: "o", n: "O'chib ketgan", r: 1, f: (r) => r.o === undefined ? "·" : r.o ? `<span style="color:var(--soft)">${fmt(r.o)}</span>` : "0", x: (r) => r.o === undefined ? "" : r.o },
         ...tms.map((t) => ({ k: "tm_" + t, n: t, r: 1, f: (r) => ish(r.td[t] === undefined ? null : r.td[t]), x: (r) => r.td[t] === undefined ? "" : r.td[t] }))] })}</div>`; }
     if (T && T.t) h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha · AAB</div><div class="xs muted">ustun nomini bosing — saralanadi</div></div>${exBtn("tmAab")}</div>
       ${jadval("tmAab", { nom: "tumanlar_aab", sort: { k: "f", d: -1 }, rows: () => Object.keys(T.t).map((t) => { const q = T.t[t]; return { nom: t, a: q[0], j: q[1], k: q[2] || 0, c: q[3] || 0, d: (q[2] || 0) - (q[3] || 0), r: rT[t] || 0, f: rT[t] ? pct(q[0], rT[t]) : pct(q[0], q[1]) }; }), cols: [
