@@ -222,7 +222,10 @@ const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 const RANG = ["#2FA8FF", "#A78BFA", "#3EE08F", "#FFC94A", "#F472B6", "#38E1FF"];
 const AVR = ["#2FA8FF,#0A4FD6", "#8B7CFF,#5B4BFF", "#3EE08F,#0E9F6E", "#FFC94A,#FF8A4A", "#FF6B9A,#D6336C", "#38E1FF,#0891B2"];
 const ls = { ol: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yoz: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-let TOKEN = ls.ol("sayt_token"), D = null, SANA = "", BET = "bosh", QISM = "s", OCH = { kun: 0, rows: null, yuk: false }, KIR = { kun: 0, rows: null, yuk: false };
+const NF_BET = ["nf", "nfab", "och", "kirim"];
+let TOKEN = ls.ol("sayt_token"), D = null, SANA = "",
+  BET = (() => { try { return decodeURIComponent(location.hash.slice(1)) || "bosh"; } catch (e) { return "bosh"; } })(),   // sahifa yangilansa ham shu bo'limda qoladi
+  QISM = NF_BET.includes(BET) ? "n" : "s", OCH = { kun: 0, rows: null, yuk: false }, KIR = { kun: 0, rows: null, yuk: false };
 const F = {};  // sahifa filtrlari
 
 async function api(body) {
@@ -426,7 +429,7 @@ const MENYU = [
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
-  const tm = tumanlarRoyxat();
+  const tm = tumanlarRoyxat(); qismBelgi(QISM);
   $("side").innerHTML = `<div class="brand"><img src="../belgi.png" alt=""><div><b>7-bog'lama sotuv</b><span>Uztelecom · ${esc(D.oy || "")}</span></div></div>
     ${MENYU.map(([g, L]) => `<div class="grp">${g}</div>${L.map(([k, e, n, b, c]) => { const v = b ? b() : 0;
       return `<div class="nav ${BET === k ? "on" : ""}" data-bet="${k}"><span class="e">${e}</span>${n}${v ? `<span class="bdg ${c || ""}">${fmt(v)}</span>` : ""}</div>`; }).join("")}`).join("")}
@@ -441,7 +444,8 @@ function karkas() {
 function isoSana(s) { const [d, m, y] = String(s || "").split("."); return y ? `${y}-${m}-${d}` : ""; }
 function betga(k) {
   BET = k; window.scrollTo({ top: 0, behavior: "smooth" });
-  const nf = ["nf", "nfab", "och", "kirim"].includes(k); if (nf !== (QISM === "n")) qismBelgi(nf ? "n" : "s");
+  try { history.replaceState(null, "", k === "bosh" ? location.pathname + location.search : "#" + encodeURIComponent(k)); } catch (e) {}
+  const nf = NF_BET.includes(k); if (nf !== (QISM === "n")) qismBelgi(nf ? "n" : "s");
   $("side").querySelectorAll(".nav").forEach((el) => el.classList.toggle("on", el.dataset.bet === k));
   chiz();
 }
