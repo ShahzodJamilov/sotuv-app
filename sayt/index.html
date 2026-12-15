@@ -1250,13 +1250,22 @@ function aabDinamika(tarix, reja) {   // TV'dagi kabi: chiziq — kuniga oxirgi 
   if (reja && reja >= lo && reja <= hi) g += `<line x1="${L}" x2="${W - Rr}" y1="${y1(reja)}" y2="${y1(reja)}" stroke="${QI}" stroke-width="2" stroke-dasharray="9 6"/><text x="${W - Rr - 4}" y="${y1(reja) - 7}" text-anchor="end" font-size="14" font-weight="700" fill="${QI}">reja ${fmt(reja)}</text>`;
   const pts = kunlar.map((d) => `${x(d)},${y1(kun[d].a)}`).join(" ");
   g += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="${NF}" opacity=".16"/><polyline points="${pts}" fill="none" stroke="${NF}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  kunlar.forEach((d, i) => { const so = i === kunlar.length - 1, cx = x(d), cy = y1(kun[d].a);
-    g += `<circle cx="${cx}" cy="${cy}" r="${so ? 7 : 4.5}" fill="${so ? NF : "#0B1A3A"}" stroke="${NF}" stroke-width="2.5"/>`;
-    if (so || kunlar.length <= 16) g += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="${so ? 15 : 12}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${fmt(kun[d].a)}</text>`; });
+  kunlar.forEach((d, i) => { const so = i === kunlar.length - 1;
+    g += `<circle cx="${x(d)}" cy="${y1(kun[d].a)}" r="${so ? 7 : 4.5}" fill="${so ? NF : "#0B1A3A"}" stroke="${NF}" stroke-width="2.5"/>`; });
+  // yozuvlar ustma-ust chiqmasin: oxirgi kun — o'ngda (joy bo'lsa) yoki tepada; qolganlari tepada, tegsa — pastda, baribir tegsa — yozilmaydi
+  const band = kunlar.map((d) => ({ x1: x(d) - 8, x2: x(d) + 8, y1: y1(kun[d].a) - 8, y2: y1(kun[d].a) + 8 }));
+  const teg = (b) => band.some((q) => b.x1 < q.x2 + 4 && b.x2 > q.x1 - 4 && b.y1 < q.y2 + 2 && b.y2 > q.y1 - 2);
+  const quti = (cx, cy, w, h, anc) => { const x1 = anc === "start" ? cx : anc === "end" ? cx - w : cx - w / 2; return { x1, x2: x1 + w, y1: cy - h, y2: cy }; };
+  kunlar.slice().reverse().forEach((d, j) => { const so = j === 0, fs = so ? 16 : 12, t = fmt(kun[d].a), w = t.length * fs * .6, cx = x(d), cy = y1(kun[d].a);
+    const v = so ? (cx + 14 + w < W - Rr ? [[cx + 12, cy + fs * .36, "start"], [cx, cy - 12, "middle"]] : [[cx, cy - 12, "middle"], [cx - 12, cy + fs * .36, "end"]])
+      : [[cx, cy - 11, "middle"], [cx, cy + 11 + fs * .8, "middle"]];
+    for (const [tx, ty, anc] of v) { const b = quti(tx, ty, w, fs, anc); if (so || !teg(b)) { band.push(b);
+      g += `<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${t}</text>`; break; } } });
   g += `<line x1="${L}" x2="${W - Rr}" y1="${o2}" y2="${o2}" stroke="rgba(255,255,255,.12)"/><text x="${L - 10}" y="${T2 + 10}" text-anchor="end" font-size="12" fill="${YA}">+kirdi</text><text x="${L - 10}" y="${T2 + H2}" text-anchor="end" font-size="12" fill="${QI}">−chiqdi</text>`;
-  Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2;
-    if (b.k) g += `<rect x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="3" fill="${YA}"/><text x="${x(d)}" y="${o2 - yb(b.k) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${YA}">+${fmt(b.k)}</text>`;
-    if (b.c) g += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="${QI}"/><text x="${x(d)}" y="${o2 + yb(b.c) + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${QI}">−${fmt(b.c)}</text>`; });
+  const sig = (n) => (String(n).length + 1) * 11 * .6 <= slot * 1.05, oxK = kunlar[kunlar.length - 1];   // yozuv ustun eniga sig'adimi
+  Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2, yoz = (n) => sig(fmt(n)) || d === oxK;
+    if (b.k) g += `<rect x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="3" fill="${YA}"/>${yoz(b.k) ? `<text x="${x(d)}" y="${o2 - yb(b.k) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${YA}">+${fmt(b.k)}</text>` : ""}`;
+    if (b.c) g += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="${QI}"/>${yoz(b.c) ? `<text x="${x(d)}" y="${o2 + yb(b.c) + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${QI}">−${fmt(b.c)}</text>` : ""}`; });
   for (let d = 1; d <= oxir; d++) g += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="${d === K ? 800 : 500}" fill="${d === K ? "#fff" : new Date(Y, O - 1, d).getDay() === 0 ? QI : XR}">${d}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">${g}</svg>`;
 }
