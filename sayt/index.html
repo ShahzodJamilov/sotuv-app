@@ -675,12 +675,14 @@ const SAH = {
       <div class="glass card"><div class="between"><div class="ttl">🏁 Tumanlar poygasi</div><span class="xs muted">marra — 100%</span></div>${poyga(sotuvPoyga(true), "Tumanlar rejasi kiritilmagan")}</div></div>`;
     const tm = (D.reja && D.reja.tumanlar) || [];
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha</div><div class="xs muted">ustun nomini bosing — saralanadi · tuman nomini bosing — tuman sahifasi</div></div>${exBtn("tumanlar")}</div>
-      ${jadval("tumanlar", { nom: "tumanlar_sotuv", rows: () => (D.tumanlar || []).map((t) => { const r = tm.find((x) => x.nom === t.nom) || {}; return { ...t, reja: r.reja || 0, son: r.son || 0, foiz: r.reja ? pct(r.son, r.reja) : 0, puliBor: r.puliBor || 0, bugun: r.bugun || 0 }; }),
+      ${jadval("tumanlar", { nom: "tumanlar_sotuv", rows: () => (D.tumanlar || []).map((t) => { const r = tm.find((x) => x.nom === t.nom) || {}, q = ((D.adm && D.adm.tumanKunlik) || {})[t.nom] || [];
+          return { ...t, reja: r.reja || 0, son: r.son || 0, foiz: r.reja ? pct(r.son, r.reja) : 0, puliBor: r.puliBor || 0, bugun: r.bugun || 0, bs: q[K - 1] || 0, ks: q[K - 2] || 0 }; }),
         sort: { k: "foiz", d: -1 }, cols: [
         { k: "nom", n: "Tuman", f: (r) => `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` },
-        { k: "jami", n: "Sotuv", r: 1 }, { k: "active", n: "Active", r: 1, f: (r) => `<span style="color:var(--green)">${fmt(r.active)}</span>` },
+        { k: "jami", n: "Sotuv", r: 1 }, { k: "bs", n: "Bugun sotuv", r: 1, f: (r) => `<b style="color:var(--acc)">${r.bs ? "+" + fmt(r.bs) : "0"}</b> <span class="xs muted">kecha ${fmt(r.ks)}</span>`, x: (r) => r.bs },
+        { k: "active", n: "Active", r: 1, f: (r) => `<span style="color:var(--green)">${fmt(r.active)}</span>` },
         { k: "idle", n: "Idle", r: 1, f: (r) => `<span style="color:var(--yellow)">${fmt(r.idle)}</span>` }, { k: "puliBor", n: "Puli bor idle", r: 1 },
-        { k: "son", n: "Rejaga kirgan", r: 1 }, { k: "reja", n: "Reja", r: 1 }, { k: "bugun", n: "Bugun", r: 1, f: (r) => r.bugun ? `<b style="color:var(--green)">+${r.bugun}</b>` : "·" },
+        { k: "son", n: "Rejaga kirgan", r: 1 }, { k: "reja", n: "Reja", r: 1 }, { k: "bugun", n: "Bugun rejaga", r: 1, f: (r) => r.bugun ? `<b style="color:var(--green)">+${r.bugun}</b>` : "·" },
         { k: "foiz", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:200px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.foiz)}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></i></div><b style="width:56px;text-align:right">${vf(r.foiz)}%</b></div>`, x: (r) => r.foiz }] })}</div>`;
     return h;
   },
