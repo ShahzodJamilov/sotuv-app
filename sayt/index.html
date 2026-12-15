@@ -862,7 +862,9 @@ const SAH = {
             <div class="trk" style="margin-top:7px"><i style="width:${Math.min(100, ff)}%;background:${RANG[i % RANG.length]}"></i></div></div>`; }).join("")}
           <div class="xs muted">${Object.keys(rT).length ? "tuman AAB rejasiga nisbatan" : "AB'dagi abonentlar ichida AAB ulushi"}</div></div></div></div>`;
       const t = (N.tarix || []).filter((e) => !e.bosh);
-      h += `<div class="glass card"><div class="between"><div><div class="ttl">Kunlik +/−</div><div class="xs muted">yashil — AAB'ga kirdi · qizil — AAB'dan chiqdi</div></div></div>${pmGrafik(t)}</div>`;
+      h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">📈 AAB — kunlik dinamika</div><div class="xs muted">chiziq — har kuni oxirgi tekshiruvdagi AAB · pastda — o'sha kuni AAB'ga kirgan va chiqqanlar</div></div>
+        <div class="row xs" style="gap:14px"><span style="color:#A78BFA">━ AAB</span>${reja ? `<span style="color:#FF6B7A">┅ reja</span>` : ""}<span style="color:#3EE08F">■ kirdi</span><span style="color:#FF6B7A">■ chiqdi</span></div></div>
+        ${t.length ? aabDinamika(t, reja) : `<div class="bos" style="min-height:160px">Bu oyda hali tekshiruv yo'q</div>`}</div>`;
     } else h += bosBlok("Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)");
     const rows = nfQatorlar();
     if (rows === null) h += `<div class="glass card bos" style="min-height:90px"><span><i class="spin">⟳</i> Xodimlarga berilgan ro'yxat yuklanmoqda…</span></div>`;
@@ -1232,6 +1234,31 @@ function nfTekshiruvlar() {   // har bir yuklash; d — oldingi yuklashga nisbat
     for (const t in e.t || {}) td[t] = p && p.t && p.t[t] !== undefined ? e.t[t] - p.t[t] : null;
     return { ...e, n: i, d: p ? e.a - p.a : null, td }; });
   return L;
+}
+function aabDinamika(tarix, reja) {   // TV'dagi kabi: chiziq — kuniga oxirgi tekshiruvdagi AAB, pastda — kirdi/chiqdi
+  const W = 1200, H = 380, L = 70, Rr = 14, { k: K, o: O, y: Y } = sanaQ(), oxir = oyKunlari(), slot = (W - L - Rr) / oxir, kn = (e) => Number(String(e.s || "").slice(0, 2)) || 0;
+  const YA = "#3EE08F", QI = "#FF6B7A", NF = "#A78BFA", XR = "#6E86AD";
+  const kun = {}, bo = {}; tarix.forEach((e) => { const d = kn(e); kun[d] = e; bo[d] = bo[d] || { k: 0, c: 0 }; bo[d].k += e.k || 0; bo[d].c += e.c || 0; });
+  const kunlar = Object.keys(kun).map(Number).sort((a, b) => a - b); if (!kunlar.length) return "";
+  const vals = kunlar.map((d) => kun[d].a), lo0 = Math.min(...vals), hi0 = Math.max(...vals, reja || 0), pad = Math.max(50, (hi0 - lo0) * .15);
+  const lo = Math.floor((lo0 - pad) / 50) * 50, hi = Math.ceil((hi0 + pad) / 50) * 50;
+  const T1 = 24, H1 = Math.round((H - 24 - 26 - 22) * .68), y1 = (v) => T1 + H1 - (v - lo) / (hi - lo) * H1, x = (d) => L + (d - .5) * slot;
+  const T2 = T1 + H1 + 22, H2 = H - T2 - 26, mx = Math.max(5, ...Object.values(bo).map((b) => Math.max(b.k, b.c))), yb = (v) => (H2 / 2 - 14) * v / mx, o2 = T2 + H2 / 2;
+  let g = "";
+  for (let d = 1; d <= oxir; d++) if (new Date(Y, O - 1, d).getDay() === 0) g += `<rect x="${L + (d - 1) * slot}" y="${T1}" width="${slot}" height="${H - T1 - 22}" fill="rgba(255,255,255,.03)"/>`;
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; g += `<line x1="${L}" x2="${W - Rr}" y1="${y1(v)}" y2="${y1(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 10}" y="${y1(v) + 5}" text-anchor="end" font-size="13" fill="${XR}">${fmt(Math.round(v))}</text>`; }
+  if (reja && reja >= lo && reja <= hi) g += `<line x1="${L}" x2="${W - Rr}" y1="${y1(reja)}" y2="${y1(reja)}" stroke="${QI}" stroke-width="2" stroke-dasharray="9 6"/><text x="${W - Rr - 4}" y="${y1(reja) - 7}" text-anchor="end" font-size="14" font-weight="700" fill="${QI}">reja ${fmt(reja)}</text>`;
+  const pts = kunlar.map((d) => `${x(d)},${y1(kun[d].a)}`).join(" ");
+  g += `<polygon points="${x(kunlar[0])},${T1 + H1} ${pts} ${x(kunlar[kunlar.length - 1])},${T1 + H1}" fill="${NF}" opacity=".16"/><polyline points="${pts}" fill="none" stroke="${NF}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  kunlar.forEach((d, i) => { const so = i === kunlar.length - 1, cx = x(d), cy = y1(kun[d].a);
+    g += `<circle cx="${cx}" cy="${cy}" r="${so ? 7 : 4.5}" fill="${so ? NF : "#0B1A3A"}" stroke="${NF}" stroke-width="2.5"/>`;
+    if (so || kunlar.length <= 16) g += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="${so ? 15 : 12}" font-weight="${so ? 800 : 600}" fill="${so ? "#fff" : "#C9D8FF"}">${fmt(kun[d].a)}</text>`; });
+  g += `<line x1="${L}" x2="${W - Rr}" y1="${o2}" y2="${o2}" stroke="rgba(255,255,255,.12)"/><text x="${L - 10}" y="${T2 + 10}" text-anchor="end" font-size="12" fill="${YA}">+kirdi</text><text x="${L - 10}" y="${T2 + H2}" text-anchor="end" font-size="12" fill="${QI}">−chiqdi</text>`;
+  Object.keys(bo).forEach((k) => { const d = Number(k), b = bo[d], bw = slot * .55, cx = x(d) - bw / 2;
+    if (b.k) g += `<rect x="${cx}" y="${o2 - yb(b.k)}" width="${bw}" height="${yb(b.k)}" rx="3" fill="${YA}"/><text x="${x(d)}" y="${o2 - yb(b.k) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${YA}">+${fmt(b.k)}</text>`;
+    if (b.c) g += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="${QI}"/><text x="${x(d)}" y="${o2 + yb(b.c) + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${QI}">−${fmt(b.c)}</text>`; });
+  for (let d = 1; d <= oxir; d++) g += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="${d === K ? 800 : 500}" fill="${d === K ? "#fff" : new Date(Y, O - 1, d).getDay() === 0 ? QI : XR}">${d}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">${g}</svg>`;
 }
 function nfBugun() {   // bugungi yuklashlar: ertalabki (birinchi) yuklashga nisbatan o'sish
   const L = nfTekshiruvlar().filter((e) => bugunSanami(e.s)); if (!L.length) return null;
