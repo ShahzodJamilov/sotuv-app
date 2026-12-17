@@ -173,7 +173,7 @@ body.tv main{zoom:1.25}
 body.tv .tvchiq{display:flex}
 .tvchiq{display:none;position:fixed;right:18px;bottom:18px;z-index:120;gap:8px;align-items:center}
 .tvbar{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--acc2),var(--acc));z-index:120;width:0}
-@media (min-width:1501px){.g3h>.todoK{grid-column:3;grid-row:1/span 2;display:flex;flex-direction:column}.g3h>.todoK .todos{flex:1}.g3h>.todoK .todo{flex:1 1 auto;padding:14px 14px}.g3h>.todoK .todo .tdm b{font-size:15px}.g3h>.todoK .tchips{margin-top:auto;padding-top:6px}}
+@media (min-width:1501px){.g3h>.todoK{grid-column:3;grid-row:1/span 2;display:flex;flex-direction:column}.g3h>.todoK .todos{flex:1}.g3h>.todoK .todo{flex:1 1 auto;padding:10px 14px}.g3h>.todoK .todo .tdm b{font-size:15px}.g3h>.todoK .tchips{margin-top:auto;padding-top:6px}}
 @media (max-width:1500px){.g3h{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3h>.todoK{grid-column:1/-1}.g3h .todos{display:grid!important;grid-template-columns:1fr 1fr}}
 @media (max-width:800px){.g3h .todos{grid-template-columns:1fr}}
 @media (max-width:1200px){.g3h{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
@@ -1478,7 +1478,7 @@ function bugunKerak(U, R) {
   const FH = frodHolat();
   if (FH.jami) L.push(["⚠️", "rgba(255,201,74,.18)", FH.kut ? `${FH.kut} ta FROD shubhasi kutilmoqda` : "FROD shubhalari tekshirildi ✓", `jami ${FH.jami} ta shubha`, "betga('frod')",
     fakt((FH.emas + FH.frod) / FH.jami, `tekshirildi ${FH.emas + FH.frod} (${FH.emas} emas · ${FH.frod} FROD) · kutilmoqda ${FH.kut}`)]);
-  const KICH = /puli yo'q|AAB emas|FROD|Muddati o'tgan/, A = L.filter((x) => !KICH.test(x[2])), Kc = L.filter((x) => KICH.test(x[2]));
+  const KICH = /$^/, A = L, Kc = [];   // hamma band — to'liq katak (kichik tugmalar yo'q)
   const chip = ([ic, , b, s, bos, , tt]) => `<span class="tchip" onclick="${bos}" title="${esc(tt || s)}">${ic} ${b.replace(/ ta /, " ").replace("nofaol abonent hali ", "").replace(" FROD shubhasi kutilmoqda", " FROD kutilmoqda").replace("FROD shubhalari tekshirildi ✓", "FROD ✓")}</span>`;
   return A.map(([ic, bg, b, s, bos, fk, tt]) => `<div class="todo" onclick="${bos}"${tt ? ` title="${esc(tt)}"` : ""}><span class="kic" style="background:${bg}">${ic}</span><div class="tdm"><b class="sm">${b}</b><div class="xs muted">${s}</div>${fk || ""}</div><span style="margin-left:auto;color:var(--dim)">›</span></div>`).join("")
     + (Kc.length ? `<div class="tchips">${Kc.map(chip).join("")}</div>` : "") || `<div class="bos" style="min-height:120px">✅ Hammasi joyida</div>`;
