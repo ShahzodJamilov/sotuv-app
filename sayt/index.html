@@ -1208,7 +1208,7 @@ const SAH = {
     if (!d.bor) return bosBlok(d.xato && /action|noma.lum|unknown/i.test(d.xato) ? "Avariyalar uchun Apps Script hali yangilanmagan" : "Avariyalar hali kelmagan (serverda 📶 kuzatuvchi — bs_kuzat.py — ishga tushgach, «7-bog'lama» guruhidagi xabarlar shu yerda ko'rinadi)");
     const H = bsVaqt(d.hozir) || new Date(), { k: K, o: O, y: Y } = sanaQ(), n = oyKunlari(), O2 = String(O).padStart(2, "0");
     const L = bsQatorlar(d.rows, H), oyP = `${Y}-${O2}-`, bugP = `${oyP}${String(K).padStart(2, "0")}`;
-    const T = (r) => (!F.bsTur || r.tur === F.bsTur) && (!F.bsT || r.tm === F.bsT);
+    const T = (r) => (!F.bsTur || r.tur === F.bsTur) && (!F.bsT || r.tm === F.bsT) && (!F.bsG || r.g === F.bsG);
     const OY = L.filter((r) => r.bs.startsWith(oyP) && T(r)), BUG = OY.filter((r) => r.bs.startsWith(bugP));
     const OCH = L.filter((r) => !r.t && T(r)).sort((a, b) => b.dv - a.dv), ochY = OCH.filter((r) => r.dv <= 3 * 86400), ochE = OCH.filter((r) => r.dv > 3 * 86400);
     const tiklangan = OY.filter((r) => r.t), jamiS = OY.reduce((a, r) => a + r.dvOy, 0), ort = tiklangan.length ? tiklangan.reduce((a, r) => a + r.dv, 0) / tiklangan.length : 0;
@@ -1216,38 +1216,43 @@ const SAH = {
     const turS = (A) => ["BS", "MSAN", "OLT"].map((t) => [t, A.filter((r) => r.tur === t).length]).filter((x) => x[1]).map(([t, v]) => `${BS_TUR[t][0]} ${t} ${fmt(v)}`).join(" · ") || "—";
     const TMs = [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Boshqa").sort();
     let h = `<div class="xs muted" style="margin:-4px 0 2px">«7-bog'lama» guruhidagi monitoring xabarlari · BS — mobil baza stansiyalari, MSAN va OLT — simli tarmoq qurilmalari · yangilandi ${esc(d.vaqt || "")}</div>
-      <div class="tblbar" style="margin:0">${tanlov("bsTur", "Barcha turlar", [["BS", "📶 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"]])}${tanlov("bsT", "Barcha tumanlar", TMs)}
-        ${F.bsTur || F.bsT ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
+      <div class="tblbar" style="margin:0">${tanlov("bsTur", "Barcha turlar", [["BS", "📶 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"]])}${tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]])}${tanlov("bsT", "Barcha tumanlar", TMs)}
+        ${F.bsTur || F.bsT || F.bsG ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';F.bsG='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-      ${kpi("🔴", "Hozir o'chiq", ochY.length, turS(ochY), { rang: ochY.length ? "var(--red)" : "var(--green)" })}
-      ${kpi("⚡", "Bugun", BUG.length, `tiklangan ${fmt(BUG.filter((r) => r.t).length)} · ${turS(BUG)}`)}
-      ${kpi("📅", "Oy avariyalari", OY.length, turS(OY), { spark: spark(kun.slice(0, K), "#FF8E9B") })}
+      ${["servis", "elektr"].map((g) => { const q = BS_G[g], hz = ochY.filter((r) => r.g === g), A = OY.filter((r) => r.g === g);
+        return kpi(q[0], `${q[1]} — hozir`, hz.length, `bugun ${fmt(BUG.filter((r) => r.g === g).length)} · oy ${fmt(A.length)} · jami ${bsDv(A.reduce((a, r) => a + r.dvOy, 0), 1)}`, { rang: hz.length ? q[2] : "var(--green)", bos: `F.bsG=F.bsG==='${g}'?'':'${g}';chiz()` }); }).join("")}
+      ${kpi("📅", "Oy avariyalari", OY.length, `bugun +${fmt(BUG.length)} · ${turS(OY)}`, { spark: spark(kun.slice(0, K), "#FF8E9B") })}
       ${kpi("⏱", "Jami o'chiq vaqt", bsDv(jamiS, 1), "shu oy, barcha avariyalar yig'indisi", { kichik: 1 })}
       ${kpi("⌛", "O'rtacha tiklanish", bsDv(ort, 1), `${fmt(tiklangan.length)} ta tiklangan avariya bo'yicha`, { kichik: 1 })}
       ${kpi("⚠️", "1 soatdan uzoq", uzoq.length, `oy avariyalarining ${vf(pct(uzoq.length, OY.length))}% · adminlarga xabar boradi`, { rang: uzoq.length ? "var(--yellow)" : "", bos: "F.bsU='1';chizJadvallar()" })}</div>`;
     // hozir o'chiqlar
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🔴 Hozir o'chiq</div><div class="xs muted">eng uzoq o'chiq turganlari tepada · ${esc(bsVaqtM(H))} holati</div></div></div>
-      ${ochY.length ? `<div style="display:flex;flex-direction:column;gap:8px">${ochY.map((r) => bsOchQator(r)).join("")}</div>` : `<div class="bos" style="padding:18px">✅ Hozir o'chiq BS yoki qurilma yo'q</div>`}
+      ${ochY.length ? ["servis", "elektr", "boshqa"].map((g) => { const A = ochY.filter((r) => r.g === g); return A.length ? `<div class="sm" style="font-weight:800;margin:10px 0 6px;color:${BS_G[g][2]}">${BS_G[g][0]} ${BS_G[g][1]} · ${fmt(A.length)}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">${A.map((r) => bsOchQator(r)).join("")}</div>` : ""; }).join("") : `<div class="bos" style="padding:18px">✅ Hozir o'chiq BS yoki qurilma yo'q</div>`}
       ${ochE.length ? `<div class="xs muted" style="margin-top:12px">❔ Yana ${fmt(ochE.length)} ta avariya 3 kundan ko'p ochiq turibdi — tiklangani haqida xabar kelmagan bo'lishi mumkin: ${ochE.slice(0, 8).map((r) => `${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})`).join(", ")}${ochE.length > 8 ? "…" : ""}</div>` : ""}</div>`;
     // tumanlar
-    h += `<div class="g3">${TMs.map((t) => { const A = L.filter((r) => r.bs.startsWith(oyP) && r.tm === t && (!F.bsTur || r.tur === F.bsTur)), q = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && (!F.bsTur || r.tur === F.bsTur)).length,
+    h += `<div class="g3">${TMs.map((t) => { const A = L.filter((r) => r.bs.startsWith(oyP) && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)), q = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)).length,
       s = A.reduce((a, r) => a + r.dvOy, 0), bu = A.filter((r) => r.bs.startsWith(bugP)).length;
       return `<div class="glass card" style="cursor:pointer" onclick="F.bsT=F.bsT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div>${q ? `<span class="tag tr">🔴 ${fmt(q)} o'chiq</span>` : `<span class="tag tg">✅ hammasi ishlayapti</span>`}</div>
         <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 4px"><span class="num" style="font-size:34px">${fmt(A.length)}</span><span class="sm muted">avariya shu oy · bugun +${fmt(bu)}</span></div>
+        <div class="row sm" style="gap:14px;margin:4px 0 2px;flex-wrap:wrap">${["servis", "elektr"].map((g) => { const B = A.filter((r) => r.g === g), hz = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && r.g === g).length;
+          return `<span style="color:${BS_G[g][2]}">${BS_G[g][0]} <b>${fmt(B.length)}</b> <span class="xs muted">${bsDv(B.reduce((a, r) => a + r.dvOy, 0), 1)}${hz ? ` · hozir ${fmt(hz)}` : ""}</span></span>`; }).join("")}</div>
         <div class="xs muted">${turS(A)}</div><div class="row xs" style="gap:12px;margin-top:8px;flex-wrap:wrap"><span>⏱ jami <b>${bsDv(s, 1)}</b></span><span>⚠️ 1 soatdan uzoq <b>${fmt(A.filter((r) => r.dv >= 3600).length)}</b></span></div></div>`; }).join("")}</div>`;
     // kunlik grafik + sabablar
     const SB = {}; OY.forEach((r) => { const s = r.sabab || (r.tur === "BS" ? "Sabab ko'rsatilmagan" : "Javob bermadi (so'rovlarga)"); SB[s] = (SB[s] || 0) + 1; });
     const SBL = Object.entries(SB).sort((a, b) => b[1] - a[1]).slice(0, 8), sbMx = SBL.length ? SBL[0][1] : 1;
     h += `<div class="g11"><div class="glass card"><div class="ttl">Kunlik avariyalar</div>${ustunGrafik(kun.slice(0, K), { rang: "#FF8E9B" })}</div>
-      <div class="glass card"><div class="ttl">Avariya sabablari</div><div class="xs muted" style="margin-bottom:10px">shu oy · BS xabarlarida sabab yoziladi</div>
-      ${SBL.map(([s, v]) => `<div style="margin-bottom:10px"><div class="between sm"><span>${esc(s)}</span><b>${fmt(v)}</b></div><div class="trk" style="margin-top:4px"><i style="width:${v * 100 / sbMx}%;background:#FF8E9B"></i></div></div>`).join("") || `<div class="muted sm">—</div>`}</div></div>`;
+      <div class="glass card"><div class="ttl">Avariya sabablari</div><div class="xs muted" style="margin-bottom:10px">shu oy · <span style="color:var(--red)">■</span> servis ketgan · <span style="color:var(--yellow)">■</span> elektr o'chgan</div>
+      ${SBL.map(([s, v]) => `<div style="margin-bottom:10px"><div class="between sm"><span>${esc(s)}</span><b>${fmt(v)}</b></div><div class="trk" style="margin-top:4px"><i style="width:${v * 100 / sbMx}%;background:${(({ servis: "var(--red)", elektr: "var(--yellow)" })[/сервис|javob bermadi/i.test(s) ? "servis" : /электропит/i.test(s) ? "elektr" : ""]) || "#8FA6CC"}"></i></div></div>`).join("") || `<div class="muted sm">—</div>`}</div></div>`;
     // eng ko'p o'chadiganlar
-    const og = {}; OY.forEach((r) => { const o = og[r.ob] || (og[r.ob] = { ob: r.ob, izoh: r.izoh, tur: r.tur, tm: r.tm, n: 0, s: 0, ox: "" }); o.n++; o.s += r.dvOy; if (r.bs > o.ox) o.ox = r.bs; });
+    const og = {}; OY.forEach((r) => { const o = og[r.ob] || (og[r.ob] = { ob: r.ob, izoh: r.izoh, tur: r.tur, tm: r.tm, n: 0, s: 0, ox: "" }); o.n++; o.s += r.dvOy; o[r.g] = (o[r.g] || 0) + 1; if (r.bs > o.ox) o.ox = r.bs; });
     const OG = Object.values(og);
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏚 Eng ko'p o'chadiganlar</div><div class="xs muted">shu oy · nomini bosing — uning avariyalari</div></div>${exBtn("bsO")}</div>
       ${jadval("bsO", { nom: "eng_kop_ochadigan", sort: { k: "n", d: -1 }, rows: () => OG, cols: [
         { k: "ob", n: "BS / qurilma", f: (o) => `<b style="cursor:pointer" onclick="TBL.bsA&&(TBL.bsA.q=${esc(JSON.stringify(o.ob))});chizJadvallar()">${esc(o.ob)}</b>${o.izoh ? ` <span class="xs muted">${esc(o.izoh)}</span>` : ""}` },
         { k: "tur", n: "Tur", f: (o) => bsTeg(o.tur), x: (o) => o.tur }, { k: "tm", n: "Tuman" }, { k: "n", n: "Avariya", r: 1, f: (o) => `<b>${fmt(o.n)}</b>` },
+        { k: "servis", n: "📵 Servis", r: 1, s: (o) => o.servis || 0, f: (o) => o.servis ? `<b style="color:var(--red)">${fmt(o.servis)}</b>` : "·", x: (o) => o.servis || 0 },
+        { k: "elektr", n: "⚡ Elektr", r: 1, s: (o) => o.elektr || 0, f: (o) => o.elektr ? `<b style="color:var(--yellow)">${fmt(o.elektr)}</b>` : "·", x: (o) => o.elektr || 0 },
         { k: "s", n: "Jami o'chiq", r: 1, f: (o) => bsDv(o.s), x: (o) => Math.round(o.s / 60) }, { k: "o", n: "O'rtacha", r: 1, s: (o) => o.s / o.n, f: (o) => bsDv(o.s / o.n), x: (o) => Math.round(o.s / o.n / 60) },
         { k: "ox", n: "Oxirgisi", f: (o) => esc(bsVaqtM(bsVaqt(o.ox))), x: (o) => o.ox }] })}</div>`;
     // barcha avariyalar
@@ -1257,7 +1262,7 @@ const SAH = {
         { k: "bs", n: "Boshlandi", f: (r) => esc(bsVaqtM(r.b)) }, { k: "ts", n: "Tiklandi", f: (r) => r.t ? esc(bsVaqtM(r.t)) : `<span class="tag tr">🔴 o'chiq</span>`, x: (r) => r.ts || "o'chiq" },
         { k: "dv", n: "Davomiyligi", r: 1, f: (r) => `<b style="color:${r.dv >= 3600 ? "var(--red)" : r.dv >= 1800 ? "var(--yellow)" : "inherit"}">${bsDv(r.dv)}</b>`, x: (r) => Math.round(r.dv / 60) },
         { k: "ob", n: "BS / qurilma", f: (r) => `<b>${esc(r.ob)}</b>${r.izoh ? ` <span class="xs muted">${esc(r.izoh)}</span>` : ""}` }, { k: "tur", n: "Tur", f: (r) => bsTeg(r.tur), x: (r) => r.tur }, { k: "tm", n: "Tuman" },
-        { k: "sabab", n: "Sabab", f: (r) => `<span class="muted">${esc(r.sabab || "—")}</span>` }, { k: "muhim", n: "Muhimlik" }, { k: "id", n: "ID", f: (r) => `<span class="xs dim">${esc(r.id)}</span>` }] })}</div>`;
+        { k: "g", n: "Avariya turi", f: (r) => bsGTeg(r.g), x: (r) => BS_G[r.g][1] }, { k: "sabab", n: "Sabab", f: (r) => `<span class="muted">${esc(r.sabab || "—")}</span>` }, { k: "muhim", n: "Muhimlik" }, { k: "id", n: "ID", f: (r) => `<span class="xs dim">${esc(r.id)}</span>` }] })}</div>`;
     return h;
   },
   tuman(nom) {
@@ -1386,6 +1391,9 @@ function oltHolat(r) { return !r.p ? "x" : r.bo === 0 ? "r" : r.b / r.p > .8 ? "
 // ---- 📶 Avariyalar: Apps Script "_bs" varag'i (serverdagi bs_kuzat.py «7-bog'lama» guruhidan yozadi).
 // Qator: [ID, tur (BS/MSAN/OLT/Q), tuman, obyekt, izoh (manzil), sabab, muhimlik, boshlandi, tugadi, davom (s), ATS] — vaqtlar "yyyy-MM-dd HH:mm:ss"
 let BSA = { d: null, yuk: false, t: 0 };
+const BS_G = { servis: ["📵", "Servis ketgan", "var(--red)", "tr"], elektr: ["⚡", "Elektr o'chgan", "var(--yellow)", "ty"], boshqa: ["🔧", "Boshqa avariya", "var(--soft)", "tx"] };
+function bsGuruh(tur, sabab) { const s = String(sabab || "").toLowerCase(); return tur !== "BS" || s.includes("сервис") ? "servis" : s.includes("электропит") ? "elektr" : "boshqa"; }   // OLT/MSAN javob bermasa — servis
+function bsGTeg(g) { const q = BS_G[g]; return `<span class="tag ${q[3]}">${q[0]} ${q[1]}</span>`; }
 const BS_TUR = { BS: ["📶", "BS", "tr"], MSAN: ["☎️", "MSAN", "ty"], OLT: ["🔆", "OLT", "tv"], Q: ["🔧", "Qurilma", "tx"] };
 function bsMalumot() {
   if (BSA.d && (Date.now() - BSA.t < 120e3 || BSA.yuk)) return BSA.d;   // jonli ma'lumot — 2 daqiqada yangilanadi
@@ -1407,7 +1415,7 @@ function bsQatorlar(rows, H) {
   return (rows || []).map((x) => { const b = bsVaqt(x[7]), t = bsVaqt(x[8]), tur = BS_TUR[x[1]] ? String(x[1]) : "Q";
     const dv = t && b ? Math.max(0, (t - b) / 1000) : b ? Math.max(0, (H - b) / 1000) : 0;
     return { id: String(x[0]), tur, tm: String(x[2] || "Boshqa"), ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), muhim: String(x[6] || ""),
-      b, t, bs: String(x[7] || ""), ts: String(x[8] || ""), dv, dvOy: dv, ats: String(x[10] || "") }; }).filter((r) => r.b);
+      b, t, bs: String(x[7] || ""), ts: String(x[8] || ""), dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]) }; }).filter((r) => r.b);
 }
 function bsOltAbonent(r) {   // OLT avariyasi: SBMS «2.3.1.6» dagi shu OLT (tarmoq nomi ATS kodi bilan boshlanadi) band portlari
   if (r.tur !== "OLT" || !r.ats) return null;
@@ -1427,7 +1435,7 @@ function bsDemo() {
   const p = (x) => String(x).padStart(2, "0"), n = new Date(), f = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   const OB = [["BS", "Qiziltepa", "NVKZ_5785_Boston QFY", ""], ["BS", "Qiziltepa", "NVKZ_5802_Qiziltepa Vokzal", ""], ["BS", "Navbahor", "NVBS_56527_Navkar MFY", ""], ["BS", "Konimex", "NVKN_56741_A-379-1", ""],
     ["MSAN", "Navbahor", "NVBS-562-MS-2_Huawei-MA5603T_1", "Beshrabot 28-uy"], ["MSAN", "Qiziltepa", "NVKZ-555-MS-6-ZTE-C300M-1", "Yoshlik 5-uy"], ["OLT", "Navbahor", "NVBS-562.4-GP-ZTE-C650-M.MUMIN", ""], ["MSAN", "Konimex", "NVKN-512-MS-3-ZTE-C350M-1", "Berdaq"]];
-  const SB = ["Отсутствует электропитание БС", "Отсутствует электропитание БС", "Потеря связи с БС", "Высокая температура"], rows = [];
+  const SB = ["Отсутствует электропитание БС", "Отсутствие сервиса на БС", "Отсутствует электропитание БС", "Высокая температура"], rows = [];
   for (let i = 0; i < 140; i++) { const o = OB[(i * 5) % OB.length], b = new Date(n - (i * 9.7 + 0.3) * 3600e3), dv = (i % 7 === 0 ? 5400 : 300 + (i * 397) % 2400), t = i < 3 ? null : new Date(+b + dv * 1000);
     rows.push([String(2905700 - i), o[0], o[1], o[2], o[3], o[0] === "BS" ? SB[i % 4] : "", "Высокая", f(b), t ? f(t) : "", t ? String(dv) : "", (o[2].match(/^[A-Z]{4}-(\d{3}(?:\.\d+)?)-/) || ["", ""])[1]]); }
   return { ok: true, bor: true, rows, hozir: f(n), vaqt: bsVaqtM(n) };
