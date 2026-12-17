@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>7-bog'lama sotuv</title>
+<title>7-bog'lama Nazorat</title>
 <link rel="icon" href="../belgi.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -185,7 +185,7 @@ body.tv .tvchiq{display:flex}
 <div id="kirish" class="hidden">
   <div class="kbox glass">
     <img class="logo" src="../belgi.png" alt="">
-    <h1>7-bog'lama sotuv</h1>
+    <h1>7-bog'lama Nazorat</h1>
     <div class="sub" id="kSub">Saytga kirish</div>
     <div id="kQadam"></div>
     <div class="kizoh">Kirish uchun ruxsat kerak bo'lsa, adminga yozing:<br><a href="https://t.me/Shakhzod_Jamilov" target="_blank" rel="noopener">@Shakhzod_Jamilov</a></div>
@@ -436,7 +436,7 @@ const MENYU = [
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
   const tm = tumanlarRoyxat(); qismBelgi(QISM);
-  $("side").innerHTML = `<div class="brand"><img src="../belgi.png" alt=""><div><b>7-bog'lama sotuv</b><span>Uztelecom · ${esc(D.oy || "")}</span></div></div>
+  $("side").innerHTML = `<div class="brand"><img src="../belgi.png" alt=""><div><b>7-bog'lama Nazorat</b><span>Uztelecom · ${esc(D.oy || "")}</span></div></div>
     ${MENYU.map(([g, L]) => `<div class="grp">${g}</div>${L.filter((x) => !x[5] || exRuxsat()).map(([k, e, n, b, c]) => { const v = b ? b() : 0;
       return `<div class="nav ${BET === k ? "on" : ""}" data-bet="${k}"><span class="e">${e}</span>${n}${v ? `<span class="bdg ${c || ""}">${fmt(v)}</span>` : ""}</div>`; }).join("")}`).join("")}
     <div class="grp">Tumanlar</div>${tm.map((t) => `<div class="nav ${BET === "tm:" + t ? "on" : ""}" data-bet="tm:${esc(t)}"><span class="e">📍</span>${esc(t)}</div>`).join("")}
