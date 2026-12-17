@@ -1211,18 +1211,18 @@ const SAH = {
     const T = (r) => (!F.bsTur || r.tur === F.bsTur) && (!F.bsT || r.tm === F.bsT) && (!F.bsG || r.g === F.bsG);
     const OY = L.filter((r) => r.bs.startsWith(oyP) && T(r)), BUG = OY.filter((r) => r.bs.startsWith(bugP));
     const OCH = L.filter((r) => !r.t && T(r)).sort((a, b) => b.dv - a.dv), ochY = OCH.filter((r) => r.dv <= 3 * 86400), ochE = OCH.filter((r) => r.dv > 3 * 86400);
-    const tiklangan = OY.filter((r) => r.t), jamiS = OY.reduce((a, r) => a + r.dvOy, 0), ort = tiklangan.length ? tiklangan.reduce((a, r) => a + r.dv, 0) / tiklangan.length : 0;
+    const tiklangan = OY.filter((r) => r.t), servisS = OY.filter((r) => r.g === "servis").reduce((a, r) => a + r.dvOy, 0), ort = tiklangan.length ? tiklangan.reduce((a, r) => a + r.dv, 0) / tiklangan.length : 0;
     const uzoq = OY.filter((r) => r.dv >= 3600), kun = Array(n).fill(0); OY.forEach((r) => { const k = +r.bs.slice(8, 10); if (k >= 1 && k <= n) kun[k - 1]++; });
     const turS = (A) => ["BS", "MSAN", "OLT"].map((t) => [t, A.filter((r) => r.tur === t).length]).filter((x) => x[1]).map(([t, v]) => `${BS_TUR[t][0]} ${t} ${fmt(v)}`).join(" · ") || "—";
     const TMs = [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Boshqa").sort();
     let h = `<div class="xs muted" style="margin:-4px 0 2px">«7-bog'lama» guruhidagi monitoring xabarlari · BS — mobil baza stansiyalari, MSAN va OLT — simli tarmoq qurilmalari · yangilandi ${esc(d.vaqt || "")}</div>
-      <div class="tblbar" style="margin:0">${tanlov("bsTur", "Barcha turlar", [["BS", "📶 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"]])}${tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]])}${tanlov("bsT", "Barcha tumanlar", TMs)}
+      <div class="tblbar" style="margin:0">${[tanlov("bsTur", "Barcha turlar", [["BS", "📶 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"], ["Q", "🔧 Boshqa qurilma (NR, PTN)"]]), tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]]), tanlov("bsT", "Barcha tumanlar", TMs)].join("").replaceAll("chizJadvallar()", "chiz()")}
         ${F.bsTur || F.bsT || F.bsG ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';F.bsG='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       ${["servis", "elektr"].map((g) => { const q = BS_G[g], hz = ochY.filter((r) => r.g === g), A = OY.filter((r) => r.g === g);
         return kpi(q[0], `${q[1]} — hozir`, hz.length, `bugun ${fmt(BUG.filter((r) => r.g === g).length)} · oy ${fmt(A.length)} · jami ${bsDv(A.reduce((a, r) => a + r.dvOy, 0), 1)}`, { rang: hz.length ? q[2] : "var(--green)", bos: `F.bsG=F.bsG==='${g}'?'':'${g}';chiz()` }); }).join("")}
       ${kpi("📅", "Oy avariyalari", OY.length, `bugun +${fmt(BUG.length)} · ${turS(OY)}`, { spark: spark(kun.slice(0, K), "#FF8E9B") })}
-      ${kpi("⏱", "Jami o'chiq vaqt", bsDv(jamiS, 1), "shu oy, barcha avariyalar yig'indisi", { kichik: 1 })}
+      ${kpi("⏱", "Jami servis yo'q vaqt", `<span style="color:var(--red)">${bsDv(servisS, 1)}</span>`, `shu oy, 📵 servis ketgan ${fmt(OY.filter((r) => r.g === "servis").length)} ta avariya yig'indisi`, { kichik: 1 })}
       ${kpi("⌛", "O'rtacha tiklanish", bsDv(ort, 1), `${fmt(tiklangan.length)} ta tiklangan avariya bo'yicha`, { kichik: 1 })}
       ${kpi("⚠️", "1 soatdan uzoq", uzoq.length, `oy avariyalarining ${vf(pct(uzoq.length, OY.length))}% · adminlarga xabar boradi`, { rang: uzoq.length ? "var(--yellow)" : "", bos: "F.bsU='1';chizJadvallar()" })}</div>`;
     // hozir o'chiqlar
