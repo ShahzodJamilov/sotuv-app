@@ -1290,7 +1290,7 @@ const SAH = {
         { rang: jim.length ? "var(--red)" : "var(--green)" })}
       ${kpi("📸", "Bugungi hisobotlar", BR.filter((r) => r.ism).length, `rasm ${fmt(BR.reduce((a, r) => a + r.rasm, 0))} · lokatsiya ${fmt(BR.filter((r) => r.geo).length)}${BR.some((r) => r.video) ? ` · video ${fmt(BR.reduce((a, r) => a + r.video, 0))}` : ""}`)}
       ${kpi("📅", "Oy bo'yicha me'yor", oyF.j ? `${vf(pct(oyF.ok, oyF.j))}%` : "—", `${fmt(oyF.ok)} / ${fmt(oyF.j)} soat · 1–${K} ${esc(OYNOM[O - 1])}`, { spark: spark(oyF.kun.filter((x) => x !== null), "#3EE08F"), kichik: 1 })}
-      ${kpi("⚠️", "Shubhali hisobotlar", shub.length, "shu oy · forward, takror rasm, tumandan uzoq", { rang: shub.length ? "var(--yellow)" : "", bos: "F.nzS='1';F.nzD='';chizJadvallar()", kichik: 1 })}</div>`;
+      ${kpi("⚠️", "Shubhali hisobotlar", shub.length, "shu oy · forward, boshqa kunning rasmi, tumandan uzoq", { rang: shub.length ? "var(--yellow)" : "", bos: "F.nzS='1';F.nzD='';chizJadvallar()", kichik: 1 })}</div>`;
     // soatlar jadvali
     const kat = (n, s) => { const st = X.holat(n.ism, K, s), A = X.soatda(n.ism, K, s), t = X.tugadi(K, s), b = X.boshlandi(K, s);
       const [bg, ch] = st === "ok" ? ["rgba(62,224,143,.22)", "var(--green)"] : st === "qisman" ? ["rgba(255,201,74,.2)", "var(--yellow)"] : t ? ["rgba(255,107,122,.16)", "var(--red)"] : ["rgba(255,255,255,.05)", "var(--dim)"];
@@ -1527,7 +1527,7 @@ function bsDemo() {
 // royxat: [{ism, tuman, ids: [TG ID]}] — ID bo'yicha nazoratchi aniqlanadi. Me'yor: har ish soatida rasm + lokatsiya.
 let NZA = { d: null, yuk: false, t: 0, k: "" }, NZX = { nuqta: [], map: null };
 const NZ_SOAT = { 1: [9, 10, 11, 12, 14, 15, 16], 2: [9, 10, 11, 12, 14, 15, 16], 3: [9, 10, 11, 12, 14, 15, 16], 4: [9, 10, 11, 12, 14, 15, 16], 5: [9, 10, 11, 12, 14, 15, 16], 6: [9, 10, 11, 12, 14] };   // getDay(): 0 — yakshanba
-const NZ_MARKAZ = { Qiziltepa: [40.034, 64.851], Navbahor: [40.226, 65.329], Konimex: [40.278, 65.148] }, NZ_UZOQ = 45;   // km — tuman markazidan shundan uzoq bo'lsa belgi
+const NZ_MARKAZ = { Qiziltepa: [40.034, 64.851], Navbahor: [40.226, 65.329] }, NZ_UZOQ = 45;   // km — tuman markazidan shundan uzoq bo'lsa belgi (Konimex juda katta — tekshirilmaydi)
 const NZ_RANGLAR = ["#2FA8FF", "#3EE08F", "#FFC94A", "#FF6B7A", "#A78BFA", "#FF9F43", "#4DD0E1", "#F06292", "#AED581", "#FFFFFF"];
 function nzMalumot() {   // tanlangan sana oyi (1-sanadan shu kungacha); bugun bo'lsa 2 daqiqada yangilanadi
   const k = D ? D.sana : "", shu = NZA.d && NZA.k === k;
@@ -1549,7 +1549,8 @@ function nzHisob(d) {
     const r = { k: String(x[0]), vs: String(x[1]), v, id: String(x[2]), prof: String(x[3] || ""), rasm: +x[4] || 0, video: +x[5] || 0, lat, lon, geo, izoh: String(x[8] || ""), fwd: String(x[9]) === "1", tk: String(x[10] || ""),
       ism: n ? n.ism : "", tm: n ? n.tm : "", kun: +String(x[1]).slice(8, 10), soat: +String(x[1]).slice(11, 13), shub: [] };
     if (r.fwd) r.shub.push(["↪ forward", "Boshqa joydan forward qilingan xabar"]);
-    if (r.tk) r.shub.push(["♻ takror rasm", "Bu rasm oldin yuborilgan: " + r.tk]);
+    const tkS = r.tk.match(/^(\d{2})\.(\d{2})/);   // takror — faqat boshqa kunning rasmi qayta yuborilsa (shu kungi ikki marta yuborish emas)
+    if (r.tk && !(tkS && +tkS[1] === r.kun && +tkS[2] === +String(x[1]).slice(5, 7))) r.shub.push(["♻ takror rasm", "Bu rasm oldin yuborilgan: " + r.tk]);
     const m = NZ_MARKAZ[r.tm]; if (geo && m) { const km = nzKm(m[0], m[1], lat, lon); if (km > NZ_UZOQ) r.shub.push([`🧭 ${Math.round(km)} km`, `Lokatsiya ${r.tm} markazidan ~${Math.round(km)} km uzoqda`]); }
     return r; }).filter((r) => r.v && r.v <= H).sort((a, b) => a.v - b.v);
   const S = {}; R.forEach((r) => { if (!r.ism) return; const q = ((S[r.ism] = S[r.ism] || {})[r.kun] = S[r.ism][r.kun] || {})[r.soat] = S[r.ism][r.kun][r.soat] || []; q.push(r); });
