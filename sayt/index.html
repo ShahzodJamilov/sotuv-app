@@ -1160,9 +1160,11 @@ const SAH = {
       ${kpi("⚡", "Bugun", kun[kun.length - 1] || 0, `kecha: ${kun[kun.length - 2] || 0}`, { spark: spark(kun, "#2FA8FF") })}
       ${(() => { const o = nfOchTuman().find((x) => x.nom === nom); return o ? kpi("🗑", "O'chib ketgan", `<span style="color:var(--soft)">${fmt(o.oy)}</span>`, `shu oy SBMS'dan yo'qolgan · bugun +${fmt(o.bugun)}${o.j ? ` · AB'ning ${vf(Math.round(o.oy * 1000 / o.j) / 10)}%` : ""}`, { spark: spark(o.kun, "#8FA6CC"), bos: "betga('nf')" }) : ""; })()}</div>`;
     h += `<div class="glass card"><div class="ttl">Kunlik sotuvlar</div>${ustunGrafik(kun)}</div>`;
-    const L = (A.reyting || []).filter((o) => o.tuman === nom);
+    const KS = {}, { k: KK } = sanaQ(); ((D.oysot && D.oysot.rows) || []).forEach((r) => { if (r[0] === KK - 1) { const q = txSkel(r[2]); KS[q] = (KS[q] || 0) + 1; } });   // kechagi sotuvlar
+    const L = (A.reyting || []).filter((o) => o.tuman === nom).map((o) => ({ ...o, kecha: KS[txSkel(o.nom)] || 0 }));
     h += `<div class="g11"><div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">🏆 Xodimlar</div>${exBtn("tmR")}</div>
-      ${jadval("tmR", { nom: "xodimlar_" + nom, rows: () => L, cols: [{ k: "nom", n: "Xodim", f: (o) => `${avatar(o.nom)}<b>${esc(o.nom)}</b>` }, { k: "son", n: "Sotuv", r: 1 }, { k: "active", n: "Active", r: 1 }, { k: "idle", n: "Idle", r: 1 }, { k: "bugun", n: "Bugun", r: 1 }] })}</div>
+      ${jadval("tmR", { nom: "xodimlar_" + nom, rows: () => L, cols: [{ k: "nom", n: "Xodim", f: (o) => `${avatar(o.nom)}<b>${esc(o.nom)}</b>` }, { k: "son", n: "Sotuv", r: 1 }, { k: "active", n: "Active", r: 1 }, { k: "idle", n: "Idle", r: 1 },
+        { k: "bugun", n: "Bugun", r: 1, f: (o) => o.bugun ? `<span class="tag tg">+${fmt(o.bugun)}</span>` : `<span class="dim">0</span>` }, { k: "kecha", n: "Kecha", r: 1, f: (o) => o.kecha ? `<span class="tag tb">${fmt(o.kecha)}</span>` : `<span class="dim">0</span>` }] })}</div>
       <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">⏳ Idle abonentlar</div>${exBtn("tmI")}</div>
       ${jadval("tmI", { nom: "idle_" + nom, rows: () => (A.idlelar || []).filter((a) => a.tuman === nom).map((a) => ({ ...a, kut: kunFarq(a.sana) })), sort: { k: "kut", d: -1 }, cols: [{ k: "login", n: "Login" }, { k: "abonent", n: "Abonent" }, { k: "op", n: "Xodim" },
         { k: "kut", n: "Kutmoqda", r: 1, f: (a) => `<span class="tag ${a.kut > 7 ? "tr" : "ty"}">${a.kut} kun</span>` }, { k: "pulisiz", n: "Pul", f: (a) => a.pulisiz ? "❌" : "💰", x: (a) => a.pulisiz ? "yo'q" : "bor" }] })}</div></div>`;
