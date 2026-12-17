@@ -1597,7 +1597,7 @@ function nzXaritaChiz() {   // chiz() dan keyin: Leaflet (OpenStreetMap) bilan n
 }
 function nzDemo() {
   const p = (x) => String(x).padStart(2, "0"), q = String(D && D.sana || "").split(".").map(Number), Y = q[2] || 2026, O = q[1] || 12, K = q[0] || 17, now = new Date(Y, O - 1, K, 15, 20);
-  const RY = [["Nazoratchi 1", "Qiziltepa"], ["Nazoratchi 2", "Qiziltepa"], ["Nazoratchi 3", "Qiziltepa"], ["Nazoratchi 4", "Navbahor"], ["Nazoratchi 5", "Navbahor"], ["Nazoratchi 6", "Navbahor"], ["Nazoratchi 7", "Navbahor"], ["Nazoratchi 8", "Konimex"], ["Nazoratchi 9", "Konimex"], ["Nazoratchi 10", "Konimex"]];
+  const RY = [["Nazoratchi 1", "Qiziltepa"], ["Nazoratchi 2", "Qiziltepa"], ["Nazoratchi 3", "Qiziltepa"], ["Nazoratchi 4", "Navbahor"], ["Nazoratchi 5", "Navbahor"], ["Nazoratchi 6", "Navbahor"], ["Nazoratchi 7", "Navbahor"], ["Nazoratchi 8", "Konimex"], ["Nazoratchi 9", "Konimex"], ["Nazoratchi 10", "Konimex"]];   // namuna — haqiqiy ismlar kodda yo'q
   const royxat = RY.map(([ism, tuman], i) => ({ ism, tuman, ids: i === 8 ? [] : [1000 + i] })), rows = []; let id = 1;
   for (let k = 1; k <= K; k++) { const dw = new Date(Y, O - 1, k).getDay(), S = NZ_SOAT[dw] || [];
     RY.forEach(([ism, tm], i) => { if (i === 8) return; const m = NZ_MARKAZ[tm];
