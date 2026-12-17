@@ -1216,7 +1216,7 @@ const SAH = {
     const turS = (A) => ["BS", "MSAN", "OLT"].map((t) => [t, A.filter((r) => r.tur === t).length]).filter((x) => x[1]).map(([t, v]) => `${BS_TUR[t][0]} ${t} ${fmt(v)}`).join(" · ") || "—";
     const TMs = [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Boshqa").sort();
     let h = `<div class="xs muted" style="margin:-4px 0 2px"><b style="color:var(--soft)">${esc(OYNOM[O - 1][0].toUpperCase() + OYNOM[O - 1].slice(1))} ${Y}, 1–${K}</b> · boshqa oyni ko'rish uchun tepadan sanani tanlang · «7-bog'lama» guruhidagi monitoring xabarlari · BS — mobil baza stansiyalari, MSAN va OLT — simli tarmoq qurilmalari · yangilandi ${esc(d.vaqt || "")}</div>
-      <div class="tblbar" style="margin:0">${[tanlov("bsTur", "Barcha turlar", [["BS", "📶 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"], ["Q", "🔧 Boshqa qurilma (NR, PTN)"]]), tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]]), tanlov("bsT", "Barcha tumanlar", TMs)].join("").replaceAll("chizJadvallar()", "chiz()")}
+      <div class="tblbar" style="margin:0">${[tanlov("bsTur", "Barcha turlar", [["BS", "🗼 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"], ["Q", "🔧 Boshqa qurilma (NR, PTN)"]]), tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]]), tanlov("bsT", "Barcha tumanlar", TMs)].join("").replaceAll("chizJadvallar()", "chiz()")}
         ${F.bsTur || F.bsT || F.bsG ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';F.bsG='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       ${["servis", "elektr"].map((g) => { const q = BS_G[g], hz = ochY.filter((r) => r.g === g), A = OY.filter((r) => r.g === g);
@@ -1394,7 +1394,7 @@ let BSA = { d: null, yuk: false, t: 0, k: "" };   // k — qaysi sana uchun olin
 const BS_G = { servis: ["📵", "Servis ketgan", "var(--red)", "tr"], elektr: ["⚡", "Elektr o'chgan", "var(--yellow)", "ty"], boshqa: ["🔧", "Boshqa avariya", "var(--soft)", "tx"] };
 function bsGuruh(tur, sabab) { const s = String(sabab || "").toLowerCase(); return tur !== "BS" || s.includes("сервис") ? "servis" : s.includes("электропит") ? "elektr" : "boshqa"; }   // OLT/MSAN javob bermasa — servis
 function bsGTeg(g) { const q = BS_G[g]; return `<span class="tag ${q[3]}">${q[0]} ${q[1]}</span>`; }
-const BS_TUR = { BS: ["📶", "BS", "tr"], MSAN: ["☎️", "MSAN", "ty"], OLT: ["🔆", "OLT", "tv"], Q: ["🔧", "Qurilma", "tx"] };
+const BS_TUR = { BS: ["🗼", "BS", "tr"], MSAN: ["☎️", "MSAN", "ty"], OLT: ["🔆", "OLT", "tv"], Q: ["🔧", "Qurilma", "tx"] };
 function bsMalumot() {   // tanlangan sana oyi (1-sanadan shu kungacha); bugun bo'lsa 2 daqiqada yangilanadi
   const k = D ? D.sana : "", shu = BSA.d && BSA.k === k;
   if (shu && (D.otmish || Date.now() - BSA.t < 120e3 || BSA.yuk)) return BSA.d;
