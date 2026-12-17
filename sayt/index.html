@@ -1590,7 +1590,10 @@ function nzXaritaChiz() {   // chiz() dan keyin: Leaflet (OpenStreetMap) bilan n
       if (ll.length > 1) L.polyline(ll, { color: A[0].rang, weight: 3, opacity: .75 }).addTo(m);
       A.forEach((p, i) => L.circleMarker([p.lat, p.lon], { radius: i === A.length - 1 ? 8 : 6, color: "#062457", weight: 2, fillColor: p.rang, fillOpacity: .95 }).addTo(m)
         .bindPopup(`<b>${esc(p.ism)}</b><br>${esc(p.vs.slice(11, 16))}${p.rasm ? ` · ${p.rasm} rasm` : ""}${p.izoh ? `<br>${esc(p.izoh.slice(0, 160))}` : ""}${p.shub.length ? `<br>⚠️ ${p.shub.map((s) => esc(s[1])).join("; ")}` : ""}`)); });
-    if (B.length) m.fitBounds(B, { padding: [30, 30], maxZoom: 15 }); };
+    // sahifa avtomatik yangilanganda xarita qayta chiziladi — foydalanuvchi yaqinlashtirgan joy saqlanib qoladi (shu sana va filtr uchun)
+    const k = `${D.sana}|${F.nzT || ""}|${F.nzK || ""}`, V = NZX.view;
+    if (V && V.k === k) m.setView(V.c, V.z, { animate: false }); else if (B.length) m.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
+    m.on("moveend", () => (NZX.view = { k, c: m.getCenter(), z: m.getZoom() })); };
   if (window.L) return ish();
   if (!NZX.yuk) { NZX.yuk = 1; const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(c);
     const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload = ish; document.head.appendChild(s); }
