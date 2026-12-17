@@ -1414,7 +1414,7 @@ function bsTeg(t) { const q = BS_TUR[t] || BS_TUR.Q; return `<span class="tag ${
 function bsQatorlar(rows, H) {
   return (rows || []).map((x) => { const b = bsVaqt(x[7]), t = bsVaqt(x[8]), tur = BS_TUR[x[1]] ? String(x[1]) : "Q";
     const dv = t && b ? Math.max(0, (t - b) / 1000) : b ? Math.max(0, (H - b) / 1000) : 0;
-    return { id: String(x[0]), tur, tm: String(x[2] || "Boshqa"), ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), muhim: String(x[6] || ""),
+    return { id: String(x[0]), tur, tm: x[2] && x[2] !== "Boshqa" ? String(x[2]) : /^NVNB/.test(String(x[3])) ? "Navbahor" : "Boshqa", ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), muhim: String(x[6] || ""),
       b, t, bs: String(x[7] || ""), ts: String(x[8] || ""), dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]) }; }).filter((r) => r.b);
 }
 function bsOltAbonent(r) {   // OLT avariyasi: SBMS «2.3.1.6» dagi shu OLT (tarmoq nomi ATS kodi bilan boshlanadi) band portlari
