@@ -1603,7 +1603,7 @@ function nzDemo() {
   const RY = [["Nazoratchi 1", "Qiziltepa"], ["Nazoratchi 2", "Qiziltepa"], ["Nazoratchi 3", "Qiziltepa"], ["Nazoratchi 4", "Navbahor"], ["Nazoratchi 5", "Navbahor"], ["Nazoratchi 6", "Navbahor"], ["Nazoratchi 7", "Navbahor"], ["Nazoratchi 8", "Konimex"], ["Nazoratchi 9", "Konimex"], ["Nazoratchi 10", "Konimex"]];   // namuna — haqiqiy ismlar kodda yo'q
   const royxat = RY.map(([ism, tuman], i) => ({ ism, tuman, ids: i === 8 ? [] : [1000 + i] })), rows = []; let id = 1;
   for (let k = 1; k <= K; k++) { const dw = new Date(Y, O - 1, k).getDay(), S = NZ_SOAT[dw] || [];
-    RY.forEach(([ism, tm], i) => { if (i === 8) return; const m = NZ_MARKAZ[tm];
+    RY.forEach(([ism, tm], i) => { if (i === 8) return; const m = NZ_MARKAZ[tm] || [40.278, 65.148];
       S.forEach((s, j) => { const sh = (k * 7 + i * 3 + j * 5) % 11; if (sh === 0) return; const t = new Date(Y, O - 1, k, s, 3 + (sh * 5) % 50, sh); if (t > now) return;
         const f = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, lat = m[0] + (i - 4) * .01 + j * .006, lon = m[1] + (j - 3) * .008;
         rows.push([`m${id}`, f(t), String(1000 + i), ism, sh === 4 ? "0" : String(1 + sh % 3), "0", sh === 7 ? "" : lat.toFixed(6), sh === 7 ? "" : lon.toFixed(6), `${tm} ATS yo'nalishida nazoratdaman`, sh === 9 && k % 5 === 0 ? "1" : "0", sh === 2 && k % 4 === 0 ? "14.12 10:05 · " + ism : "", String(id)]); id++; }); }); }
