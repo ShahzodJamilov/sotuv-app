@@ -142,6 +142,7 @@ nav .bdg{position:absolute;top:3px;left:calc(50% + 4px);min-width:17px;height:17
 #ptr{position:fixed;left:50%;top:10px;z-index:40;transform:translate(-50%,-70px);padding:8px 14px;border-radius:999px;background:#fff;color:var(--oq);font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .25s}
 #ptr.on{transform:translate(-50%,0)}#ptr.ayl i{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #konf{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media (max-width:419px){.ttlnom{font-size:16px}}
 @media (max-width:379px){.dcIk{display:none}.ttlnom{font-size:14px}}
 </style>
 </head>
@@ -275,7 +276,7 @@ function sarlavha() {
     <header class="between fade">
     <div class="row" style="gap:10px;min-width:0">
       <img src="belgi.png" alt="" style="width:42px;height:42px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,71,155,.25)">
-      <div style="min-width:0"><div style="font-weight:900;font-size:clamp(15px,4.4vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px"><span class="ttlnom">7-bog'lama Nazorat</span></div>
+      <div style="min-width:0"><div style="font-weight:900;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px"><span class="ttlnom">7-bog'lama Nazorat</span></div>
       <div class="xs muted" style="white-space:nowrap">${esc(D.oy)} · ${esc(D.sana.slice(0, 5))}${D.sbms ? ` · SBMS ${esc(D.sbms.slice(0, 5))}` : ""}</div></div></div>
     <div class="row" style="gap:8px;flex-shrink:0">
     <button type="button" class="datechip" aria-label="Sanani tanlash" onclick="kalOch()"><span class="dcIk">📅 </span>${esc(D.sana.slice(0, 5))}</button>
