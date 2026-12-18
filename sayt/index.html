@@ -1229,7 +1229,7 @@ const SAH = {
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🔴 ${D.otmish ? `${esc(D.sana)} kun oxirida o'chiq` : "Hozir o'chiq"}</div><div class="xs muted">eng uzoq o'chiq turganlari tepada · ${esc(bsVaqtM(H))} holati · shu oy boshlangan avariyalar</div></div></div>
       ${ochY.length ? ["servis", "elektr", "boshqa"].map((g) => { const A = ochY.filter((r) => r.g === g); return A.length ? `<div class="sm" style="font-weight:800;margin:10px 0 6px;color:${BS_G[g][2]}">${BS_G[g][0]} ${BS_G[g][1]} · ${fmt(A.length)}</div>
         <div style="display:flex;flex-direction:column;gap:8px">${A.map((r) => bsOchQator(r)).join("")}</div>` : ""; }).join("") : `<div class="bos" style="padding:18px">✅ Hozir o'chiq BS yoki qurilma yo'q</div>`}
-      ${ochE.length ? `<div class="xs muted" style="margin-top:12px">❔ Yana ${fmt(ochE.length)} ta avariya 3 kundan ko'p ochiq turibdi — tiklangani haqida xabar kelmagan bo'lishi mumkin: ${ochE.slice(0, 8).map((r) => `${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})`).join(", ")}${ochE.length > 8 ? "…" : ""}</div>` : ""}</div>`;
+      ${ochE.length ? `<div class="xs muted" style="margin-top:12px">❔ Yana ${fmt(ochE.length)} ta avariya 3 kundan ko'p ochiq turibdi — tiklangani haqida xabar kelmagan bo'lishi mumkin${exRuxsat() && ochE.some((r) => r.och) ? " (bosing — qo'lda tiklandi deb belgilash)" : ""}: ${ochE.slice(0, exRuxsat() ? 40 : 8).map((r) => exRuxsat() && r.och ? `<span style="cursor:pointer;color:var(--soft);text-decoration:underline dotted" data-id="${esc(r.id)}" onclick="bsTiklaOch(this.dataset.id)">${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})</span>` : `${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})`).join(", ")}${ochE.length > (exRuxsat() ? 40 : 8) ? "…" : ""}</div>` : ""}</div>`;
     // tumanlar
     h += `<div class="g3">${TMs.map((t) => { const A = L.filter((r) => r.bs.startsWith(oyP) && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)), q = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)).length,
       s = A.reduce((a, r) => a + r.dvOy, 0), bu = A.filter((r) => r.bs.startsWith(bugP)).length;
@@ -1257,9 +1257,9 @@ const SAH = {
         { k: "ox", n: "Oxirgisi", f: (o) => esc(bsVaqtM(bsVaqt(o.ox))), x: (o) => o.ox }] })}</div>`;
     // barcha avariyalar
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📋 Barcha avariyalar</div>${exBtn("bsA")}</div>
-      <div class="tblbar">${qidiruv("bsA", "BS, qurilma, manzil yoki ID...")}${tanlov("bsH", "Holat: hammasi", [["o", "🔴 O'chiq"], ["t", "✅ Tiklangan"]])}${tanlov("bsU", "Davomiylik: hammasi", [["1", "⚠️ 1 soatdan uzoq"], ["4", "4 soatdan uzoq"], ["24", "1 kundan uzoq"]])}${tanlov("bsD", `Davr: ${esc(OYNOM[O - 1])} 1–${K}`, [["k", `Faqat ${esc(D.sana)}`]])}</div>
-      ${jadval("bsA", { nom: "avariyalar", sort: { k: "bs", d: -1 }, rows: () => L.filter((r) => T(r) && (F.bsD === "k" ? r.bs.startsWith(bugP) : r.bs.startsWith(oyP)) && (!F.bsH || (F.bsH === "o" ? !r.t : !!r.t)) && (!F.bsU || r.dv >= +F.bsU * 3600)), cols: [
-        { k: "bs", n: "Boshlandi", f: (r) => esc(bsVaqtM(r.b)) }, { k: "ts", n: "Tiklandi", f: (r) => r.t ? esc(bsVaqtM(r.t)) : `<span class="tag tr">🔴 o'chiq</span>`, x: (r) => r.ts || "o'chiq" },
+      <div class="tblbar">${qidiruv("bsA", "BS, qurilma, manzil yoki ID...")}${tanlov("bsH", "Holat: hammasi", [["o", "🔴 O'chiq"], ["t", "✅ Tiklangan"], ["q", "🖐 Qo'lda tiklangan"]])}${tanlov("bsU", "Davomiylik: hammasi", [["1", "⚠️ 1 soatdan uzoq"], ["4", "4 soatdan uzoq"], ["24", "1 kundan uzoq"]])}${tanlov("bsD", `Davr: ${esc(OYNOM[O - 1])} 1–${K}`, [["k", `Faqat ${esc(D.sana)}`]])}</div>
+      ${jadval("bsA", { nom: "avariyalar", sort: { k: "bs", d: -1 }, rows: () => L.filter((r) => T(r) && (F.bsD === "k" ? r.bs.startsWith(bugP) : r.bs.startsWith(oyP)) && (!F.bsH || (F.bsH === "o" ? !r.t : F.bsH === "q" ? !!(r.t && r.ql) : !!r.t)) && (!F.bsU || r.dv >= +F.bsU * 3600)), cols: [
+        { k: "bs", n: "Boshlandi", f: (r) => esc(bsVaqtM(r.b)) }, { k: "ts", n: "Tiklandi", f: (r) => r.t ? `<span class="row" style="gap:6px;flex-wrap:nowrap">${esc(bsVaqtM(r.t))}${bsQolTeg(r)}${bsBkBtn(r)}</span>` : `<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag tr">🔴 o'chiq</span>${bsTkBtn(r, 1)}</span>`, x: (r) => r.t ? r.ts + (r.ql ? ` (qo'lda: ${r.ql.kim})` : "") : "o'chiq" },
         { k: "dv", n: "Davomiyligi", r: 1, f: (r) => `<b style="color:${r.dv >= 3600 ? "var(--red)" : r.dv >= 1800 ? "var(--yellow)" : "inherit"}">${bsDv(r.dv)}</b>`, x: (r) => Math.round(r.dv / 60) },
         { k: "ob", n: "BS / qurilma", f: (r) => `<b>${esc(r.ob)}</b>${r.izoh ? ` <span class="xs muted">${esc(r.izoh)}</span>` : ""}` }, { k: "tur", n: "Tur", f: (r) => bsTeg(r.tur), x: (r) => r.tur }, { k: "tm", n: "Tuman" },
         { k: "g", n: "Avariya turi", f: (r) => bsGTeg(r.g), x: (r) => BS_G[r.g][1] }, { k: "sabab", n: "Sabab", f: (r) => `<span class="muted">${esc(r.sabab || "—")}</span>` }, { k: "muhim", n: "Muhimlik" }, { k: "id", n: "ID", f: (r) => `<span class="xs dim">${esc(r.id)}</span>` }] })}</div>`;
@@ -1500,7 +1500,64 @@ function bsQatorlar(rows, H) {   // H — holat payti: undan keyin boshlanganlar
   return (rows || []).map((x) => { const b = bsVaqt(x[7]), t0 = bsVaqt(x[8]), t = t0 && t0 <= H ? t0 : null, tur = BS_TUR[x[1]] ? String(x[1]) : "Q";
     const dv = t && b ? Math.max(0, (t - b) / 1000) : b ? Math.max(0, (H - b) / 1000) : 0;
     return { id: String(x[0]), tur, tm: x[2] && x[2] !== "Boshqa" ? String(x[2]) : /^NVNB/.test(String(x[3])) ? "Navbahor" : "Boshqa", ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), muhim: String(x[6] || ""),
-      b, t, bs: String(x[7] || ""), ts: t ? String(x[8] || "") : "", dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]) }; }).filter((r) => r.b && r.b <= H);
+      b, t, bs: String(x[7] || ""), ts: t ? String(x[8] || "") : "", dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]), och: !x[8], ql: bsQol(x) }; }).filter((r) => r.b && r.b <= H);
+}
+function bsQol(x) {   // 12-ustun: saytda qo'lda tiklangan — monitoring keyin haqiqiy vaqtni yuborsa, tugadi mos kelmaydi va belgi chiqmaydi
+  const q = String(x[11] || "").split("|"); return q[0] && q[0] === String(x[8] || "") ? { kim: q[1] || "", qachon: q[2] || "", izoh: q[3] || "" } : null;
+}
+function bsQolTeg(r) { const q = r.ql; return q ? `<span class="tag tx" title="${esc(`Qo'lda tiklandi: ${q.kim || "admin"}, ${q.qachon}${q.izoh ? ` — ${q.izoh}` : ""}`)}">🖐 qo'lda</span>` : ""; }
+const bsTkBtn = (r, k) => exRuxsat() && r.och ? `<button class="ctl bstk" style="padding:${k ? "4px 9px" : "7px 12px"};font-size:12px;color:var(--green);white-space:nowrap" data-id="${esc(r.id)}" onclick="event.stopPropagation();bsTiklaOch(this.dataset.id)">✅ Tiklandi</button>` : "";
+const bsBkBtn = (r) => exRuxsat() && r.ql ? `<button class="ctl" style="padding:4px 9px;font-size:12px;white-space:nowrap" title="Qo'lda belgini bekor qilish" data-id="${esc(r.id)}" onclick="event.stopPropagation();bsTiklaBekor(this.dataset.id)">↩</button>` : "";
+function bsXom(id) { return ((BSA.d && BSA.d.rows) || []).find((x) => String(x[0]) === String(id)); }
+function bsHozirM() { const d = new Date(), p = (x) => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function bsTiklaOch(id) {
+  if (!exRuxsat()) return xabar("Faqat admin (login-parol bilan) belgilay oladi");
+  const x = bsXom(id); if (!x) return xabar("Avariya topilmadi");
+  if (x[8]) return xabar("Bu avariya allaqachon tiklangan");
+  const b = String(x[7] || "").slice(0, 16).replace(" ", "T"), g = BS_G[bsGuruh(BS_TUR[x[1]] ? String(x[1]) : "Q", x[5])];
+  const o = document.createElement("div"); o.id = "bsTk";
+  o.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(0,10,30,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+  o.onclick = (e) => { if (e.target === o) o.remove(); };
+  o.innerHTML = `<div class="glass card" style="width:min(440px,100%);background:#0A2A63">
+    <div class="ttl">✅ Qo'lda tiklandi deb belgilash</div>
+    <div class="sm" style="margin:10px 0 4px"><b>${esc(x[3])}</b>${x[4] ? ` <span class="xs muted">${esc(x[4])}</span>` : ""}</div>
+    <div class="xs muted">${g[0]} ${esc(g[1])} · 📍 ${esc(x[2] || "")} · ${esc(bsVaqtM(bsVaqt(x[7])))} dan beri${x[5] ? ` · ${esc(x[5])}` : ""}</div>
+    <label class="xs muted" style="display:block;margin:14px 0 6px">Tiklangan vaqti</label>
+    <input id="bsTkV" class="ctl" type="datetime-local" style="width:100%" min="${esc(b)}" max="${esc(bsHozirM())}" value="${esc(bsHozirM())}">
+    <label class="xs muted" style="display:block;margin:12px 0 6px">Izoh (ixtiyoriy)</label>
+    <input id="bsTkI" class="ctl" maxlength="200" style="width:100%" placeholder="masalan: elektr berildi, BS ishlayapti">
+    <div class="xs dim" style="margin-top:10px;line-height:1.5">Monitoring keyinroq haqiqiy «Авария восстановлена» xabarini yuborsa, uning vaqti yoziladi. Qo'lda tiklanganlar uchun bot «yondi» xabarnomasini yubormaydi.</div>
+    <div class="row" style="gap:10px;justify-content:flex-end;margin-top:16px"><button class="ctl" onclick="document.getElementById('bsTk').remove()">Bekor</button>
+      <button class="ctl" id="bsTkS" style="background:rgba(62,224,143,.18);color:var(--green);border-color:rgba(62,224,143,.4)" data-id="${esc(String(x[0]))}" onclick="bsTiklaSaqla(this.dataset.id)">✅ Saqlash</button></div></div>`;
+  document.body.appendChild(o); setTimeout(() => { const v = document.getElementById("bsTkV"); if (v) v.focus(); }, 30);
+}
+async function bsTiklaSaqla(id) {
+  const x = bsXom(id), v = (document.getElementById("bsTkV") || {}).value || "", iz = ((document.getElementById("bsTkI") || {}).value || "").trim();
+  if (!x) return xabar("Avariya topilmadi");
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return xabar("Tiklangan vaqtini kiriting");
+  const t = v.replace("T", " ") + ":00", tb = bsVaqt(t), bb = bsVaqt(x[7]);
+  if (bb && tb < bb) return xabar("Vaqt avariya boshlanishidan oldin bo'lishi mumkin emas");
+  if (tb > new Date(Date.now() + 300e3)) return xabar("Vaqt kelajakda bo'lishi mumkin emas");
+  const btn = document.getElementById("bsTkS"); if (btn) { btn.disabled = true; btn.textContent = "Saqlanmoqda…"; }
+  const qoy = () => { const hz = bsHozirM().replace("T", " "); x[8] = t; x[9] = String(bb ? Math.max(0, Math.round((tb - bb) / 1000)) : 0); x[11] = [t, (D.men || {}).ism || "admin", hz, iz.replace(/[|\r\n]+/g, " ")].join("|"); };
+  if (DEMO) { qoy(); } else {
+    try { const r = await api({ action: "sayt_bs_tikla", token: TOKEN, id: String(x[0]), tugadi: t, izoh: iz });
+      if (!r.ok) { if (btn) { btn.disabled = false; btn.textContent = "✅ Saqlash"; } if (r.xato === "sessiya") return yukla(true); return xabar(r.error || "Saqlab bo'lmadi"); }
+      qoy(); }
+    catch (e) { if (btn) { btn.disabled = false; btn.textContent = "✅ Saqlash"; } return xabar("Internet xatosi — qayta urinib ko'ring"); }
+  }
+  const o = document.getElementById("bsTk"); if (o) o.remove(); xabar("✅ Tiklandi deb belgilandi"); chiz();
+}
+async function bsTiklaBekor(id) {
+  if (!exRuxsat()) return xabar("Faqat admin (login-parol bilan) belgilay oladi");
+  const x = bsXom(id); if (!x) return xabar("Avariya topilmadi");
+  if (!confirm(`${x[3]}: qo'lda «tiklandi» belgisi bekor qilinsinmi? Avariya yana o'chiq bo'lib ko'rinadi.`)) return;
+  const old = [x[8], x[9], x[11]]; x[8] = ""; x[9] = ""; x[11] = ""; chiz();
+  if (DEMO) return xabar("Belgi bekor qilindi");
+  try { const r = await api({ action: "sayt_bs_tikla", token: TOKEN, id: String(x[0]), bekor: true });
+    if (!r.ok) { [x[8], x[9], x[11]] = old; chiz(); if (r.xato === "sessiya") return yukla(true); return xabar(r.error || "Bekor qilib bo'lmadi"); }
+    xabar("Belgi bekor qilindi"); }
+  catch (e) { [x[8], x[9], x[11]] = old; chiz(); xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
 function bsOltAbonent(r) {   // OLT avariyasi: SBMS «2.3.1.6» dagi shu OLT (tarmoq nomi ATS kodi bilan boshlanadi) band portlari
   if (r.tur !== "OLT" || !r.ats) return null;
@@ -1514,7 +1571,7 @@ function bsOchQator(r) {
   return `<div class="row" style="gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,107,122,${r.dv >= 3600 ? ".10" : ".05"});flex-wrap:wrap">
     ${bsTeg(r.tur)}<div style="flex:1;min-width:220px"><b>${esc(r.ob)}</b>${r.izoh ? ` <span class="xs muted">${esc(r.izoh)}</span>` : ""}
       <div class="xs muted">📍 ${esc(r.tm)} · ${esc(bsVaqtM(r.b))} dan beri${r.sabab ? ` · ${esc(r.sabab)}` : ""}${ab !== null ? ` · <b style="color:var(--soft)">~${fmt(ab)} abonent</b> (SBMS OLT bandligi)` : ""}</div></div>
-    <div style="text-align:right"><b class="num" style="font-size:20px;color:${rang}">${bsDv(r.dv)}</b>${r.dv >= 3600 ? `<div class="xs" style="color:var(--red)">1 soatdan oshdi</div>` : ""}</div></div>`;
+    <div style="text-align:right"><b class="num" style="font-size:20px;color:${rang}">${bsDv(r.dv)}</b>${r.dv >= 3600 ? `<div class="xs" style="color:var(--red)">1 soatdan oshdi</div>` : ""}</div>${bsTkBtn(r)}</div>`;
 }
 function bsDemo() {
   const p = (x) => String(x).padStart(2, "0"), q = String(D && D.sana || "").split(".").map(Number), n = q[2] ? new Date(q[2], q[1] - 1, q[0], 18, 0) : new Date(), f = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
@@ -1523,6 +1580,7 @@ function bsDemo() {
   const SB = ["Отсутствует электропитание БС", "Отсутствие сервиса на БС", "Отсутствует электропитание БС", "Высокая температура"], rows = [];
   for (let i = 0; i < 140; i++) { const o = OB[(i * 5) % OB.length], b = new Date(n - (i * 9.7 + 0.3) * 3600e3), dv = (i % 7 === 0 ? 5400 : 300 + (i * 397) % 2400), t = i < 3 ? null : new Date(+b + dv * 1000);
     rows.push([String(2905700 - i), o[0], o[1], o[2], o[3], o[0] === "BS" ? SB[i % 4] : "", "Высокая", f(b), t ? f(t) : "", t ? String(dv) : "", (o[2].match(/^[A-Z]{4}-(\d{3}(?:\.\d+)?)-/) || ["", ""])[1]]); }
+  if (rows[5]) rows[5][11] = [rows[5][8], "Demo Admin", f(n).slice(0, 16), "elektr berildi"].join("|");   // qo'lda tiklangan namuna
   const oy = f(n).slice(0, 8);
   return { ok: true, bor: true, rows: rows.filter((r) => r[7].startsWith(oy)), hozir: f(n), vaqt: bsVaqtM(n) };
 }
