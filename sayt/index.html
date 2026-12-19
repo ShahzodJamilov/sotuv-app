@@ -1454,7 +1454,10 @@ const TARIF_NARX = (() => { const m = {}, q = (n, v) => (m[tarifKalit(n)] = v);
    ["ONLINE Home", 200000], ["Connect 2.0", 200000], ["Connect year", 3500000 / 12], ["MAKTAB", 55000], ["TALABA", 59000],
    ["UNLIM 1000", 3199000], ["UNLIM 300", 999000], ["UNLIM 100", 399000], ["UNLIM 60", 249000], ["UNLIM 40", 215000], ["UNLIM 30", 200000], ["UNLIM 20 Premium", 180000], ["UNLIM 20", 165000], ["UNLIM 15", 165000], ["UNLIM 10", 165000], ["UNLIM 4", 135000],
    ["Teznet 2+", 88000], ["Teznet 3+", 120000], ["Teznet 4+", 150000], ["Teznet 6+", 200000], ["Teznet 9+", 270000], ["Teznet 12+", 350000], ["Teznet 16+", 450000], ["Teznet 20+", 550000],
-   ["YANGI-1000", 999990], ["YANGI-5", 349990], ["YANGI-4", 215000], ["YANGI-3", 200000], ["YANGI-2+", 180000], ["YANGI-2", 180000], ["YANGI-1+", 165000], ["YANGI-1", 165000]].forEach(([n, v]) => q(n, Math.round(v)));
+   ["YANGI-1000", 999990], ["YANGI-5", 349990], ["YANGI-4", 215000], ["YANGI-3", 200000], ["YANGI-2+", 180000], ["YANGI-2", 180000], ["YANGI-1+", 165000], ["YANGI-1", 165000],
+   // 19.12.2026 — foydalanuvchi bergan narxlar (uztelecom.uz ma'lumotnomasida yo'q)
+   ["HAMMASI BIRGA 1+", 165000], ["Maxsus Internet x2", 150000], ["ONLINE PROMO", 99000], ["ONLINE FRESH", 150000], ["HAMMASI BIRGA 3+Mobile", 200000],
+   ["IJTIMOIY_3.0", 125000], ["IJTIMOIY_2.0", 80000], ["Maxsus Internet", 150000]].forEach(([n, v]) => q(n, Math.round(v)));
   return m; })();
 function tarifKalit(n) { return String(n || "").toLowerCase().replace(/\(new\)|\*/g, "").replace(/[\s\-_.]+/g, ""); }
 function tarifNarx(n) { const v = TARIF_NARX[tarifKalit(n)]; return v === undefined ? null : v; }
