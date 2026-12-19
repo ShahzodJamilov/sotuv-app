@@ -2279,6 +2279,8 @@ function hsDeck(HS) {
   const rg = (E, nom) => E[nom] === "g" ? R.green : E[nom] === "r" ? R.red : null;
   const tmT = (L) => L.slice().sort((a, b) => { const ia = TUMX.indexOf(a.nom), ib = TUMX.indexOf(b.nom); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || a.nom.localeCompare(b.nom); });
   const S = HS.sot, A = HS.act, N = HS.nf, B = HS.deb, X = HS.tx, BS = HS.bs, OL = HS.olt, NZ = HS.nz, FR = HS.frod, TR = HS.trf, soat = (s) => vf(Math.round(s / 360) / 10);
+  const kichik = (ser) => { const n = Math.max(0, ...ser.map((q) => q.values.length)), jm = Array.from({ length: n }, (_, i) => ser.reduce((a, q) => a + (q.values[i] || 0), 0)), c = Math.max(0, ...jm) * 0.07;
+    return c > 0 ? `[>=${c.toFixed(2)}]0.0;""` : "0.0"; };   // ustma-ust grafikda kichik bo'laklar yozuvi bir-birini bosmasin
 
   // 1. Umumiy
   bolim("Umumiy");
@@ -2364,8 +2366,9 @@ function hsDeck(HS) {
       kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "Hozirgi muddati o'tgan", v: hsMln(B.ot), vc: R.red, of: "mln", sub: `${fmt(B.n)} qarzdor · umumiy qarz ${hsMln(B.jami)} mln` });
       kpi(s, KX(3), 1.2, KW, 1.45, { lbl: "To'liq yopilgan", v: fmt(B.yopdi), sub: B.asosN ? `asosdagi qarzdorning ${hsF(pct(B.yopdi, B.asosN))}` : "" });
       const T = tmT(B.tm); karta(s, 0.5, 2.83, 6.4, 4.12);
-      if (T.length) s.addChart(P.charts.BAR, [{ name: "Undirildi", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.und / 1e5) / 10) }, { name: "Qolgan", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(Math.max(0, t.reja - t.und) / 1e5) / 10) }],
-        AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.green, R.red], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: "0.0", title: "Reja: undirildi / qolgan (mln so'm)", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
+      const dS = [{ name: "Undirildi", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.und / 1e5) / 10) }, { name: "Qolgan", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(Math.max(0, t.reja - t.und) / 1e5) / 10) }];
+      if (T.length) s.addChart(P.charts.BAR, dS,
+        AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.green, R.red], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(dS), title: "Reja: undirildi / qolgan (mln so'm)", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
       karta(s, 7.07, 2.83, 5.76, 4.12); sarl(s, 7.29, 2.97, 5.32, "Tumanlar kesimida", "mln so'm"); const E = hsEng(T, "f");
       jad(s, 7.29, 3.4, 5.32, ["Tuman", "Reja", "Undirildi", "%", "Qarzdor"], [...T.map((t) => [t.nom, hsMln(t.reja), hsMln(t.und), { t: t.f === null ? null : hsF(t.f), c: rg(E, t.nom) }, fmt(t.n)]),
         ["Jami", hsMln(B.reja), hsMln(B.und), hsF(B.f), fmt(B.nJ)]], { jami: true, colW: [1.4, 0.95, 1.05, 0.85, 1.07] });
@@ -2393,10 +2396,11 @@ function hsDeck(HS) {
     kpi(s, KX(0), 1.2, KW, 1.45, BS ? { lbl: "📵 Servissiz vaqt", v: soat(BS.servisS), vc: R.red, of: "soat", sub: `servis avariyasi ${fmt(BS.servisN)} marta` } : { lbl: "📵 Servissiz vaqt", v: "—", sub: "ma'lumot yo'q" });
     kpi(s, KX(1), 1.2, KW, 1.45, BS ? { lbl: "⚡ Elektr avariyasi", v: fmt(BS.elektrN), sub: BS.elektrOrt ? `o'rtacha ${bsDv(BS.elektrOrt)}` : "" } : { lbl: "⚡ Elektr avariyasi", v: "—" });
     kpi(s, KX(2), 1.2, KW, 1.45, BS ? { lbl: HS.otmish ? "🔴 Kun oxirida o'chiq" : "🔴 Hozir o'chiq", v: fmt(BS.och), vc: BS.och ? R.red : R.green, sub: BS.och ? `BS ${fmt(BS.ochBS)} · eng uzun ${bsDv(BS.ochUz, 1)}` : "hammasi ishlayapti" } : { lbl: "🔴 O'chiq", v: "—" });
-    kpi(s, KX(3), 1.2, KW, 1.45, OL ? { lbl: "📡 OLT bandligi", v: hsF(OL.f), f: OL.f, bar: OL.f > 80 ? R.red : R.yel, sub: `to'lgan ${fmt(OL.r)} · >80% ${fmt(OL.y)} · ${OL.sana}` } : { lbl: "📡 OLT bandligi", v: "—", sub: "fayl yuklanmagan" });
+    kpi(s, KX(3), 1.2, KW, 1.45, OL ? { lbl: "📡 OLT bandligi", v: hsF(OL.f), f: OL.f, bar: OL.f > 80 ? R.red : R.yel, sub: `to'lgan ${fmt(OL.r)} · >80% ${fmt(OL.y)}${OL.sana ? ` · ${OL.sana}` : ""}` } : { lbl: "📡 OLT bandligi", v: "—", sub: "fayl yuklanmagan" });
     karta(s, 0.5, 2.83, 6.4, 4.12);
-    if (BS && BS.tm.length) { const T = tmT(BS.tm); s.addChart(P.charts.BAR, [{ name: "BS", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sBS / 360) / 10) }, { name: "OLT/MSAN", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sOlt / 360) / 10) }],
-      AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "bar", barGrouping: "stacked", chartColors: [R.red, R.nof], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: "0.0", title: "Servissiz vaqt, soat (BS / OLT-MSAN)", showLegend: true, legendPos: "b", valAxisHidden: true })); }
+    if (BS && BS.tm.length) { const T = tmT(BS.tm), bS = [{ name: "BS", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sBS / 360) / 10) }, { name: "OLT/MSAN", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sOlt / 360) / 10) }];
+      s.addChart(P.charts.BAR, bS,
+      AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "bar", barGrouping: "stacked", chartColors: [R.red, R.nof], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(bS), title: "Servissiz vaqt, soat (BS / OLT-MSAN)", showLegend: true, legendPos: "b", valAxisHidden: true })); }
     else matn(s, "Avariyalar ma'lumoti yo'q", { x: 0.7, y: 4.5, w: 6.0, h: 0.6, align: "center", color: R.muted, fontSize: 14 });
     karta(s, 7.07, 2.83, 5.76, 4.12); sarl(s, 7.29, 2.97, 5.32, "Tumanlar kesimida");
     const nom = tmT([...new Set([...(BS ? BS.tm : []), ...(OL ? OL.tm : [])].map((t) => t.nom))].map((n) => ({ nom: n }))).map((t) => t.nom);
