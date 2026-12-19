@@ -927,17 +927,21 @@ const SAH = {
         { k: "status", n: "Holat", f: (r) => r.aab ? `<span class="tag tg">✅ AAB${r.aabSana ? " · " + esc(String(r.aabSana).slice(0, 5)) : ""}</span>` : `<span class="tag ty">${esc(r.status || "—")}</span>`, x: (r) => r.aab ? "AAB " + (r.aabSana || "") : r.status } ] })}</div>`;
   },
   och() {
-    const o = D.och; if (!o || !o.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : "Bu oy uchun o'chadiganlar ro'yxati yuklanmagan (botda: 📥 SBMS yuklash → 📵 → O'chadiganlar)");
-    const { k: K } = sanaQ(); if (!OCH.kun) { OCH.kun = K; OCH.rows = o.rows || null; if (!OCH.rows) { OCH.yuk = true; setTimeout(() => ochKun(K, true)); } }
-    const tk = OCH.kun, bug = tk === K, b = o.bugun || {}, tc = (o.t || 0) + (o.c || 0), oy = OYNOM[sanaQ().o - 1];
+    const o0 = D.och; if (!o0 || !o0.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : "Bu oy uchun o'chadiganlar ro'yxati yuklanmagan (botda: 📥 SBMS yuklash → 📵 → O'chadiganlar)");
+    const { k: K } = sanaQ(); if (!OCH.kun) { OCH.kun = K; OCH.rows = o0.rows || null; if (!OCH.rows) { OCH.yuk = true; setTimeout(() => ochKun(K, true)); } }
+    const tk = OCH.kun, bug = tk === K, b = o0.bugun || {}, oy = OYNOM[sanaQ().o - 1];
     const tm = bug ? b.tumanlar || {} : {}, adm = exRuxsat();
-    // tuman filtri (F.ocT): kun kartasi va jadval tanlangan kun ro'yxatidan qayta sanaladi; oylik raqamlar — butun filial
-    const TL = [...new Set([...(D.tumanlar || []).map((t) => t.nom), ...Object.keys(b.tumanlar || {}), ...(OCH.rows || []).map((r) => r[2])].filter(Boolean))].sort();
+    // tuman filtri (F.ocT): skript (v64+) o0.tm[tuman] beradi — oylik raqamlar, kunlar, kalendar shu tuman bo'yicha;
+    // eski skriptda (tm yo'q) — faqat kun kartasi va jadval (tanlangan kun ro'yxatidan), oylik raqamlar butun filial
+    const TL = [...new Set([...(D.tumanlar || []).map((t) => t.nom), ...Object.keys(o0.tm || {}), ...Object.keys(b.tumanlar || {}), ...(OCH.rows || []).map((r) => r[2])].filter(Boolean))].sort();
     if (F.ocT && !TL.includes(F.ocT)) F.ocT = "";
     const T = F.ocT || "", RT = (OCH.rows || []).filter((r) => r[2] === T), hs = (x) => RT.filter((r) => r[6] === x).length;
-    const q = T ? { n: RT.length, t: hs("to'ladi"), c: hs("o'chdi") + hs("qaytdi"), q: hs("qaytdi") } : (o.kunlar || [])[tk - 1] || { n: 0, t: 0, c: 0, q: 0 };
+    const Z = T && o0.tm ? o0.tm[T] || { n: 0, t: 0, c: 0, q: 0, k: 0, x: 0, d: [] } : null;
+    const o = Z ? { ...o0, n: Z.n, t: Z.t, c: Z.c, q: Z.q, k: Z.k, x: Z.x, kunlar: (o0.kunlar || []).map((_, i) => { const a = (Z.d || [])[i]; return a ? { n: a[0], t: a[1], c: a[2], q: a[3] } : { n: 0, t: 0, c: 0, q: 0 }; }) } : o0;
+    const tc = (o.t || 0) + (o.c || 0);
+    const q = T && !Z ? { n: RT.length, t: hs("to'ladi"), c: hs("o'chdi") + hs("qaytdi"), q: hs("qaytdi") } : (o.kunlar || [])[tk - 1] || { n: 0, t: 0, c: 0, q: 0 };
     const n = T ? (bug && tm[T] != null ? tm[T] : q.n) : bug ? b.n || q.n : q.n, kut = Math.max(0, n - q.t - q.c);
-    const butun = T ? `<span class="tag tx" style="font-size:11px;margin-left:6px">butun filial</span>` : "";
+    const butun = T && !Z ? `<span class="tag tx" style="font-size:11px;margin-left:6px">butun filial</span>` : "";
     const kutIzoh = () => { const otdi = Math.max(0, kut - (b.oldinda || 0)), L = [];
       if (b.oldinda) L.push(`⏳ ${fmt(b.oldinda)} tasi hali oldinda${b.keyingi ? ` · keyingisi ${esc(b.keyingi)}` : ""}`);
       if (otdi) L.push(`⏱ ${fmt(otdi)} tasining vaqti o'tdi · natija keyingi tekshiruvda`); return L.join("<br>"); };
@@ -946,7 +950,7 @@ const SAH = {
     const KL = (o.kunlar || []).slice(0, K).map((x) => x || {}), sm = (f) => KL.reduce((a, x) => a + (f(x) || 0), 0);
     const kN = sm((x) => x.n), kT = sm((x) => x.t), kC = sm((x) => x.c), kQ = sm((x) => x.q), kQol = Math.max(0, kC - kQ);
     let h = `<div class="row" style="flex-wrap:wrap;gap:10px;align-items:center"><select class="ctl" onchange="F.ocT=this.value;TBL.och&&(TBL.och.n=100);chiz()"><option value="">📍 Barcha tumanlar</option>${TL.map((t) => `<option value="${esc(t)}" ${T === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-      ${T ? `<span class="sm muted">«${esc(T)}» — kun kartasi, ro'yxat va Excel shu tuman bo'yicha · oylik raqamlar butun filial bo'yicha</span>` : ""}</div>`;
+      ${T ? `<span class="sm muted">${Z ? `Hamma raqamlar, ro'yxat va Excel — «${esc(T)}» bo'yicha` : `«${esc(T)}» — kun kartasi, ro'yxat va Excel shu tuman bo'yicha · oylik raqamlar butun filial bo'yicha`}</span>` : ""}</div>`;
     h += `<div class="glass card" style="padding:14px 18px"><div class="between" style="flex-wrap:wrap;gap:8px"><div class="ttl">📉 1–${K} ${oy}: shu kungacha${butun}</div><span class="xs muted">o'chadiganlar ro'yxati bo'yicha · % — natijasi ma'lum bo'lganlarga nisbatan</span></div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px">
       ${kpi("📅", "O'chishi kerak edi", kN, `1–${K} ${oy} muddati tugaganlar`, { spark: spark(KL.map((x) => x.n || 0), "#8DCBFF") })}
@@ -957,9 +961,9 @@ const SAH = {
       <div class="glass card"><div class="between"><div class="ttl">${bug ? "⏳ Bugun o'chadi" : `📅 ${tk}-${oy}${tk < K ? " — o'chishi kerak edi" : " — o'chadi"}`}${T ? ` · ${esc(T)}` : ""}</div>${bug ? "" : `<button class="ctl" onclick="ochKun(${K})">← Bugun</button>`}</div>
         <div class="row" style="align-items:baseline;gap:12px;margin:8px 0 10px"><span class="num" style="font-size:72px;line-height:1;color:var(--yellow)">${fmt(n)}</span><span class="muted" style="font-size:18px">ta abonent</span></div>
         ${Object.keys(tm).length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">${Object.keys(tm).map((t) => `<span class="tag ${t === T ? "tb" : "tx"}" style="font-size:13px;cursor:pointer${T && t !== T ? ";opacity:.55" : ""}" title="${t === T ? "Filtrni olib tashlash" : "Shu tuman bo'yicha ko'rsatish"}" data-t="${esc(t)}" onclick="F.ocT=F.ocT===this.dataset.t?'':this.dataset.t;chiz()">${esc(t)} · <b>${fmt(tm[t])}</b></span>`).join("")}</div>` : ""}
-        <div class="row" style="gap:12px;align-items:stretch"><div class="ochk"><span>✓ To'ladi</span><b style="color:var(--green)">${T && OCH.yuk ? "…" : fmt(q.t)}</b><i>${q.t + q.c ? `${vf(pct(q.t + (q.q || 0), q.t + q.c))}% saqlab qolindi` : "hali yo'q"}</i></div>
-          <div class="ochk"><span>✕ O'chdi</span><b style="color:var(--red)">${T && OCH.yuk ? "…" : fmt(q.c)}</b><i>${q.q ? `↩ ${fmt(q.q)} tasi keyin to'lab qaytdi` : "AAB'dan chiqdi"}</i></div>
-          <div class="ochk"><span>⏳ Kutilmoqda</span><b style="color:#8DCBFF">${T && OCH.yuk ? "…" : fmt(kut)}</b><i>${tk > K ? "hali kelmagan" : "natija kutilmoqda"}</i></div></div>
+        <div class="row" style="gap:12px;align-items:stretch"><div class="ochk"><span>✓ To'ladi</span><b style="color:var(--green)">${T && !Z && OCH.yuk ? "…" : fmt(q.t)}</b><i>${q.t + q.c ? `${vf(pct(q.t + (q.q || 0), q.t + q.c))}% saqlab qolindi` : "hali yo'q"}</i></div>
+          <div class="ochk"><span>✕ O'chdi</span><b style="color:var(--red)">${T && !Z && OCH.yuk ? "…" : fmt(q.c)}</b><i>${q.q ? `↩ ${fmt(q.q)} tasi keyin to'lab qaytdi` : "AAB'dan chiqdi"}</i></div>
+          <div class="ochk"><span>⏳ Kutilmoqda</span><b style="color:#8DCBFF">${T && !Z && OCH.yuk ? "…" : fmt(kut)}</b><i>${tk > K ? "hali kelmagan" : "natija kutilmoqda"}</i></div></div>
         ${bug && kut && !T && b.oldinda != null ? `<div class="sm muted" style="margin-top:12px;line-height:1.6">${kutIzoh()}</div>` : ""}</div>
       <div class="glass card"><div class="between"><div class="ttl">📅 Oy bo'yicha${butun}</div>${adm ? `<button class="ctl" onclick="ochTolamaganlar()">⬇ O'chib, to'lamaganlar${T ? " · " + esc(T) : ""}</button>` : ""}</div>
         <div style="margin-top:6px"><div class="oyq"><span>O'chishi kerak</span><b>${fmt(o.n)}</b></div><div class="oyq"><span>✓ To'ladi</span><b style="color:var(--green)">${fmt(o.t)} <span class="sm">(${vf(pct(o.t, tc))}%)</span></b></div>
