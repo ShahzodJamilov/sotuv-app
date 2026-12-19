@@ -1457,7 +1457,10 @@ const TARIF_NARX = (() => { const m = {}, q = (n, v) => (m[tarifKalit(n)] = v);
    ["YANGI-1000", 999990], ["YANGI-5", 349990], ["YANGI-4", 215000], ["YANGI-3", 200000], ["YANGI-2+", 180000], ["YANGI-2", 180000], ["YANGI-1+", 165000], ["YANGI-1", 165000],
    // 19.12.2026 — foydalanuvchi bergan narxlar (uztelecom.uz ma'lumotnomasida yo'q)
    ["HAMMASI BIRGA 1+", 165000], ["Maxsus Internet x2", 150000], ["ONLINE PROMO", 99000], ["ONLINE FRESH", 150000], ["HAMMASI BIRGA 3+Mobile", 200000],
-   ["IJTIMOIY_3.0", 125000], ["IJTIMOIY_2.0", 80000], ["Maxsus Internet", 150000]].forEach(([n, v]) => q(n, Math.round(v)));
+   ["IJTIMOIY_3.0", 125000], ["IJTIMOIY_2.0", 80000], ["Maxsus Internet", 150000],
+   // uztelecom.uz/biznesga/tarif-rejalar — "Yakka tadbirkor N +bonus SIM"
+   ["YAKKA TADBIRKOR 1", 249000], ["YAKKA TADBIRKOR 2", 439000], ["YAKKA TADBIRKOR 3", 629000], ["YAKKA TADBIRKOR 4", 1249000],
+   ["Yakka tadbirkor 1 +bonus SIM", 249000], ["Yakka tadbirkor 2 +bonus SIM", 439000], ["Yakka tadbirkor 3 +bonus SIM", 629000], ["Yakka tadbirkor 4 +bonus SIM", 1249000]].forEach(([n, v]) => q(n, Math.round(v)));
   return m; })();
 function tarifKalit(n) { return String(n || "").toLowerCase().replace(/\(new\)|\*/g, "").replace(/[\s\-_.]+/g, ""); }
 function tarifNarx(n) { const v = TARIF_NARX[tarifKalit(n)]; return v === undefined ? null : v; }
