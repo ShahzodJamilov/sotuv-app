@@ -103,6 +103,9 @@ input.ctl{color-scheme:dark}
 .hmini>div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hmini span{font-size:12px;opacity:.85;font-weight:600}.hmini b{font-size:24px;font-weight:900;line-height:1.15}.hmini i{font-style:normal;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.hring{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 14px;min-width:0}
+.g4.rkg{grid-template-columns:minmax(0,1.3fr) repeat(var(--rk),minmax(0,1fr))}
+@media (max-width:1200px){.g4.rkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.g4.rkg{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1700px){.hrings{grid-template-columns:minmax(0,1fr)}}
 .hgraf{margin-top:14px;background:rgba(0,10,40,.18);border-radius:14px;padding:8px 10px 4px}.hgraf .lg{display:flex;gap:12px;font-size:11px;opacity:.85;flex-wrap:wrap}
 .blab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:4px 2px -6px}
@@ -702,7 +705,7 @@ const SAH = {
   },
   sotuv() {
     const U = D.umumiy || {}, T = D.taqqos, acc = "#2FA8FF", { k: K } = sanaQ(), tq = T && T.otgan ? teg(yig(T.shu.active), yig(T.otgan.active)) : "";
-    let h = `<div class="g4">
+    let h = sotuvKartalar() + `<div class="g4">
       ${kpi("⚡", "Bugun sotuv", U.bugun, `kecha: ${fmt(U.kecha)}`, { spark: spark(U.kunlik, acc), teg: teg(U.bugun, U.kecha), bos: "betga('bugun')" })}
       ${kpi("📈", "Oy bo'yicha sotuv", U.jami, `1–${K} ${OYNOM[sanaQ().o - 1]}`, { spark: spark(kumul(U.kunlik), acc), teg: T && T.otgan ? teg(yig(T.shu.sotuv), yig(T.otgan.sotuv)) : "", bos: "betga('oysot')" })}
       ${kpi("✅", "Active", U.active, U.oldingiActive ? `shundan oldingi oy: ${fmt(U.oldingiActive)}` : "ulangan sana bo'yicha", { rang: "var(--green)", spark: T && T.shu ? spark(kumul(T.shu.active), "#3EE08F") : "", teg: tq, bos: "betga('active')" })}
@@ -868,15 +871,10 @@ const SAH = {
   active() {
     const L = (D.adm && D.adm.activelar) || [], tm = [...new Set(L.map((a) => a.tuman))].sort(), op = [...new Set(L.map((a) => a.op))].sort(), R = D.reja;
     let h = "";
-    if (R && R.jami) { const kar = (nom, Lx, reja, katta) => { const a = actHisob(Lx, reja);
-        return `<div class="glass card" ${nom ? `onclick="F.acT=F.acT==='${esc(nom)}'?'':'${esc(nom)}';chiz()" style="cursor:pointer;${F.acT === nom ? "border:2px solid var(--green)" : ""}"` : ""}>
-          <div class="row" style="gap:14px;align-items:center">${halqa(a.f, katta ? 118 : 104, katta ? 12 : 10)}<div style="min-width:0">
-          <div class="sm" style="font-weight:800">${nom ? "📍 " + esc(nom) : "🔗 Active rejasi · umumiy"}</div>
-          <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(a.son)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(reja)}</span></div>
-          <div class="xs muted">bugun <b style="color:var(--green)">+${fmt(a.bu)}</b> · kunlik reja <b>${fmt(a.ker)} ta</b></div>
-          <div class="xs" style="color:${a.prog >= reja ? "var(--green)" : "#FF9AA5"}">sur'at ${vf(Math.round(a.sur * 10) / 10)}/kun → prognoz ~${fmt(a.prog)}${a.prog >= reja ? " ✓" : ` (${fmt(reja - a.prog)} kam)`}</div></div></div></div>`; };
+    if (R && R.jami) { const kar = (nom, Lx, reja, katta) => rejaKarta(actHisob(Lx, reja), reja, nom ? "📍 " + esc(nom) : "🔗 Active rejasi · umumiy", katta,
+        nom ? `onclick="F.acT=F.acT==='${esc(nom)}'?'':'${esc(nom)}';chiz()" style="cursor:pointer;${F.acT === nom ? "border:2px solid var(--green)" : ""}"` : "");
       const tr = (R.tumanlar || []).filter((t) => t.reja);
-      h += `<div class="g4" style="grid-template-columns:minmax(0,1.3fr) repeat(${Math.max(1, tr.length)},minmax(0,1fr))">${kar("", L, R.jami, true)}${tr.map((t) => kar(t.nom, L.filter((a) => a.tuman === t.nom), t.reja)).join("")}</div>`; }
+      h += `<div class="g4 rkg" style="--rk:${Math.max(1, tr.length)}">${kar("", L, R.jami, true)}${tr.map((t) => kar(t.nom, L.filter((a) => a.tuman === t.nom), t.reja)).join("")}</div>`; }
     return h + `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tanlov("acT", "Barcha tumanlar", tm)}${tanlov("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
       ${jadval("active", { nom: "active_abonentlar", rows: () => L.filter((a) => (!F.acT || a.tuman === F.acT) && (!F.acX || a.op === F.acX)), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login || "—")}</b>` },
         { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}${esc(r.abonent)}` }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }, { k: "sana", n: "Shartnoma" }, { k: "ulangan", n: "Ulangan" },
@@ -1845,10 +1843,26 @@ function txDemo() {   // namuna rejimi uchun soxta ma'lumot
     R.push([t, tm[i % 3], String(782000000 + i * 137), f(od), f(yop), f(mud), ism[i % ism.length] + (i % 13 === 0 ? ";" + ism[(i + 1) % ism.length] : ""), "PON", t === "u" ? "Инсталляция на площадке абонента" : ["Отсуствие связи", "Настройка клиентского оборудования", "Низкая скорость"][i % 3], t === "u" ? "" : ["Настройка модема", "Повреждение на линии"][i % 2], t === "n" && i % 7 === 0 ? "1" : "0"]); }
   return R;
 }
+function rejaKarta(a, reja, sar, katta, atr) {   // halqali reja kartasi (Active abonentlar va Sotuv umumiy): a — {son, bu, ker, sur, prog, f}
+  return `<div class="glass card" ${atr || ""}>
+          <div class="row" style="gap:14px;align-items:center">${halqa(a.f, katta ? 118 : 104, katta ? 12 : 10)}<div style="min-width:0">
+          <div class="sm" style="font-weight:800">${sar}</div>
+          <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(a.son)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(reja)}</span></div>
+          <div class="xs muted">bugun <b style="color:var(--green)">+${fmt(a.bu)}</b> · kunlik reja <b>${fmt(a.ker)} ta</b></div>
+          <div class="xs" style="color:${a.prog >= reja ? "var(--green)" : "#FF9AA5"}">sur'at ${vf(Math.round(a.sur * 10) / 10)}/kun → prognoz ~${fmt(a.prog)}${a.prog >= reja ? " ✓" : ` (${fmt(reja - a.prog)} kam)`}</div></div></div></div>`;
+}
+function rejaHisob(son, bu, reja) {   // kunlik reja — bugun boshidagi qoldiq / qolgan ish kunlari; sur'at — o'tgan ish kunlari bo'yicha
+  const ish = ishKunSoni(), sur = son / ish[0];
+  return { son, bu, ker: Math.max(0, Math.ceil((reja - (son - bu)) / qolganIsh())), sur, prog: Math.round(sur * ish[1]), f: reja ? pct(son, reja) : 0 };
+}
+function sotuvKartalar() {   // 📈 Sotuv rejasi: rejaga kirgan sotuv (active + puli bor) — umumiy + tumanlar
+  const R = D.reja; if (!R || !R.jami) return "";
+  const tr = (R.tumanlar || []).filter((t) => t.reja), bu = (x) => D.otmish ? 0 : x || 0, jb = bu(R.bugun !== undefined ? R.bugun : (R.tumanlar || []).reduce((a, t) => a + (t.bugun || 0), 0));
+  return `<div class="g4 rkg" style="--rk:${Math.max(1, tr.length)}">${rejaKarta(rejaHisob(R.bajarildi || 0, jb, R.jami), R.jami, "📈 Sotuv rejasi · umumiy", true)}${
+    tr.map((t) => rejaKarta(rejaHisob(t.son || 0, bu(t.bugun), t.reja), t.reja, "📍 " + esc(t.nom), false, `onclick="betga('tm:${esc(t.nom)}')" style="cursor:pointer"`)).join("")}</div>`;
+}
 function actHisob(L, reja) {   // active reja: shu oy active bo'lganlar (ulangan sana bo'yicha bugungilar — "bugun")
-  const son = L.length, bu = D.otmish ? 0 : L.filter((a) => bugunSanami(a.ulangan)).length, qk = qolganIsh(), ish = ishKunSoni();
-  const ker = Math.max(0, Math.ceil((reja - (son - bu)) / qk)), sur = son / ish[0];
-  return { son, bu, ker, sur, prog: Math.round(sur * ish[1]), f: reja ? pct(son, reja) : 0 };
+  return rejaHisob(L.length, D.otmish ? 0 : L.filter((a) => bugunSanami(a.ulangan)).length, reja);
 }
 function txPoyga() {   // Tumanlar poygasi: texnik ishlar — ulash soni (ko'pi oldinda) va murojaatlar (nosozlik, kami oldinda); reja yo'q
   const L = txQatorlar(), sar = `<div class="between"><div class="ttl">🔧 Texnik ishlar</div><span class="xs muted">shu oy · reja yo'q — soni bo'yicha · bosing — Texnik ishlar</span></div>`;
