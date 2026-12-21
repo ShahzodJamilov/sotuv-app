@@ -495,7 +495,7 @@ function jadvalChiz(id) {
   box.innerHTML = `<div class="xs muted" style="margin:0 0 6px">${fmt(L.length)} ta</div><div class="tw"><table><thead><tr>${T.cols.map((c) =>
       `<th class="${c.r ? "r" : ""} ${T.sort && T.sort.k === c.k ? "on" : ""}" data-k="${c.k}">${c.n}<span class="s">${T.sort && T.sort.k === c.k ? (T.sort.d > 0 ? "↑" : "↓") : "↕"}</span></th>`).join("")}</tr></thead>
     <tbody>${L.slice(0, T.n).map((r) => `<tr>${T.cols.map((c) => `<td class="${c.r ? "r" : ""}">${c.f ? c.f(r) : esc(r[c.k] ?? "")}</td>`).join("")}</tr>`).join("") ||
-      `<tr><td colspan="${T.cols.length}" class="muted" style="text-align:center;padding:30px">Topilmadi</td></tr>`}</tbody></table></div>
+      `<tr><td colspan="${T.cols.length}" class="muted" style="text-align:center;padding:30px">Topilmadi</td></tr>`}</tbody>${T.jami && L.length ? `<tfoot><tr style="background:rgba(255,255,255,.06)">${(() => { const r = T.jami(); return T.cols.map((c) => `<td class="${c.r ? "r" : ""}">${c.f ? c.f(r) : esc(r[c.k] ?? "")}</td>`).join(""); })()}</tr></tfoot>` : ""}</table></div>
     ${L.length > T.n ? `<button class="yana" data-yana="${id}">Yana ko'rsatish (${fmt(L.length - T.n)})</button>` : ""}`;
   box.querySelectorAll("th").forEach((th) => (th.onclick = () => { const k = th.dataset.k; T.sort = { k, d: T.sort && T.sort.k === k ? -T.sort.d : -1 }; jadvalChiz(id); }));
   const y = box.querySelector("[data-yana]"); if (y) y.onclick = () => { T.n += 200; jadvalChiz(id); };
@@ -565,7 +565,7 @@ function excel(id) {
   if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
   const T = TBL[id || ASOSIY]; if (!T) return xabar("Bu sahifada yuklab olinadigan jadval yo'q");
   if (!T._L) jadvalChiz(id || ASOSIY);
-  const sar = T.cols.map((c) => c.n), rows = (T._L || []).map((r) => T.cols.map((c) => exQiymat(c.x ? c.x(r) : r[c.k])));
+  const sar = T.cols.map((c) => c.n), rows = (T._L || []).concat(T.jami && (T._L || []).length ? [T.jami()] : []).map((r) => T.cols.map((c) => exQiymat(c.x ? c.x(r) : r[c.k])));
   const blob = xlsxYasa(sar, rows, NOMLAR[BET] || T.nom || id);
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `${T.nom || id}_${String(D.sana).replace(/\./g, "-")}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -579,6 +579,14 @@ function teg(a, b, teskari) { if (!b) return ""; const f = Math.round((a - b) * 
 function spark(q, r) { q = (q || []).slice(-14); if (q.length < 2) return ""; const mn = Math.min(...q), mx = Math.max(...q), W = 200, H = 34;
   const x = (i) => i / (q.length - 1) * W, y = (v) => H - 3 - (v - mn) / (mx - mn || 1) * (H - 6), p = q.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" "), id = "g" + Math.random().toString(36).slice(2, 7);
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px;margin-top:6px"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${r}" stop-opacity=".35"/><stop offset="1" stop-color="${r}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${p} ${W},${H}" fill="url(#${id})"/><polyline points="${p}" fill="none" stroke="${r}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; }
+function ulushKarta(T) {   // 🧮 AB'dagi hamma abonent ichida AAB ulushi (rejaga bog'liq emas): umumiy + tumanlar
+  if (!T || !T.j) return "";
+  const L = Object.keys(T.t || {}).map((t, i) => { const q = T.t[t]; return { nom: t, a: q[0] || 0, j: q[1] || 0, f: pct(q[0], q[1]), r: RANG[i % RANG.length] }; }).filter((o) => o.j).sort((a, b) => b.f - a.f);
+  return `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🧮 AB ichida AAB ulushi</div><div class="xs muted">AB'dagi hamma abonentning qancha qismi AAB · rejaga bog'liq emas</div></div><span class="xs muted">${esc(T.s)} ${esc(T.v || "")}</span></div>
+    <div class="row" style="flex-wrap:wrap;gap:18px;margin-top:14px;align-items:center"><div class="row" style="gap:16px;flex:1 1 260px;min-width:0">${halqa(pct(T.a, T.j), 124, 12).replace("bajarildi", "AAB")}<div style="min-width:0"><div class="sm" style="font-weight:700">Umumiy</div><div class="num" style="font-size:28px;color:#A78BFA">${fmt(T.a)}</div><div class="sm muted">AB'da ${fmt(T.j)}</div><div class="sm muted">AAB emas <b style="color:#FF9AA5">${fmt(T.j - T.a)}</b></div></div></div>
+      <div class="g3" style="flex:3 1 480px;min-width:0">${L.map((o) => `<div class="otum" style="cursor:pointer" onclick="betga('tm:${esc(o.nom)}')"><b>${esc(o.nom)}</b><div class="num" style="font-size:30px;color:${o.r};margin-top:4px">${vf(o.f)}%</div>
+        <div class="trk" style="margin:8px 0"><i style="width:${Math.min(100, o.f)}%;background:${o.r}"></i></div><div class="xs muted">AAB <b>${fmt(o.a)}</b> / ${fmt(o.j)}</div><div class="xs muted">AAB emas <b style="color:#FF9AA5">${fmt(o.j - o.a)}</b></div></div>`).join("")}</div></div></div>`;
+}
 function kpi(ic, lbl, v, sub, o = {}) {
   return `<div class="glass kpi"${o.bos ? ` style="cursor:pointer" onclick="${o.bos}"` : ""}><div class="between"><div class="kic" ${o.icbg ? `style="background:${o.icbg}"` : ""}>${ic}</div>${o.teg || ""}</div>
     <div class="num" style="font-size:${o.kichik ? 26 : 32}px;margin-top:6px;${o.rang ? "color:" + o.rang : ""}">${typeof v === "number" ? fmt(v) : v}</div><div class="sm" style="font-weight:700">${lbl}</div><div class="xs muted">${sub || ""}</div>${o.spark || ""}</div>`;
@@ -945,6 +953,7 @@ const SAH = {
           return `<div><div class="between sm"><b>${esc(t)}</b><span>${fmt(q[0])} / ${fmt(r)} · <b style="color:${RANG[i % RANG.length]}">${vf(ff)}%</b> <span class="xs muted">+${q[2]} / −${q[3]}</span></span></div>
             <div class="trk" style="margin-top:7px"><i style="width:${Math.min(100, ff)}%;background:${RANG[i % RANG.length]}"></i></div></div>`; }).join("")}
           <div class="xs muted">${Object.keys(rT).length ? "tuman AAB rejasiga nisbatan" : "AB'dagi abonentlar ichida AAB ulushi"}</div></div></div></div>`;
+      h += ulushKarta(T);
       const OT = nfOchTuman(), otJ = OT.reduce((a, o) => a + o.oy, 0), otB = OT.reduce((a, o) => a + o.bugun, 0);
       if (OT.length) h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🗑 O'chib ketganlar — tumanlar bo'yicha</div><div class="xs muted">shu oy SBMS'dan yo'qolgan abonentlar · % — tumandagi AB'ga nisbatan</div></div>
         <div class="row" style="gap:8px"><span class="tag tx">jami <b>${fmt(otJ)}</b></span><span class="tag tx">bugun <b>+${fmt(otB)}</b></span></div></div>
@@ -975,8 +984,10 @@ const SAH = {
         { k: "o", n: "O'chib ketgan", r: 1, f: (r) => r.o === undefined ? "·" : r.o ? `<span style="color:var(--soft)">${fmt(r.o)}</span>` : "0", x: (r) => r.o === undefined ? "" : r.o },
         ...tms.map((t) => ({ k: "tm_" + t, n: t, r: 1, f: (r) => ish(r.td[t] === undefined ? null : r.td[t]), x: (r) => r.td[t] === undefined ? "" : r.td[t] }))] })}</div>`; }
     if (T && T.t) h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">Tumanlar bo'yicha · AAB</div><div class="xs muted">ustun nomini bosing — saralanadi</div></div>${exBtn("tmAab")}</div>
-      ${jadval("tmAab", { nom: "tumanlar_aab", sort: { k: "f", d: -1 }, rows: () => Object.keys(T.t).map((t) => { const q = T.t[t]; return { nom: t, a: q[0], j: q[1], k: q[2] || 0, c: q[3] || 0, d: (q[2] || 0) - (q[3] || 0), r: rT[t] || 0, f: rT[t] ? pct(q[0], rT[t]) : pct(q[0], q[1]) }; }), cols: [
-        { k: "nom", n: "Tuman", f: (r) => `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` }, { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` }, { k: "j", n: "AB'da jami", r: 1, f: (r) => fmt(r.j) },
+      ${jadval("tmAab", { nom: "tumanlar_aab", sort: { k: "f", d: -1 }, rows: () => Object.keys(T.t).map((t) => { const q = T.t[t]; return { nom: t, a: q[0], j: q[1], u: pct(q[0], q[1]), k: q[2] || 0, c: q[3] || 0, d: (q[2] || 0) - (q[3] || 0), r: rT[t] || 0, f: rT[t] ? pct(q[0], rT[t]) : pct(q[0], q[1]) }; }),
+        jami: () => { const q = Object.keys(T.t).reduce((x, t) => x.map((v, i) => v + (T.t[t][i] || 0)), [0, 0, 0, 0]), r = reja || 0; return { umum: 1, nom: "Umumiy", a: q[0], j: q[1], u: pct(q[0], q[1]), k: q[2], c: q[3], d: q[2] - q[3], r, f: pct(q[0], r || q[1]) }; }, cols: [
+        { k: "nom", n: "Tuman", f: (r) => r.umum ? `<b>${r.nom}</b>` : `<b style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(r.nom)}</b>` }, { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:#A78BFA">${fmt(r.a)}</b>` }, { k: "j", n: "AB'da jami", r: 1, f: (r) => fmt(r.j) },
+        { k: "u", n: "AB'dan %", r: 1, f: (r) => `<b>${vf(r.u)}%</b>` },
         { k: "k", n: "Kirdi", r: 1, f: (r) => `<span style="color:var(--green)">+${fmt(r.k)}</span>` }, { k: "c", n: "Chiqdi", r: 1, f: (r) => `<span style="color:var(--red)">−${fmt(r.c)}</span>` },
         { k: "d", n: "Sof", r: 1, f: (r) => `<b style="color:${r.d >= 0 ? "var(--green)" : "var(--red)"}">${r.d >= 0 ? "+" : "−"}${fmt(Math.abs(r.d))}</b>` }, { k: "r", n: "AAB reja", r: 1, f: (r) => r.r ? fmt(r.r) : "·" },
         { k: "f", n: "Bajarilishi", f: (r) => `<div class="row" style="min-width:180px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, r.f)}%;background:linear-gradient(90deg,#4B3BE0,#A78BFA)"></i></div><b style="width:56px;text-align:right">${vf(r.f)}%</b></div>`, x: (r) => r.f }] })}</div>`;
@@ -1433,7 +1444,7 @@ const SAH = {
     const aL = ((A.activelar) || []).filter((a) => a.tuman === nom), aH = r ? actHisob(aL, r.reja) : null;
     let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${kpi("🎯", "Sotuv rejasi", r ? `${vf(r.foiz)}%` : "—", r ? `${fmt(r.son)} / ${fmt(r.reja)}${r.son < r.reja ? ` · ${fmt(r.reja - r.son)} qoldi` : " · bajarildi ✓"}` : "reja kiritilmagan", { kichik: 1 })}
       ${kpi("🔗", "Active rejasi", aH ? `${vf(aH.f)}%` : "—", aH ? `${fmt(aH.son)} / ${fmt(r.reja)} · bugun +${fmt(aH.bu)} · kuniga ${fmt(aH.ker)} kerak · prognoz ~${fmt(aH.prog)}` : "reja kiritilmagan", { kichik: 1, rang: "var(--green)", bos: `F.acT='${esc(nom)}';betga('active')` })}
-      ${kpi("📈", "Sotuv", t.jami || 0, `active ${fmt(t.active)} · idle ${fmt(t.idle)}`)}${kpi("📶", "AAB", q ? q[0] : 0, q ? `${rT ? `reja ${fmt(rT)} · ${vf(pct(q[0], rT))}%` : `AB'da ${fmt(q[1])}`} · +${q[2]} / −${q[3]}` : "tekshiruv yo'q", { rang: "#C4B5FD" })}
+      ${kpi("📈", "Sotuv", t.jami || 0, `active ${fmt(t.active)} · idle ${fmt(t.idle)}`)}${kpi("📶", "AAB", q ? q[0] : 0, q ? `${rT ? `reja ${fmt(rT)} · ${vf(pct(q[0], rT))}%` : `AB'da ${fmt(q[1])}`} · AB'ning <b>${vf(pct(q[0], q[1]))}%</b> · +${q[2]} / −${q[3]}` : "tekshiruv yo'q", { rang: "#C4B5FD" })}
       ${kpi("⚡", "Bugun", kun[kun.length - 1] || 0, `kecha: ${kun[kun.length - 2] || 0}`, { spark: spark(kun, "#2FA8FF") })}
       ${(() => { const o = nfOchTuman().find((x) => x.nom === nom); return o ? kpi("🗑", "O'chib ketgan", `<span style="color:var(--soft)">${fmt(o.oy)}</span>`, `shu oy SBMS'dan yo'qolgan · bugun +${fmt(o.bugun)}${o.j ? ` · AB'ning ${vf(Math.round(o.oy * 1000 / o.j) / 10)}%` : ""}`, { spark: spark(o.kun, "#8FA6CC"), bos: "betga('nf')" }) : ""; })()}</div>`;
     h += `<div class="glass card"><div class="ttl">Kunlik sotuvlar</div>${ustunGrafik(kun)}</div>`;
