@@ -1253,28 +1253,42 @@ const SAH = {
     const J = yig(L), oJ = O && O.tm ? Object.values(O.tm).reduce((a, q) => [a[0] + q[0], a[1] + q[1], a[2] + q[2]], [0, 0, 0]) : null;
     const df = (v) => v === null || v === undefined ? "" : `<span style="color:${v > 0 ? "var(--red)" : v < 0 ? "var(--green)" : "var(--dim)"}">${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmt(Math.abs(v))}</span>`;
     const rangF = (f) => f >= 90 ? "var(--red)" : f > 80 ? "var(--yellow)" : "var(--green)", bar = (f) => `<div class="row" style="min-width:150px"><div class="trk" style="flex:1"><i style="width:${Math.min(100, f)}%;background:${rangF(f)}"></i></div><b style="width:52px;text-align:right">${vf(Math.round(f * 10) / 10)}%</b></div>`;
+    const SG = {}; L.forEach((r) => { const k = r.tm + "|" + r.olt; (SG[k] = SG[k] || { tm: r.tm, olt: r.olt, A: [] }).A.push(r); });
+    Object.values(SG).forEach((o) => Object.assign(o, oltSigim(o.A)));
+    const sig = (t) => Object.values(SG).filter((o) => !t || o.tm === t).reduce((a, o) => ({ tol: a.tol + o.tol, un: a.un + o.un, bp: a.bp + o.bp, pon: a.pon + o.pon }), { tol: 0, un: 0, bp: 0, pon: 0 }), SJ = sig(""), fz = (a, b2) => vf(Math.round(a * 1000 / (b2 || 1)) / 10);
     let h = `<div class="xs muted" style="margin:-4px 0 2px">SBMS «2.3.1.6 Оборудование сетей ШПД» · ${esc(d.sana || "")} holati · yuklangan ${esc(d.vaqt || "")}${O ? ` · farq — ${esc(O.sana)} yuklashiga nisbatan (+ band ko'paydi)` : ""}</div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-      ${kpi("📡", "Abonent portlari", J.p, `${fmt(J.n)} ta splitter · ${new Set(L.map((r) => r.olt)).size} ta OLT/tarmoq`)}
-      ${kpi("📶", "Band", `${vf(Math.round(J.b * 1000 / (J.p || 1)) / 10)}%`, `${fmt(J.b)} port band${oJ ? ` · ${df(J.b - oJ[1])}` : ""}`, { rang: rangF(J.b * 100 / (J.p || 1)) })}
+      ${kpi("📡", "Montaj qilingan portlar", J.p, `${fmt(J.n)} ta splitter · ${new Set(L.map((r) => r.olt)).size} ta OLT/tarmoq`)}
+      ${kpi("🔧", "Montaj qilinmagan", SJ.un, `to'liq sig'im ${fmt(SJ.tol)} (${fmt(SJ.pon)} PON × 32) · butunlay bo'sh PON ${fmt(SJ.bp)}`, { rang: "#8DCBFF" })}
+      ${kpi("📶", "Band (to'liq sig'imdan)", `${fz(J.b, SJ.tol)}%`, `montajdan <b>${fz(J.b, J.p)}%</b> · ${fmt(J.b)} port band${oJ ? ` · ${df(J.b - oJ[1])}` : ""}`, { rang: rangF(J.b * 100 / (SJ.tol || 1)) })}
       ${kpi("🟢", "Bo'sh portlar", J.bo, `sotuv uchun ochiq${oJ ? ` · oldingi ${fmt(oJ[2])}` : ""}`, { rang: "var(--green)", bos: "F.olH='g';chizJadvallar()" })}
       ${kpi("🔴", "To'lgan splitterlar", J.r, "bo'sh port qolmagan", { rang: "var(--red)", bos: "F.olH='r';chizJadvallar()" })}
       ${kpi("🟡", "80% dan yuqori", J.y, "deyarli to'lgan (hali bo'sh port bor)", { rang: "var(--yellow)", bos: "F.olH='y';chizJadvallar()" })}</div>`;
     const TM = [...new Set(L.map((r) => r.tm))].sort();
-    h += `<div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), f = q.p ? q.b * 100 / q.p : 0, o = O && O.tm && O.tm[t];
+    h += `<div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), f = q.p ? q.b * 100 / q.p : 0, o = O && O.tm && O.tm[t], z = sig(t);
       return `<div class="glass card" style="cursor:pointer" onclick="F.olT=F.olT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><span class="tag tx">${fmt(new Set(L.filter((r) => r.tm === t).map((r) => r.olt)).size)} OLT</span></div>
-        <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 6px"><span class="num" style="font-size:34px;color:${rangF(f)}">${vf(Math.round(f * 10) / 10)}%</span><span class="sm muted">band · ${fmt(q.b)} / ${fmt(q.p)}</span></div>
+        <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 6px"><span class="num" style="font-size:34px;color:${rangF(f)}">${vf(Math.round(f * 10) / 10)}%</span><span class="sm muted">montajdan band · ${fmt(q.b)} / ${fmt(q.p)}</span></div>
         <div class="trk" style="height:12px"><i style="width:${Math.min(100, f)}%;background:${rangF(f)}"></i></div>
+        <div class="between xs" style="margin-top:8px"><span>🔧 montaj qilinmagan <b style="color:#8DCBFF">${fmt(z.un)}</b></span><span>to'liq sig'im ${fmt(z.tol)} · <b>${fz(q.b, z.tol)}%</b> band</span></div>
         <div class="row xs" style="gap:12px;margin-top:8px;flex-wrap:wrap"><span>🟢 bo'sh <b>${fmt(q.bo)}</b></span><span>🔴 to'lgan <b>${fmt(q.r)}</b></span><span>🟡 80%+ <b>${fmt(q.y)}</b></span>${o ? `<span>farq ${df(q.b - o[1])}</span>` : ""}</div></div>`; }).join("")}</div>`;
     // OLT jadvali
     const og = {}; L.forEach((r) => { const k = r.tm + "|" + r.olt, o = og[k] || (og[k] = { tm: r.tm, olt: r.olt, A: [] }); o.A.push(r); });
-    const OL = Object.values(og).map((o) => { const q = yig(o.A), x = O && O.olt && O.olt[o.olt]; return { tm: o.tm, olt: o.olt, n: q.n, p: q.p, b: q.b, bo: q.bo, r: q.r, y: q.y, f: q.p ? q.b * 100 / q.p : 0, d: x ? q.b - x[1] : null }; });
-    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗄 OLT / tarmoqlar bo'yicha</div><div class="xs muted">eng to'lganlari tepada · nomini bosing — shu OLT splitterlari</div></div><div class="row">${tanlov("olT", "Barcha tumanlar", TM)}${exBtn("oltO")}</div></div>
+    const OL = Object.values(og).map((o) => { const q = yig(o.A), x = O && O.olt && O.olt[o.olt]; const g = SG[o.tm + "|" + o.olt]; return { pon: g.pon, tol: g.tol, un: g.un, bp: g.bp, tx: g.taxmin, ft: q.b * 100 / g.tol, tm: o.tm, olt: o.olt, n: q.n, p: q.p, b: q.b, bo: q.bo, r: q.r, y: q.y, f: q.p ? q.b * 100 / q.p : 0, d: x ? q.b - x[1] : null }; });
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗄 OLT / tarmoqlar bo'yicha</div><div class="xs muted">eng to'lganlari tepada · nomini bosing — shu OLT splitterlari · montajsiz — sig'imda bor, lekin splitter hali qo'yilmagan portlar</div></div><div class="row">${tanlov("olT", "Barcha tumanlar", TM)}${exBtn("oltO")}</div></div>
       ${jadval("oltO", { nom: "olt_bandligi", sort: { k: "f", d: -1 }, rows: () => OL.filter((o) => !F.olT || o.tm === F.olT), cols: [
-        { k: "olt", n: "OLT / tarmoq", f: (o) => `<b style="cursor:pointer" onclick="F.olO=${esc(JSON.stringify(o.olt))};chizJadvallar()">${esc(o.olt)}</b>` }, { k: "tm", n: "Tuman" }, { k: "n", n: "Splitter", r: 1 },
-        { k: "p", n: "Portlar", r: 1 }, { k: "b", n: "Band", r: 1 }, { k: "bo", n: "Bo'sh", r: 1, f: (o) => `<b style="color:var(--green)">${fmt(o.bo)}</b>` },
-        { k: "r", n: "🔴", r: 1, f: (o) => o.r ? `<span style="color:var(--red)">${fmt(o.r)}</span>` : "·" }, { k: "y", n: "🟡", r: 1, f: (o) => o.y ? `<span style="color:var(--yellow)">${fmt(o.y)}</span>` : "·" },
-        { k: "f", n: "Bandlik", f: (o) => bar(o.f), x: (o) => Math.round(o.f * 10) / 10 }, ...(O ? [{ k: "d", n: "Farq (band)", r: 1, f: (o) => o.d === null ? "·" : df(o.d), x: (o) => o.d === null ? "" : o.d }] : [])] })}</div>`;
+        { k: "olt", n: "OLT / tarmoq", f: (o) => `<b style="cursor:pointer" onclick="F.olO=${esc(JSON.stringify(o.olt))};chizJadvallar()">${esc(o.olt)}</b>` }, { k: "tm", n: "Tuman" },
+        { k: "pon", n: "PON", r: 1, f: (o) => `${o.tx ? "≈" : ""}${fmt(o.pon)}` }, { k: "tol", n: "Sig'im", r: 1, f: (o) => fmt(o.tol) }, { k: "p", n: "Montaj", r: 1, f: (o) => fmt(o.p) }, { k: "un", n: "🔧 Montajsiz", r: 1, f: (o) => o.un ? `<b style="color:#8DCBFF">${fmt(o.un)}</b>` : "·" }, { k: "bp", n: "Bo'sh PON", r: 1, f: (o) => o.bp || "·" },
+        { k: "b", n: "Band", r: 1, f: (o) => fmt(o.b) }, { k: "bo", n: "Bo'sh", r: 1, f: (o) => `<b style="color:var(--green)">${fmt(o.bo)}</b>` },
+        { k: "f", n: "Montajdan", r: 1, f: (o) => `<b style="color:${rangF(o.f)}">${vf(Math.round(o.f * 10) / 10)}%</b>`, x: (o) => Math.round(o.f * 10) / 10 }, { k: "ft", n: "Sig'imdan", r: 1, f: (o) => `<b style="color:${rangF(o.ft)}">${vf(Math.round(o.ft * 10) / 10)}%</b>`, x: (o) => Math.round(o.ft * 10) / 10 },
+        { k: "n", n: "Splitter", r: 1 }, { k: "r", n: "🔴", r: 1, f: (o) => o.r ? `<span style="color:var(--red)">${fmt(o.r)}</span>` : "·" }, { k: "y", n: "🟡", r: 1, f: (o) => o.y ? `<span style="color:var(--yellow)">${fmt(o.y)}</span>` : "·" }, ...(O ? [{ k: "d", n: "Farq (band)", r: 1, f: (o) => o.d === null ? "·" : df(o.d), x: (o) => o.d === null ? "" : o.d }] : [])] })}</div>`;
+    // montaj qilinmagan joylar — PON bo'yicha
+    const JY = Object.values(SG).flatMap((o) => o.joy.map((x) => ({ ...x, olt: o.olt, tm: o.tm, ab: x.y * 8, hol: x.pn ? "n" : x.pt ? "c" : "b" })));
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🔧 Qayerga splitter qo'yish mumkin</div><div class="xs muted">1 PON = 4 ta 1x8 splitter (32 abonent) · plata va PON raqami splitter nomidan olinadi, nomi xato yozilganlari tufayli jami son biroz farq qilishi mumkin</div></div>${exBtn("oltJ")}</div>
+      <div class="tblbar">${qidiruv("oltJ", "OLT yoki aholi punkti...")}${tanlov("olO", "Barcha OLT", [...new Set(JY.filter((r) => !F.olT || r.tm === F.olT).map((r) => r.olt))].sort())}${tanlov("olJ", "Hammasi", [["b", "⚪ Bo'sh PON"], ["c", "🔧 Chala PON"], ["n", "➕ Ishlatilmagan plata"]])}</div>
+      ${jadval("oltJ", { nom: "splitter_joylari", n: 15, sort: { k: "y", d: -1 }, rows: () => JY.filter((r) => (!F.olT || r.tm === F.olT) && (!F.olO || r.olt === F.olO) && (!F.olJ || r.hol === F.olJ)), cols: [
+        { k: "olt", n: "OLT", f: (r) => `<b>${esc(r.olt)}</b>` }, { k: "tm", n: "Tuman" }, { k: "plata", n: "Plata", r: 1, f: (r) => r.pn ? "—" : r.plata }, { k: "pon", n: "PON", r: 1, f: (r) => r.pn ? `${r.pn} ta` : r.pon, x: (r) => r.pn ? `${r.pn} ta` : r.pon },
+        { k: "hol", n: "Holat", f: (r) => r.hol === "n" ? `<span class="tag tb">➕ ishlatilmagan plata</span>` : r.hol === "b" ? `<span class="tag tg">⚪ bo'sh PON</span>` : `<span class="tag ty">🔧 chala</span>`, x: (r) => ({ n: "ishlatilmagan plata", b: "bo'sh PON", c: "chala PON" })[r.hol] },
+        { k: "pt", n: "Montaj", r: 1 }, { k: "b", n: "Band", r: 1 }, { k: "y", n: "Yana splitter (1x8)", r: 1, f: (r) => `<b style="color:#8DCBFF">${fmt(r.y)}</b>` }, { k: "ab", n: "Yana abonent", r: 1, f: (r) => `<b style="color:var(--green)">+${fmt(r.ab)}</b>` }, { k: "ahp", n: "Aholi punkti", f: (r) => esc(r.ahp || "—") }] })}</div>`;
     // qayerda bo'sh joy bor — aholi punkti bo'yicha
     const ag = {}; L.forEach((r) => { const k = r.tm + "|" + r.ahp, o = ag[k] || (ag[k] = { tm: r.tm, ahp: r.ahp, A: [] }); o.A.push(r); });
     const AP = Object.values(ag).map((o) => { const q = yig(o.A); return { tm: o.tm, ahp: o.ahp, n: q.n, p: q.p, bo: q.bo, sb: o.A.filter((r) => r.bo > 0).length, f: q.p ? q.b * 100 / q.p : 0 }; });
@@ -1552,6 +1566,24 @@ let TRF = { d: null, yuk: false, sana: "" };
 // ---- 📡 OLT bandligi: SBMS 2.3.1.6 (abonent splitterlari). Qator: [tuman, olt, splitter, turi, aholi punkti, manzil, joy, port, band, bo'sh, bron]
 // Band = port − bo'sh (bron va nosozlar ham band). Holat: 🔴 bo'sh port yo'q · 🟡 bandlik 80% dan yuqori · 🟢 qolganlari.
 let OLT = { d: null, yuk: false };
+// 🔧 Montaj qilinmagan sig'im: 1 PON (1x4) = 4 ta 1x8 splitter = 32 abonent. PON soni — foydalanuvchi bergan ro'yxat (21.12.2026); yangi OLT qo'shilsa — shu yerga.
+const OLT_PON = { "555": 176, "555.1": 96, "555.2": 32, "555.3": 16, "555.4": 16, "555.49": 32, "555.5": 48, "555.53": 32, "555.6": 48, "555.7": 16, "555.8": 32, "555.81": 16, "555.9": 16, "555.10": 16, "555.11": 16, "555.12": 16, "555.13": 16, "555.14": 16,
+  "562": 112, "562.10": 48, "562.11": 32, "562.12": 16, "562.13": 32, "562.2/1": 80, "562.3": 64, "562.4": 32, "562.5": 16, "562.51": 32, "562.6": 32, "562.7": 32, "562.74": 16, "562.8": 48, "562.83": 16, "562.9": 32, "507": 64, "512": 112, "512.3": 32, "512.4": 16 }, PON_AB = 32;
+function oltKod(nom) { const m = String(nom).match(/^[?\-\s]*(\d+(?:[.,]\d+)?(?:\/\d+)?)/); return m ? m[1].replace(",", ".") : ""; }
+function oltSigim(A) {   // A — bitta OLT splitterlari. Nomdan plata/PON: "555.1-3/07/2" (plata/PON/splitter), "562.83-01/1" yoki "512.4/01/1" (bitta platali: PON/splitter)
+  const kod = oltKod(A[0].olt), mont = A.reduce((a, r) => a + r.p, 0), uch = A.filter((r) => /-\d+\/\d+\/\d+$/.test(r.spl)).length > A.length / 2, P = {};
+  A.forEach((r) => { let m = r.spl.match(/-(\d+)\/(\d+)[\/-](\d+)$/), k = m && [+m[1], +m[2]];
+    if (!k && (m = r.spl.match(/-(\d+)\/(\d+)$/))) k = uch ? [+m[1], +m[2]] : [1, +m[1]];
+    if (!k && !uch && (m = r.spl.match(/^[\d.,]+\/(\d+)\/(\d+)$/))) k = [1, +m[1]];
+    if (k && k[1] >= 1 && k[1] <= 16) (P[k.join("|")] = P[k.join("|")] || []).push(r); });
+  const son = {}; Object.keys(P).forEach((k) => { const b = +k.split("|")[0]; son[b] = (son[b] || 0) + 1; });
+  let pl = Object.keys(son).map(Number).filter((b) => son[b] > 2 || Object.keys(son).length === 1).sort((a, b) => a - b);   // 1–2 PON'li "plata" — nomdagi xato
+  const royxat = OLT_PON[kod], pon = royxat || Math.max(1, pl.length) * 16, kerak = Math.round(pon / 16); pl = pl.slice(0, kerak);
+  const joy = []; pl.forEach((b) => { for (let n = 1; n <= 16; n++) { const q = P[b + "|" + n] || [], pt = q.reduce((a, r) => a + r.p, 0), y = Math.floor((PON_AB - pt) / 8); if (y > 0) joy.push({ plata: b, pon: n, pt, b: q.reduce((a, r) => a + r.b, 0), y, ahp: [...new Set(q.map((r) => r.ahp))].join(", "), spl: q.map((r) => r.spl) }); } });
+  if (kerak > pl.length) joy.push({ plata: "", pon: "", pt: 0, b: 0, y: (kerak - pl.length) * 64, ahp: "", spl: [], pn: (kerak - pl.length) * 16 });
+  const tol = Math.max(mont, pon * PON_AB);
+  return { pon, tol, un: tol - mont, bp: joy.reduce((a, x) => a + (x.pn || (x.pt ? 0 : 1)), 0), joy, taxmin: !royxat };
+}
 function oltMalumot() {
   if (OLT.d) return OLT.d;
   if (OLT.yuk) return null;
