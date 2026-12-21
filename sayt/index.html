@@ -174,7 +174,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;max-
 tr:hover td{background:rgba(255,255,255,.035)}
 .r{text-align:right}
 .yana{display:block;margin:12px auto 0;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--soft);border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
-.pg{display:flex;flex-direction:column;gap:18px;animation:kir .35s cubic-bezier(.2,.8,.2,1)}
+.pg{display:flex;flex-direction:column;gap:18px}.pg.kir{animation:kir .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes kir{from{opacity:0;transform:translateY(10px)}}
 .toast{position:fixed;right:24px;bottom:24px;z-index:150;padding:14px 18px;border-radius:16px;background:#fff;color:var(--oq);font-weight:800;font-size:14px;opacity:0;transform:translateY(140%);transition:all .4s cubic-bezier(.3,1.4,.5,1);box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none}
 .toast.on{transform:none;opacity:1}
@@ -499,7 +499,7 @@ function jadvalChiz(id) {
   box.innerHTML = `<div class="xs muted" style="margin:0 0 6px">${fmt(L.length)} ta</div><div class="tw"><table><thead><tr>${T.cols.map((c) =>
       `<th class="${c.r ? "r" : ""} ${T.sort && T.sort.k === c.k ? "on" : ""}" data-k="${c.k}">${c.n}<span class="s">${T.sort && T.sort.k === c.k ? (T.sort.d > 0 ? "↑" : "↓") : "↕"}</span></th>`).join("")}</tr></thead>
     <tbody>${L.slice(0, T.n).map((r) => `<tr>${T.cols.map((c) => `<td class="${c.r ? "r" : ""}">${c.f ? c.f(r) : esc(r[c.k] ?? "")}</td>`).join("")}</tr>`).join("") ||
-      `<tr><td colspan="${T.cols.length}" class="muted" style="text-align:center;padding:30px">Topilmadi</td></tr>`}</tbody>${T.jami && L.length ? `<tfoot><tr style="background:rgba(255,255,255,.06)">${(() => { const r = T.jami(); return T.cols.map((c) => `<td class="${c.r ? "r" : ""}">${c.f ? c.f(r) : esc(r[c.k] ?? "")}</td>`).join(""); })()}</tr></tfoot>` : ""}</table></div>
+      `<tr><td colspan="${T.cols.length}" class="muted" style="text-align:center;padding:30px">Topilmadi</td></tr>`}</tbody>${T.jami && L.length ? `<tfoot><tr style="background:rgba(255,255,255,.06)">${(() => { const r = T.jami(L); return T.cols.map((c) => `<td class="${c.r ? "r" : ""}">${c.f ? c.f(r) : esc(r[c.k] ?? "")}</td>`).join(""); })()}</tr></tfoot>` : ""}</table></div>
     ${L.length > T.n ? `<button class="yana" data-yana="${id}">Yana ko'rsatish (${fmt(L.length - T.n)})</button>` : ""}`;
   box.querySelectorAll("th").forEach((th) => (th.onclick = () => { const k = th.dataset.k; T.sort = { k, d: T.sort && T.sort.k === k ? -T.sort.d : -1 }; jadvalChiz(id); }));
   const y = box.querySelector("[data-yana]"); if (y) y.onclick = () => { T.n += 200; jadvalChiz(id); };
@@ -569,7 +569,7 @@ function excel(id) {
   if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
   const T = TBL[id || ASOSIY]; if (!T) return xabar("Bu sahifada yuklab olinadigan jadval yo'q");
   if (!T._L) jadvalChiz(id || ASOSIY);
-  const sar = T.cols.map((c) => c.n), rows = (T._L || []).concat(T.jami && (T._L || []).length ? [T.jami()] : []).map((r) => T.cols.map((c) => exQiymat(c.x ? c.x(r) : r[c.k])));
+  const sar = T.cols.map((c) => c.n), rows = (T._L || []).concat(T.jami && (T._L || []).length ? [T.jami(T._L)] : []).map((r) => T.cols.map((c) => exQiymat(c.x ? c.x(r) : r[c.k])));
   const blob = xlsxYasa(sar, rows, NOMLAR[BET] || T.nom || id);
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `${T.nom || id}_${String(D.sana).replace(/\./g, "-")}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1276,12 +1276,14 @@ const SAH = {
     const og = {}; L.forEach((r) => { const k = r.tm + "|" + r.olt, o = og[k] || (og[k] = { tm: r.tm, olt: r.olt, A: [] }); o.A.push(r); });
     const OL = Object.values(og).map((o) => { const q = yig(o.A), x = O && O.olt && O.olt[o.olt]; const g = SG[o.tm + "|" + o.olt]; return { pon: g.pon, tol: g.tol, un: g.un, bp: g.bp, tx: g.taxmin, ft: q.b * 100 / g.tol, tm: o.tm, olt: o.olt, n: q.n, p: q.p, b: q.b, bo: q.bo, r: q.r, y: q.y, f: q.p ? q.b * 100 / q.p : 0, d: x ? q.b - x[1] : null }; });
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗄 OLT / tarmoqlar bo'yicha</div><div class="xs muted">eng to'lganlari tepada · nomini bosing — shu OLT splitterlari · montajsiz — sig'imda bor, lekin splitter hali qo'yilmagan portlar · bandlik filtri — to'liq sig'imga nisbatan (Sig'imdan)</div></div><div class="row" style="flex-wrap:wrap">${tanlov("olF", "Bandlik: hammasi", [["p", "🟢 50% dan past"], ["o", "50–80%"], ["y", "🔴 80% dan yuqori"]])}${tanlov("olT", "Barcha tumanlar", TM)}${exBtn("oltO")}</div></div>
-      ${jadval("oltO", { nom: "olt_bandligi", sort: { k: "f", d: -1 }, rows: () => OL.filter((o) => (!F.olT || o.tm === F.olT) && (!F.olF || (F.olF === "p" ? o.ft < 50 : F.olF === "y" ? o.ft > 80 : o.ft >= 50 && o.ft <= 80))), cols: [   // olF — to'liq sig'imga nisbatan
-        { k: "olt", n: "OLT / tarmoq", f: (o) => `<b style="cursor:pointer" onclick="F.olO=${esc(JSON.stringify(o.olt))};chizJadvallar()">${esc(o.olt)}</b>` }, { k: "tm", n: "Tuman" },
+      ${jadval("oltO", { nom: "olt_bandligi", sort: { k: "f", d: -1 }, rows: () => OL.filter((o) => (!F.olT || o.tm === F.olT) && (!F.olF || (F.olF === "p" ? o.ft < 50 : F.olF === "y" ? o.ft > 80 : o.ft >= 50 && o.ft <= 80))),   // olF — to'liq sig'imga nisbatan
+        jami: (A) => { const q = { umum: 1, olt: `Umumiy · ${A.length} ta OLT`, tm: F.olT || "" }; ["pon", "tol", "p", "un", "bp", "b", "bo", "n", "r", "y"].forEach((k) => (q[k] = A.reduce((a, o) => a + (o[k] || 0), 0)));
+          q.f = q.p ? q.b * 100 / q.p : 0; q.ft = q.tol ? q.b * 100 / q.tol : 0; q.d = A.some((o) => o.d !== null) ? A.reduce((a, o) => a + (o.d || 0), 0) : null; return q; }, cols: [
+        { k: "olt", n: "OLT / tarmoq", f: (o) => o.umum ? `<b>${esc(o.olt)}</b>` : `<b style="cursor:pointer" onclick="F.olO=${esc(JSON.stringify(o.olt))};chizJadvallar()">${esc(o.olt)}</b>` }, { k: "tm", n: "Tuman" },
         { k: "pon", n: "PON", r: 1, f: (o) => `${o.tx ? "≈" : ""}${fmt(o.pon)}` }, { k: "tol", n: "Sig'im", r: 1, f: (o) => fmt(o.tol) }, { k: "p", n: "Montaj", r: 1, f: (o) => fmt(o.p) }, { k: "un", n: "🔧 Montajsiz", r: 1, f: (o) => o.un ? `<b style="color:#8DCBFF">${fmt(o.un)}</b>` : "·" }, { k: "bp", n: "Bo'sh PON", r: 1, f: (o) => o.bp || "·" },
         { k: "b", n: "Band", r: 1, f: (o) => fmt(o.b) }, { k: "bo", n: "Bo'sh", r: 1, f: (o) => `<b style="color:var(--green)">${fmt(o.bo)}</b>` },
         { k: "f", n: "Montajdan", r: 1, f: (o) => `<b style="color:${rangF(o.f)}">${vf(Math.round(o.f * 10) / 10)}%</b>`, x: (o) => Math.round(o.f * 10) / 10 }, { k: "ft", n: "Sig'imdan", r: 1, f: (o) => `<b style="color:${rangF(o.ft)}">${vf(Math.round(o.ft * 10) / 10)}%</b>`, x: (o) => Math.round(o.ft * 10) / 10 },
-        { k: "n", n: "Splitter", r: 1 }, { k: "r", n: "🔴", r: 1, f: (o) => o.r ? `<span style="color:var(--red)">${fmt(o.r)}</span>` : "·" }, { k: "y", n: "🟡", r: 1, f: (o) => o.y ? `<span style="color:var(--yellow)">${fmt(o.y)}</span>` : "·" }, ...(O ? [{ k: "d", n: "Farq (band)", r: 1, f: (o) => o.d === null ? "·" : df(o.d), x: (o) => o.d === null ? "" : o.d }] : [])] })}</div>`;
+        { k: "n", n: "Splitter", r: 1, f: (o) => fmt(o.n) }, { k: "r", n: "🔴", r: 1, f: (o) => o.r ? `<span style="color:var(--red)">${fmt(o.r)}</span>` : "·" }, { k: "y", n: "🟡", r: 1, f: (o) => o.y ? `<span style="color:var(--yellow)">${fmt(o.y)}</span>` : "·" }, ...(O ? [{ k: "d", n: "Farq (band)", r: 1, f: (o) => o.d === null ? "·" : df(o.d), x: (o) => o.d === null ? "" : o.d }] : [])] })}</div>`;
     // montaj qilinmagan joylar — PON bo'yicha
     const JY = Object.values(SG).flatMap((o) => o.joy.map((x) => ({ ...x, olt: o.olt, tm: o.tm, ab: x.y * 8, hol: x.pn ? "n" : x.pt ? "c" : "b" })));
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🔧 Qayerga splitter qo'yish mumkin</div><div class="xs muted">1 PON = 4 ta 1x8 splitter (32 abonent) · plata va PON raqami splitter nomidan olinadi, nomi xato yozilganlari tufayli jami son biroz farq qilishi mumkin</div></div>${exBtn("oltJ")}</div>
@@ -2622,7 +2624,8 @@ function chiz() {
   $("sar").textContent = nom;
   $("sarIzoh").textContent = `${D.oy} · ${D.sana}${D.sbms ? " · SBMS " + D.sbms : ""}${D.vaqt ? " · yangilandi " + D.vaqt : ""}`;
   $("ogoh").innerHTML = D.otmish ? `<div class="ogoh"><span>📅 <b>${esc(D.sana)}</b> holati ko'rsatilmoqda</span><button class="ctl" onclick="sanaTanla('')">Bugunga qaytish</button></div>` : "";
-  $("sahifa").innerHTML = `<div class="pg">${tm ? SAH.tuman(tm) : (SAH[BET] || SAH.bosh)()}</div>`;
+  const kir = chiz.bet !== BET; chiz.bet = BET;   // ochilish animatsiyasi — faqat boshqa sahifaga o'tganda (filtr, tuman tanlash va avto-yangilanishda sahifa qalqimasin)
+  $("sahifa").innerHTML = `<div class="pg${kir ? " kir" : ""}">${tm ? SAH.tuman(tm) : (SAH[BET] || SAH.bosh)()}</div>`;
   chizJadvallar();
   if (BET === "nazorat") nzXaritaChiz();
   $("exBtn").style.display = ASOSIY && exRuxsat() ? "" : "none";
