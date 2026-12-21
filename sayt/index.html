@@ -118,6 +118,18 @@ input.ctl{color-scheme:dark}
 .tg{background:rgba(62,224,143,.15);color:var(--green)}.tr{background:rgba(255,107,122,.15);color:var(--red)}.ty{background:rgba(255,201,74,.15);color:var(--yellow)}
 .tb{background:rgba(47,168,255,.16);color:#8DCBFF}.tv{background:rgba(167,139,250,.18);color:#C4B5FD}.tx{background:rgba(255,255,255,.08);color:#B9C8E0}
 .card{padding:18px 20px;min-width:0}
+.os-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.25fr);gap:16px}
+@media (max-width:1400px){.os-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.os-g>:last-child{grid-column:1/-1}}
+@media (max-width:860px){.os-g{grid-template-columns:minmax(0,1fr)}}
+.os-c{display:flex;flex-direction:column}.os-h{font-size:15px;padding:4px 0}.os-h b{font-size:17px}
+.os-tm{display:grid;grid-template-columns:minmax(0,1fr) 48px 56px 62px 84px;white-space:nowrap;gap:6px;align-items:baseline;font-size:14px;padding:3px 0}.os-tm>:not(:first-child){text-align:right}
+.os-sk{max-height:470px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;padding-right:4px}
+.os-tr{display:flex;flex-direction:column;gap:3px;padding:8px 8px;border-radius:12px;cursor:pointer;border:1px solid transparent}.os-tr:hover{background:rgba(255,255,255,.05)}.os-tr.on{border-color:var(--acc);background:rgba(47,168,255,.12)}
+.os-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin-top:3px}.os-bar i{display:block;height:100%}
+.os-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.os-kun{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border-radius:12px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.06);cursor:pointer;line-height:1.15;min-width:0}
+.os-kun b{font-size:20px}.os-kun:hover{background:rgba(255,255,255,.09)}.os-kun.bug{background:rgba(47,168,255,.22)}.os-kun.on{border-color:var(--yellow)}.os-kun.kel{opacity:.35;cursor:default}
+.os-op{display:grid;grid-template-columns:26px minmax(0,1fr) 44px 44px;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .ttl{font-size:16px;font-weight:800}
 .hmini>.hlink{cursor:pointer;transition:background .15s}.hmini>.hlink:hover{background:rgba(255,255,255,.24)!important;outline:1px solid rgba(62,224,143,.5)}
 .zich td{padding:6px 9px}.zich th{padding-left:9px;padding-right:9px}.fravv{white-space:normal;max-width:260px;color:#FF9AA5;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.frab{display:block;white-space:normal;max-width:190px;line-height:1.3}
@@ -619,6 +631,9 @@ function podium(L) {
 }
 function kunFarq(s) { const m = String(s || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (!m) return 0; const { k, o, y } = sanaQ();
   return Math.max(0, Math.round((new Date(y, o - 1, k) - new Date(+m[3], +m[2] - 1, +m[1])) / 864e5)); }
+function osKun(d) { F.osK = +F.osK === d ? 0 : d; if (TBL.oysot) TBL.oysot.n = 100; chiz(); }
+function osTarif(t) { F.osTr = F.osTr === t ? "" : t; if (TBL.oysot) TBL.oysot.n = 100; chiz(); }
+function osTozala() { F.osK = 0; F.osTr = ""; chiz(); }
 function bosBlok(matn) { return `<section class="glass bos">${matn}</section>`; }
 
 // ======================================================================= SAHIFALAR
@@ -710,25 +725,62 @@ const SAH = {
       ${jadval("ulangan", { nom: "bugun_ulanganlar", rows: () => A.ulangan || [], cols: [{ k: "login", n: "Login" }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }] })}</div></div>`;
     return h;
   },
-  oysot() {
-    const S = (D.oysot && D.oysot.rows) || [], tash = (D.oysot && D.oysot.tashqari) || [], R = D.reja;
+  oysot() {   // TV "Oy sotuvlari" ekrani kabi: umumiy + holatlar + tumanlar, tariflar, kunlar kalendari, operatorlar, ro'yxat
+    const S = (D.oysot && D.oysot.rows) || [], tash = (D.oysot && D.oysot.tashqari) || [], R = D.reja || {}, { k: K, o: O, y: Y } = sanaQ(), OYN = OYNOM[O - 1];
     if (!S.length) return bosBlok("Bu oy sotuvlari hali yo'q");
-    const g = {}; S.forEach(([k, t, op, tarif, hol]) => { const o = g[t] || (g[t] = { nom: t, jami: 0, a: 0, p: 0, y: 0, d: 0, reja: 0 }); o.jami++; o[hol]++; if ((hol === "a" || hol === "p") && !tash.includes(tarif)) o.reja++; });
-    const J = Object.values(g).reduce((s, o) => { ["jami", "a", "p", "y", "d", "reja"].forEach((k) => (s[k] += o[k])); return s; }, { jami: 0, a: 0, p: 0, y: 0, d: 0, reja: 0 });
-    let h = `<div class="g4">${kpi("📈", "Jami sotuv", J.jami, "shu oy shartnomalari")}${kpi("✅", "Active", J.a, `${pct(J.a, J.jami)}%`, { rang: "var(--green)" })}
-      ${kpi("💰", "Puli bor idle", J.p, `${pct(J.p, J.jami)}%`, { rang: "var(--yellow)" })}${kpi("❌", "Puli yo'q", J.y, `deaktiv: ${fmt(J.d)}`, { rang: "var(--red)" })}</div>`;
-    if (R) h += `<div class="glass card"><div class="between"><div class="ttl">🎯 Reja bajarilishi</div><b>${fmt(R.bajarildi)} / ${fmt(R.jami)} · ${vf(R.foiz)}%</b></div>
-      <div class="trk" style="height:14px;margin-top:12px"><i style="width:${Math.min(100, R.foiz)}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></i></div>
-      <div class="xs muted" style="margin-top:8px">Rejaga: active + puli bor idle${tash.length ? ` (${tash.join(", ")} tariflari hisobga kirmaydi)` : ""}${R.oldingiOy ? ` · o'tgan oydan ${R.oldingiOy}` : ""}</div></div>`;
-    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Tumanlar bo'yicha</div>${exBtn("oysotT")}</div>
-      ${jadval("oysotT", { nom: "oy_sotuvlari_tumanlar", rows: () => Object.values(g), sort: { k: "jami", d: -1 }, cols: [{ k: "nom", n: "Tuman", f: (r) => `<b>${esc(r.nom)}</b>` }, { k: "jami", n: "Jami", r: 1 },
-        { k: "a", n: "Active", r: 1, f: (r) => `<span style="color:var(--green)">${fmt(r.a)}</span>` }, { k: "p", n: "Puli bor", r: 1, f: (r) => `<span style="color:var(--yellow)">${fmt(r.p)}</span>` },
-        { k: "y", n: "Puli yo'q", r: 1, f: (r) => `<span style="color:var(--red)">${fmt(r.y)}</span>` }, { k: "d", n: "Deaktiv", r: 1 }, { k: "reja", n: "Rejaga kirgan", r: 1, f: (r) => `<b>${fmt(r.reja)}</b>` }] })}</div>`;
-    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Barcha sotuvlar</div><div class="row">${tanlov("osT", "Barcha tumanlar", Object.keys(g).sort())}${tanlov("osH", "Holat: hammasi", [["a", "Active"], ["p", "Puli bor"], ["y", "Puli yo'q"], ["d", "Deaktiv"]])}${exBtn("oysot")}</div></div>
+    const tk = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim(), tq = new Set(tash.map(tk)), rj = (r) => (r[4] === "a" || r[4] === "p") && !tq.has(tk(r[3]));
+    const kunT = +F.osK || 0, sc = kunT ? S.filter((r) => r[0] === kunT) : S, reja = R.jami || 0, scRj = sc.filter(rj).length, allRj = S.filter(rj).length;
+    const guruh = (L, kf) => { const m = {}; L.forEach((r) => { const k = kf(r), o = m[k] || (m[k] = { nom: k, n: 0, rj: 0, tuman: r[1], a: 0, p: 0, y: 0, d: 0 }); o.n++; o[r[4]] = (o[r[4]] || 0) + 1; if (rj(r)) o.rj++; }); return Object.values(m); };
+    const HOL = { a: ["✅", "Active", "var(--green)"], p: ["💰", "Puli bor idle", "var(--yellow)"], y: ["❌", "Puli yo'q", "var(--red)"], d: ["⛔", "Deaktiv", "var(--muted)"] };
+    const hol = { a: 0, p: 0, y: 0, d: 0 }; sc.forEach((r) => { hol[r[4]] = (hol[r[4]] || 0) + 1; });
+    const fz = (a, b) => b ? vf(Math.round(a * 1000 / b) / 10) : "0", nomK = kunT ? `${kunT}-${OYN}` : `${OYN.replace(/^./, (c) => c.toUpperCase())} · butun oy`;
+    const tms = guruh(sc, (r) => r[1]).sort((a, b) => b.n - a.n);
+    tms.forEach((t) => { const x = (R.tumanlar || []).find((q) => tk(q.nom) === tk(t.nom)); t.reja = x ? x.reja : 0; });
+    const ops = guruh(sc, (r) => r[2]).sort((a, b) => b.rj - a.rj || b.n - a.n);
+    const trf = guruh(sc, (r) => r[3] || "—").map((t) => ({ ...t, tash: tq.has(tk(t.nom)) })).sort((a, b) => a.tash - b.tash || b.rj - a.rj || b.n - a.n), trMax = Math.max(1, ...trf.map((t) => t.n));
+    const frodN = (D.frod || []).length;
+    // 1) umumiy karta
+    let A = `<div class="glass card os-c"><div class="between"><span class="xs muted" style="font-weight:800">📅 ${esc(nomK)}</span>
+        ${kunT ? `<span class="tag tb" style="cursor:pointer" onclick="osKun(${kunT})">← butun oy</span>` : frodN ? `<span class="tag tr" style="cursor:pointer" onclick="betga('frod')">⚠️ FROD: ${fmt(frodN)} ta →</span>` : ""}</div>
+      <div class="row" style="align-items:baseline;gap:12px;margin:6px 0 10px"><b style="font-size:54px;line-height:1;letter-spacing:-1px">${fmt(sc.length)}</b><span class="muted">ta sotuv · rejaga <b style="color:var(--green)">${fmt(scRj)}</b></span></div>
+      ${["a", "p", "y", "d"].map((h) => `<div class="between os-h"><span>${HOL[h][0]} ${HOL[h][1]}</span><b style="color:${HOL[h][2]}">${fmt(hol[h] || 0)} <span class="xs muted">${sc.length ? vf(pct(hol[h] || 0, sc.length)) + "%" : ""}</span></b></div>`).join("")}
+      ${reja ? `<div style="margin-top:12px"><div class="between"><span class="sm">${kunT ? "Oylik rejaga hissasi" : "Reja bajarilishi"} <span class="xs muted">${fmt(scRj)} / ${fmt(reja)}</span></span><b style="font-size:22px;color:var(--yellow)">${fz(scRj, reja)}%</b></div>
+        <div class="trk" style="height:10px;margin-top:6px"><i style="width:${Math.min(100, scRj * 100 / reja)}%;background:linear-gradient(90deg,var(--green),var(--yellow))"></i></div></div>` : ""}
+      <div class="os-tm xs muted" style="margin-top:14px"><span>Tuman</span><span>Sotuv</span><span>Rejaga</span><span>Reja %</span><span title="Puli yo'q">❌ Puli yo'q</span></div>
+      ${tms.map((t) => `<div class="os-tm"><b class="ell" style="cursor:pointer" onclick="betga('tm:'+this.textContent)">${esc(t.nom)}</b><span>${fmt(t.n)}</span><b style="color:var(--green)">${fmt(t.rj)}</b>
+        <b style="color:var(--yellow)">${t.reja ? fz(t.rj, t.reja) + "%" : "·"}</b><b style="color:${t.y ? "var(--red)" : "var(--dim)"}">${t.y || "·"}</b></div>`).join("")}</div>`;
+    // 2) tariflar
+    const B = `<div class="glass card os-c"><div class="between"><div class="ttl">💳 Tariflar</div><span class="xs muted">${kunT ? esc(nomK) : "butun oy"} · % — oylik rejaning (${fmt(reja)}) ulushi</span></div>
+      <div class="xs dim" style="margin:2px 0 8px">Tarifni bosing — pastdagi ro'yxat shu tarif bo'yicha</div><div class="os-sk">
+      ${trf.map((t) => `<div class="os-tr${F.osTr === t.nom ? " on" : ""}" style="opacity:${t.tash ? .55 : 1}" data-nom="${esc(t.nom)}" onclick="osTarif(this.dataset.nom)">
+        <div class="between" style="align-items:baseline"><b class="ell" style="font-size:16px">${esc(t.nom)}</b>
+          ${t.tash ? `<span class="xs muted" style="white-space:nowrap">${fmt(t.n)} ta · rejaga kirmaydi</span>` : `<b style="font-size:19px;color:var(--yellow);white-space:nowrap">${reja ? fz(t.rj, reja) : 0}%</b>`}</div>
+        ${t.tash ? "" : `<div class="xs" style="color:var(--soft)">rejaga <b style="color:var(--green)">${fmt(t.rj)}</b> / ${fmt(t.n)} sotuv · bajarilganning ${allRj ? vf(pct(t.rj, kunT ? scRj || 1 : allRj)) : 0}%
+          <span class="dim"> · ✅${t.a || 0} 💰${t.p || 0} ❌${t.y || 0}${t.d ? " ⛔" + t.d : ""}</span></div>`}
+        <div class="os-bar"><i style="width:${t.rj * 100 / trMax}%;background:${t.tash ? "var(--dim)" : "var(--green)"}"></i><i style="width:${(t.n - t.rj) * 100 / trMax}%;background:rgba(255,201,74,.45)"></i></div></div>`).join("")}</div></div>`;
+    // 3) kalendar
+    const kun = {}; S.forEach((r) => { const q = kun[r[0]] || (kun[r[0]] = { n: 0, rj: 0 }); q.n++; if (rj(r)) q.rj++; });
+    const oxir = new Date(Y, O, 0).getDate(), bosh = (new Date(Y, O - 1, 1).getDay() + 6) % 7;
+    let kal = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((x) => `<div class="xs muted" style="text-align:center">${x}</div>`).join("") + "<div></div>".repeat(bosh);
+    for (let d = 1; d <= oxir; d++) { const q = kun[d] || { n: 0, rj: 0 }, kel = d > K, ya = new Date(Y, O - 1, d).getDay() === 0;
+      kal += `<div class="os-kun${d === K ? " bug" : ""}${d === kunT ? " on" : ""}${kel ? " kel" : ""}" ${kel ? "" : `onclick="osKun(${d})"`}>
+        <span class="xs" style="color:${ya ? "var(--red)" : "var(--muted)"}">${d}</span><b>${kel ? "&nbsp;" : q.n || "·"}</b><span class="xs" style="color:var(--green);font-weight:800">${!kel && q.rj ? "+" + q.rj : "&nbsp;"}</span></div>`; }
+    const C = `<div class="glass card os-c"><div class="between"><div class="ttl">🗓 Kunlar bo'yicha</div><span class="xs muted">raqam — sotuv · <span style="color:var(--green)">+ rejaga kirgani</span></span></div>
+      <div class="xs dim" style="margin:2px 0 8px">Kunni bosing — o'sha kun, yana bosing — butun oy</div><div class="os-kal">${kal}</div></div>`;
+    // 4) operatorlar
+    const Dk = `<div class="glass card"><div class="between" style="margin-bottom:6px"><div class="ttl">👥 Operatorlar</div><span class="xs muted">sotuv · <span style="color:var(--green)">rejaga</span></span></div>
+      <div class="os-sk" style="max-height:520px">${ops.map((o, i) => `<div class="os-op"><span class="dim">${i + 1}</span><span class="ell">${avatar(o.nom)}<b>${esc(String(o.nom).replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" "))}</b> <span class="xs muted">${esc(o.tuman)}</span></span>
+        <b style="text-align:right">${o.n}</b><b style="text-align:right;color:var(--green)">${o.rj}</b></div>`).join("") || `<div class="muted">Bu kunda sotuv yo'q</div>`}</div></div>`;
+    let h = `<div class="os-g">${A}${B}${C}</div>`;
+    // 5) ro'yxat — tanlangan kun / tarif / tuman / holat bo'yicha
+    const fl = [kunT ? `${kunT}-${OYN}` : "", F.osTr ? `tarif: ${F.osTr}` : ""].filter(Boolean);
+    h += `<div class="g2"><div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📋 Oy sotuvlari ${fl.length ? `<span class="tag tb" style="cursor:pointer" onclick="osTozala()">${esc(fl.join(" · "))} ✕</span>` : ""}</div>
+        <div class="xs muted">eng yangisi tepada</div></div><div class="row" style="flex-wrap:wrap">${tanlov("osT", "Barcha tumanlar", tms.map((t) => t.nom).sort())}${tanlov("osH", "Holat: hammasi", [["a", "Active"], ["p", "Puli bor"], ["y", "Puli yo'q"], ["d", "Deaktiv"]])}${exBtn("oysot")}</div></div>
       ${qidiruv("oysot", "Xodim yoki tarif...")}<div style="height:10px"></div>
-      ${jadval("oysot", { nom: "oy_sotuvlari", rows: () => S.filter((r) => (!F.osT || r[1] === F.osT) && (!F.osH || r[4] === F.osH)).map((r) => ({ kun: r[0], tuman: r[1], op: r[2], tarif: r[3], hol: r[4], vaqt: r[5] })),
-        sort: { k: "kun", d: -1 }, cols: [{ k: "kun", n: "Kun", r: 1, f: (r) => `${r.kun}-${OYNOM[sanaQ().o - 1].slice(0, 3)}`, x: (r) => `${r.kun}.${sanaQ().o}.${sanaQ().y}` }, { k: "vaqt", n: "Vaqt" }, { k: "op", n: "Xodim", f: (r) => `${avatar(r.op)}${esc(r.op)}` }, { k: "tuman", n: "Tuman" }, { k: "tarif", n: "Tarif" },
-        { k: "hol", n: "Holat", f: (r) => ({ a: `<span class="tag tg">active</span>`, p: `<span class="tag ty">💰 puli bor</span>`, y: `<span class="tag tr">❌ puli yo'q</span>`, d: `<span class="tag tx">deaktiv</span>` }[r.hol]), x: (r) => ({ a: "active", p: "puli bor", y: "puli yo'q", d: "deaktiv" }[r.hol]) }] })}</div>`;
+      ${jadval("oysot", { nom: "oy_sotuvlari", rows: () => S.filter((r) => (!kunT || r[0] === kunT) && (!F.osTr || (r[3] || "—") === F.osTr) && (!F.osT || r[1] === F.osT) && (!F.osH || r[4] === F.osH)).map((r) => ({ kun: r[0], tuman: r[1], op: r[2], tarif: r[3], hol: r[4], vaqt: r[5] })),
+        sort: { k: "kun", d: -1 }, cols: [{ k: "kun", n: "Kun", r: 1, f: (r) => `${r.kun}-${OYN.slice(0, 3)}`, x: (r) => `${r.kun}.${O}.${Y}` }, { k: "vaqt", n: "Vaqt" }, { k: "op", n: "Xodim", f: (r) => `${avatar(r.op)}${esc(r.op)}` }, { k: "tuman", n: "Tuman" }, { k: "tarif", n: "Tarif" },
+        { k: "hol", n: "Holat", f: (r) => ({ a: `<span class="tag tg">active</span>`, p: `<span class="tag ty">💰 puli bor</span>`, y: `<span class="tag tr">❌ puli yo'q</span>`, d: `<span class="tag tx">deaktiv</span>` }[r.hol]), x: (r) => ({ a: "active", p: "puli bor", y: "puli yo'q", d: "deaktiv" }[r.hol]) }] })}</div>
+      ${Dk}</div>`;
     return h;
   },
   yetak() {   // TV kabi: jami hissa = rejaga kirgan sotuv + nofaol ro'yxatdan AAB'ga o'tkazgan
