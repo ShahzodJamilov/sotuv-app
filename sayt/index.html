@@ -1265,11 +1265,12 @@ const SAH = {
       ${kpi("🔴", "To'lgan splitterlar", J.r, "bo'sh port qolmagan", { rang: "var(--red)", bos: "F.olH='r';chizJadvallar()" })}
       ${kpi("🟡", "80% dan yuqori", J.y, "deyarli to'lgan (hali bo'sh port bor)", { rang: "var(--yellow)", bos: "F.olH='y';chizJadvallar()" })}</div>`;
     const TM = [...new Set(L.map((r) => r.tm))].sort();
-    h += `<div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), f = q.p ? q.b * 100 / q.p : 0, o = O && O.tm && O.tm[t], z = sig(t);
+    h += `<div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), o = O && O.tm && O.tm[t], z = sig(t), f = z.tol ? q.b * 100 / z.tol : 0;   // foiz va chiziq — to'liq sig'imdan
+     
       return `<div class="glass card" style="cursor:pointer" onclick="F.olT=F.olT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><span class="tag tx">${fmt(new Set(L.filter((r) => r.tm === t).map((r) => r.olt)).size)} OLT</span></div>
-        <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 6px"><span class="num" style="font-size:34px;color:${rangF(f)}">${vf(Math.round(f * 10) / 10)}%</span><span class="sm muted">montajdan band · ${fmt(q.b)} / ${fmt(q.p)}</span></div>
+        <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 6px"><span class="num" style="font-size:34px;color:${rangF(f)}">${vf(Math.round(f * 10) / 10)}%</span><span class="sm muted">sig'imdan band · ${fmt(q.b)} / ${fmt(z.tol)}</span></div>
         <div class="trk" style="height:12px"><i style="width:${Math.min(100, f)}%;background:${rangF(f)}"></i></div>
-        <div class="between xs" style="margin-top:8px"><span>🔧 montaj qilinmagan <b style="color:#8DCBFF">${fmt(z.un)}</b></span><span>to'liq sig'im ${fmt(z.tol)} · <b>${fz(q.b, z.tol)}%</b> band</span></div>
+        <div class="between xs" style="margin-top:8px"><span>🔧 montaj qilinmagan <b style="color:#8DCBFF">${fmt(z.un)}</b></span><span>montaj ${fmt(q.p)} · <b>${fz(q.b, q.p)}%</b> band</span></div>
         <div class="row xs" style="gap:12px;margin-top:8px;flex-wrap:wrap"><span>🟢 bo'sh <b>${fmt(q.bo)}</b></span><span>🔴 to'lgan <b>${fmt(q.r)}</b></span><span>🟡 80%+ <b>${fmt(q.y)}</b></span>${o ? `<span>farq ${df(q.b - o[1])}</span>` : ""}</div></div>`; }).join("")}</div>`;
     // OLT jadvali
     const og = {}; L.forEach((r) => { const k = r.tm + "|" + r.olt, o = og[k] || (og[k] = { tm: r.tm, olt: r.olt, A: [] }); o.A.push(r); });
