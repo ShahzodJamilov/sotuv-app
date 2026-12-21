@@ -861,9 +861,12 @@ function sahifaNfReja() {
       ${bosh ? `<div class="between small" style="padding:4px 0 10px"><span>📅 <b>Bog'lama — oy boshidan</b> <span class="xs muted">(01.${esc(bosh.s.slice(3, 5))}: ${fmt(bosh.a)})</span></span>
         <b style="color:${oySof >= 0 ? "var(--green2)" : "var(--red)"}">${oySof >= 0 ? "+" : "−"}${fmt(Math.abs(oySof))} AAB</b></div>` : ""}
       ${tm.map((t, i) => { let k = 0, c = 0, o = 0; tarix.forEach((e) => { const q = (e.t || {})[t]; if (q) { k += q[2]; c += q[3]; o += q[4] || 0; } });
-        const q = A.T.t[t] || [0, 0];
-        return `<div class="between small" style="padding:10px 0;border-top:${i ? "1px solid var(--line)" : "0"}"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
-          <span><b style="color:var(--green2)">+${k}</b> / <b style="color:var(--red)">−${c}</b> = <b>${k - c >= 0 ? "+" : ""}${k - c}</b>${o ? ` <span class="xs muted">· 🗑 ${o}</span>` : ""} <span class="xs muted">· AAB ${fmt(q[0])}</span></span></div>`; }).join("")}
+        // o'sish — oy boshidagi AAB'ga nisbatan (saytdagidek); oy boshi noma'lum bo'lsa — kirdi − chiqdi
+        const q = A.T.t[t] || [0, 0], b0 = bosh && bosh.t && bosh.t[t] ? bosh.t[t][0] : null, sof = b0 !== null ? q[0] - b0 : k - c;
+        return `<div style="padding:10px 0;border-top:${i ? "1px solid var(--line)" : "0"}"><div class="between small"><span><span class="dot" style="background:${NF_RANG[i % NF_RANG.length]}"></span><b>${esc(t)}</b></span>
+          <span><span class="muted">${b0 !== null ? `${fmt(b0)} → ` : "AAB "}</span><b>${fmt(q[0])}</b> &nbsp;<b style="color:${sof >= 0 ? "var(--green2)" : "var(--red)"}">${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))}</b></span></div>
+          <div class="xs muted" style="margin-top:4px">kirdi +${fmt(k)} · chiqdi −${fmt(c)}${o ? ` · 🗑 ${fmt(o)}` : ""}</div></div>`; }).join("")}
+      ${bosh ? `<div class="xs muted" style="margin-top:6px">kirdi / chiqdi — oyning birinchi tekshiruvidan (${esc(tarix[1].s.slice(0, 5))}) beri, shuning uchun farqi o'sishga teng chiqmasligi mumkin</div>` : ""}
       <div class="xs muted" style="margin-top:6px">🗑 — SBMS hisobotidan yo'qolgan (o'chib ketgan) abonentlar</div></section>`;
   }
   return h;
