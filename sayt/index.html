@@ -118,6 +118,7 @@ input.ctl{color-scheme:dark}
 .tg{background:rgba(62,224,143,.15);color:var(--green)}.tr{background:rgba(255,107,122,.15);color:var(--red)}.ty{background:rgba(255,201,74,.15);color:var(--yellow)}
 .tb{background:rgba(47,168,255,.16);color:#8DCBFF}.tv{background:rgba(167,139,250,.18);color:#C4B5FD}.tx{background:rgba(255,255,255,.08);color:#B9C8E0}
 .card{padding:18px 20px;min-width:0}
+.bg-tm{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.bg-k{cursor:pointer;border:1px solid var(--edge)}.bg-k:hover{background:rgba(255,255,255,.12)}.bg-k.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(47,168,255,.35)}
 .os-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.25fr);gap:16px}
 @media (max-width:1400px){.os-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.os-g>:last-child{grid-column:1/-1}}
 @media (max-width:860px){.os-g{grid-template-columns:minmax(0,1fr)}}
@@ -715,14 +716,27 @@ const SAH = {
     return h;
   },
   bugun() {
-    const U = D.umumiy || {}, A = D.adm || {};
+    const U = D.umumiy || {}, A = D.adm || {}, { k: K } = sanaQ(), BG = A.bugungi || [], UL = A.ulangan || [], RT = (D.reja && D.reja.tumanlar) || [], TK = A.tumanKunlik || {};
     let h = `<div class="g4">${kpi("⚡", "Bugun sotuv", U.bugun, `kecha: ${fmt(U.kecha)}`, { teg: teg(U.bugun, U.kecha) })}${kpi("🔌", "Bugun ulandi", U.bugunUlangan, "active bo'ldi", { rang: "var(--green)" })}
       ${kpi("📅", "O'rtacha", U.ortacha, "sotuv / kun")}${kpi("🏆", "Rekord", U.rekord ? U.rekord.son : 0, U.rekord && U.rekord.kun ? `${U.rekord.kun}-kun` : "")}</div>`;
-    h += `<div class="g11"><div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Bugungi sotuvlar</div>${exBtn("bugungi")}</div>${qidiruv("bugungi", "Xodim, login yoki tarif...")}<div style="height:10px"></div>
-      ${jadval("bugungi", { nom: "bugungi_sotuvlar", rows: () => (A.bugungi || []).slice().reverse(), cols: [{ k: "op", n: "Xodim", f: (r) => `${avatar(r.op)}${esc(r.op)}` }, { k: "tuman", n: "Tuman" }, { k: "login", n: "Login" }, { k: "tarif", n: "Tarif" },
+    // tumanlar bo'yicha bugungi son (bosilsa — jadvallar shu tuman bo'yicha)
+    const nomlar = [...new Set([...(D.tumanlar || []).map((t) => t.nom), ...BG.map((r) => r.tuman), ...UL.map((r) => r.tuman)].filter((x) => x && x !== "Boshqa"))];
+    if (BG.some((r) => r.tuman === "Boshqa") || UL.some((r) => r.tuman === "Boshqa")) nomlar.push("Boshqa");
+    const TM = nomlar.map((nom) => { const b = BG.filter((r) => r.tuman === nom), q = TK[nom] || [], rt = RT.find((x) => x.nom === nom) || {};
+      return { nom, n: b.length, act: b.filter((r) => r.active).length, ul: UL.filter((r) => r.tuman === nom).length, kecha: q[K - 2] || 0, rj: rt.bugun || 0 }; }).sort((a, b) => b.n - a.n || b.ul - a.ul);
+    const mx = Math.max(1, ...TM.map((t) => t.n));
+    h += `<div class="bg-tm">${TM.map((t) => `<div class="glass card bg-k${F.bgT === t.nom ? " on" : ""}" data-nom="${esc(t.nom)}" onclick="F.bgT=F.bgT===this.dataset.nom?'':this.dataset.nom;chiz()">
+        <div class="between"><b style="font-size:16px">${esc(t.nom)}</b>${t.kecha || t.n ? teg(t.n, t.kecha) : ""}</div>
+        <div class="row" style="align-items:baseline;gap:8px;margin-top:6px"><b style="font-size:34px;line-height:1;color:var(--acc)">${fmt(t.n)}</b><span class="xs muted">bugun sotuv · kecha ${fmt(t.kecha)}</span></div>
+        <div class="trk" style="margin:10px 0 8px"><i style="width:${t.n * 100 / mx}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></i></div>
+        <div class="between xs"><span>🔌 ulandi <b style="color:var(--green)">${fmt(t.ul)}</b></span><span>⏳ idle <b style="color:var(--yellow)">${fmt(t.n - t.act)}</b></span><span>🎯 rejaga <b style="color:var(--green)">${t.rj ? "+" + fmt(t.rj) : "0"}</b></span></div></div>`).join("")}</div>
+      ${F.bgT ? `<div class="xs muted" style="margin:-4px 0 0 4px">Jadvallar faqat <b>${esc(F.bgT)}</b> bo'yicha · <span style="cursor:pointer;color:var(--acc)" onclick="F.bgT='';chiz()">hammasini ko'rsatish ✕</span></div>` : ""}`;
+    const tf = (r) => !F.bgT || r.tuman === F.bgT;
+    h += `<div class="g11"><div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Bugungi sotuvlar${F.bgT ? ` · ${esc(F.bgT)}` : ""}</div>${exBtn("bugungi")}</div>${qidiruv("bugungi", "Xodim, login yoki tarif...")}<div style="height:10px"></div>
+      ${jadval("bugungi", { nom: "bugungi_sotuvlar", rows: () => BG.filter(tf).slice().reverse(), cols: [{ k: "op", n: "Xodim", f: (r) => `${avatar(r.op)}${esc(r.op)}` }, { k: "tuman", n: "Tuman" }, { k: "login", n: "Login" }, { k: "tarif", n: "Tarif" },
         { k: "active", n: "Holat", f: (r) => r.active ? `<span class="tag tg">active</span>` : `<span class="tag ty">idle</span>`, x: (r) => r.active ? "active" : "idle" }] })}</div>
-      <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Bugun ulanganlar</div>${exBtn("ulangan")}</div>
-      ${jadval("ulangan", { nom: "bugun_ulanganlar", rows: () => A.ulangan || [], cols: [{ k: "login", n: "Login" }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }] })}</div></div>`;
+      <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">Bugun ulanganlar${F.bgT ? ` · ${esc(F.bgT)}` : ""}</div>${exBtn("ulangan")}</div>
+      ${jadval("ulangan", { nom: "bugun_ulanganlar", rows: () => UL.filter(tf), cols: [{ k: "login", n: "Login" }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }] })}</div></div>`;
     return h;
   },
   oysot() {   // TV "Oy sotuvlari" ekrani kabi: umumiy + holatlar + tumanlar, tariflar, kunlar kalendari, operatorlar, ro'yxat
