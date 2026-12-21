@@ -737,7 +737,9 @@ const SAH = {
     const tms = guruh(sc, (r) => r[1]).sort((a, b) => b.n - a.n);
     tms.forEach((t) => { const x = (R.tumanlar || []).find((q) => tk(q.nom) === tk(t.nom)); t.reja = x ? x.reja : 0; });
     const ops = guruh(sc, (r) => r[2]).sort((a, b) => b.rj - a.rj || b.n - a.n);
-    const trf = guruh(sc, (r) => r[3] || "—").map((t) => ({ ...t, tash: tq.has(tk(t.nom)) })).sort((a, b) => a.tash - b.tash || b.rj - a.rj || b.n - a.n), trMax = Math.max(1, ...trf.map((t) => t.n));
+    // tariflar: deaktivlar sotuv soniga qo'shilmaydi (alohida ⛔ bilan ko'rsatiladi)
+    const trf = guruh(sc, (r) => r[3] || "—").map((t) => ({ ...t, n: t.n - (t.d || 0), tash: tq.has(tk(t.nom)) })).filter((t) => t.n > 0)
+      .sort((a, b) => a.tash - b.tash || b.rj - a.rj || b.n - a.n), trMax = Math.max(1, ...trf.map((t) => t.n)), trD = sc.filter((r) => r[4] === "d").length;
     const frodN = (D.frod || []).length;
     // 1) umumiy karta
     let A = `<div class="glass card os-c"><div class="between"><span class="xs muted" style="font-weight:800">📅 ${esc(nomK)}</span>
@@ -751,12 +753,12 @@ const SAH = {
         <b style="color:var(--yellow)">${t.reja ? fz(t.rj, t.reja) + "%" : "·"}</b><b style="color:${t.y ? "var(--red)" : "var(--dim)"}">${t.y || "·"}</b></div>`).join("")}</div>`;
     // 2) tariflar
     const B = `<div class="glass card os-c"><div class="between"><div class="ttl">💳 Tariflar</div><span class="xs muted">${kunT ? esc(nomK) : "butun oy"} · % — oylik rejaning (${fmt(reja)}) ulushi</span></div>
-      <div class="xs dim" style="margin:2px 0 8px">Tarifni bosing — pastdagi ro'yxat shu tarif bo'yicha</div><div class="os-sk">
+      <div class="xs dim" style="margin:2px 0 8px">Tarifni bosing — pastdagi ro'yxat shu tarif bo'yicha · sotuv soniga deaktivlar kirmaydi${trD ? ` (⛔ ${fmt(trD)} ta)` : ""}</div><div class="os-sk">
       ${trf.map((t) => `<div class="os-tr${F.osTr === t.nom ? " on" : ""}" style="opacity:${t.tash ? .55 : 1}" data-nom="${esc(t.nom)}" onclick="osTarif(this.dataset.nom)">
         <div class="between" style="align-items:baseline"><b class="ell" style="font-size:16px">${esc(t.nom)}</b>
           ${t.tash ? `<span class="xs muted" style="white-space:nowrap">${fmt(t.n)} ta · rejaga kirmaydi</span>` : `<b style="font-size:19px;color:var(--yellow);white-space:nowrap">${reja ? fz(t.rj, reja) : 0}%</b>`}</div>
         ${t.tash ? "" : `<div class="xs" style="color:var(--soft)">rejaga <b style="color:var(--green)">${fmt(t.rj)}</b> / ${fmt(t.n)} sotuv · bajarilganning ${allRj ? vf(pct(t.rj, kunT ? scRj || 1 : allRj)) : 0}%
-          <span class="dim"> · ✅${t.a || 0} 💰${t.p || 0} ❌${t.y || 0}${t.d ? " ⛔" + t.d : ""}</span></div>`}
+          <span class="dim"> · ✅${t.a || 0} 💰${t.p || 0} ❌${t.y || 0}${t.d ? ` · ⛔${t.d} hisobga olinmadi` : ""}</span></div>`}
         <div class="os-bar"><i style="width:${t.rj * 100 / trMax}%;background:${t.tash ? "var(--dim)" : "var(--green)"}"></i><i style="width:${(t.n - t.rj) * 100 / trMax}%;background:rgba(255,201,74,.45)"></i></div></div>`).join("")}</div></div>`;
     // 3) kalendar
     const kun = {}; S.forEach((r) => { const q = kun[r[0]] || (kun[r[0]] = { n: 0, rj: 0 }); q.n++; if (rj(r)) q.rj++; });
