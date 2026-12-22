@@ -645,6 +645,7 @@ function sahifaActive() {
   return sarlavha() + `<section class="grid${tm.length === 3 ? 3 : 2} fade">${tm.map((t) => `<div class="card kpi" style="${F.active.tuman === t ? "outline:2px solid var(--green);" : F.active.tuman !== "all" ? "opacity:.55;" : ""}"><div class="lbl ellip">${esc(t)}</div><div class="num" style="margin-top:6px;color:var(--green2)">${N(L.filter((a) => a.tuman === t).length)}</div><div class="xs muted">active</div></div>`).join("")}</section>
     <section class="card fade" style="display:flex;flex-direction:column;gap:10px">
       <div class="between"><div class="ttl">Active abonentlar</div><span class="tag t-gr">${fmt(L.length)} ta</span></div>
+      ${(D.umumiy || {}).arzonActive ? `<div class="xs muted">150 ming so'mdan arzon tarifdagi ${fmt(D.umumiy.arzonActive)} ta active hisobga olinmadi</div>` : ""}
       ${tumanChips(F.active, "active")}${qidiruv("active", "Login, abonent yoki operator...")}
       <div id="royxat-active"></div></section>`;
 }
@@ -967,6 +968,7 @@ function sahifaNfKirim() {
   if (Z) h += `<section class="card fade"><div class="lbl">📅 ${esc(OYN[0].toUpperCase() + OYN.slice(1))} uchun начисление chiqdi</div>
     <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:var(--green2)" data-n="${Z.n || 0}">0</div><div class="small muted">ta abonent</div></div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${[["sotuv", "🆕 Yangi ulanish", "var(--blue)"], ["nofaol", "💤 Uxlab yotgan faollashdi", "#A78BFA"], ["saqlab", "🛡 To'lov kuni to'ladi", "var(--green2)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "#FFC94A"], ["boshqa", "❔ Boshqa", "var(--soft)"]].map(([m, nom, rang]) => `<div class="between small"><span>${nom}</span><span><b style="color:${rang}">${fmt(Z[m] || 0)}</b> <span class="xs muted">${Z.n ? pct(Z[m] || 0, Z.n) + "%" : ""}</span></span></div>`).join("")}</div>
+    ${(D.umumiy || {}).arzonActive ? `<div class="xs muted" style="margin-top:8px">🆕 dan active rejada ${fmt((Z.sotuv || 0) - D.umumiy.arzonActive)} ta, 150 mingdan arzon tarifda ${fmt(D.umumiy.arzonActive)} ta</div>` : ""}
     <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:6px">${Object.entries(Z.tm || {}).sort((a, b) => b[1].n - a[1].n).map(([t, z]) => `<div class="between small"><span>${esc(t)}</span><b>${fmt(z.n)}</b></div>`).join("")}</div>
     <div class="xs muted" style="margin-top:10px">⏳ Yana ${fmt(Z.kut || 0)} ta — to'lov kuni hali kelmagan · har abonent bir marta · ${esc(Z.vaqt || "")}</div></section>`;
   h += `<section class="card fade"><div class="between"><div class="lbl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${esc(OYN)} qo'shildi`}</div>

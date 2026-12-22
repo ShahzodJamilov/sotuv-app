@@ -876,6 +876,8 @@ const SAH = {
         nom ? `onclick="F.acT=F.acT==='${esc(nom)}'?'':'${esc(nom)}';chiz()" style="cursor:pointer;${F.acT === nom ? "border:2px solid var(--green)" : ""}"` : "");
       const tr = (R.tumanlar || []).filter((t) => t.reja);
       h += `<div class="g4 rkg" style="--rk:${Math.max(1, tr.length)}">${kar("", L, R.jami, true)}${tr.map((t) => kar(t.nom, L.filter((a) => a.tuman === t.nom), t.reja)).join("")}</div>`; }
+    const arz = (D.umumiy || {}).arzonActive || 0;
+    if (arz) h += `<div class="xs muted" style="margin:-4px 4px 10px">150 ming so'mdan arzon tarifdagi ${fmt(arz)} ta active bu yerda hisobga olinmaydi (AAB va «Qo'shilganlar»da sanaladi).</div>`;
     return h + `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tanlov("acT", "Barcha tumanlar", tm)}${tanlov("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
       ${jadval("active", { nom: "active_abonentlar", rows: () => L.filter((a) => (!F.acT || a.tuman === F.acT) && (!F.acX || a.op === F.acX)), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login || "—")}</b>` },
         { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}${esc(r.abonent)}` }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }, { k: "sana", n: "Shartnoma" }, { k: "ulangan", n: "Ulangan" },
@@ -1196,10 +1198,10 @@ const SAH = {
     const { k: K } = sanaQ(); if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || null; if (!KIR.rows) { KIR.yuk = true; setTimeout(() => kirKun(K, true)); } }
     const tk = KIR.kun, q = (o.kunlar || [])[tk - 1] || {}, J = o.jami || {};
     const M = [["saqlab", "🛡 To'lov kuni to'ladi", "var(--green)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "var(--yellow)"], ["nofaol", "💤 Oldingi nofaol to'ladi", "#C4B5FD"], ["sotuv", "🆕 Yangi sotuv", "#8DCBFF"], ["boshqa", "❔ Boshqa", "var(--soft)"]];
-    const Z = o.nach, OYB = OYNOM[sanaQ().o - 1], tmz = Z ? Object.entries(Z.tm || {}).sort((a, b) => b[1].n - a[1].n) : [];
+    const Z = o.nach, arz = (D.umumiy || {}).arzonActive || 0, OYB = OYNOM[sanaQ().o - 1], tmz = Z ? Object.entries(Z.tm || {}).sort((a, b) => b[1].n - a[1].n) : [];
     let h = Z ? `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:6px"><div class="ttl">📅 ${esc(OYB[0].toUpperCase() + OYB.slice(1))} uchun начисление chiqdi</div><span class="xs muted">${esc(Z.vaqt || "")} · har abonent bir marta</span></div>
       <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:6px 0 12px"><div class="num" style="font-size:48px;color:var(--green)">${fmt(Z.n)}</div><div class="sm muted">⏳ yana ${fmt(Z.kut || 0)} ta — to'lov kuni hali kelmagan</div></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${KIR_OY.map(([m, n, r, iz]) => `<div class="glass" style="padding:12px 14px;border-radius:16px"><div class="xs muted">${n}</div><div class="num" style="font-size:24px;color:${r}">${fmt(Z[m] || 0)}</div><div class="xs dim">${iz}</div></div>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${KIR_OY.map(([m, n, r, iz]) => `<div class="glass" style="padding:12px 14px;border-radius:16px"><div class="xs muted">${n}</div><div class="num" style="font-size:24px;color:${r}">${fmt(Z[m] || 0)}</div><div class="xs dim">${m === "sotuv" && arz ? `active rejada ${fmt(Z.sotuv - arz)} · arzon tarif ${fmt(arz)}` : iz}</div></div>`).join("")}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">${tmz.map(([t, z]) => `<div class="glass" style="padding:10px 14px;border-radius:16px"><div class="between sm"><b>${esc(t)}</b><b style="color:var(--green)">${fmt(z.n)}</b></div><div class="xs muted" style="margin-top:3px">🆕 ${fmt(z.sotuv || 0)} · 💤 ${fmt(z.nofaol || 0)} · 🛡 ${fmt(z.saqlab || 0)} · ↩ ${fmt(z.qaytdi || 0)} · ❔ ${fmt(z.boshqa || 0)} · ⏳ ${fmt(z.kut || 0)}</div></div>`).join("")}</div></div>` : "";
     h += `<div class="g2"><div class="glass card"><div class="between"><div class="ttl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${OYNOM[sanaQ().o - 1]} qo'shildi`}</div>${tk !== K ? `<button class="ctl" onclick="kirKun(${K})">← Bugun</button>` : ""}</div>
       <div class="num" style="font-size:48px;color:var(--green);margin:6px 0 10px">+${fmt(q.n || 0)}</div>
@@ -2164,7 +2166,7 @@ async function ochTolamaganlar() {   // butun oy: o'chib, keyin ham to'lamaganla
   catch (e) { xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
 // Joriy oy uchun начисление chiqqanlar turlari (skript: oyNach_)
-const KIR_OY = [["sotuv", "🆕 Yangi ulanish", "#8DCBFF", "shu oy ulangan"], ["nofaol", "💤 Uxlab yotgan faollashdi", "#C4B5FD", "oy boshida nofaol edi"], ["saqlab", "🛡 To'lov kuni to'ladi", "var(--green)", "to'lov kuni kelib, to'lagan"],
+const KIR_OY = [["sotuv", "🆕 Yangi ulanish", "#8DCBFF", "sotuv varag'i bo'yicha"], ["nofaol", "💤 Uxlab yotgan faollashdi", "#C4B5FD", "oy boshida nofaol edi"], ["saqlab", "🛡 To'lov kuni to'ladi", "var(--green)", "to'lov kuni kelib, to'lagan"],
   ["qaytdi", "↩ O'chib, keyin to'ladi", "var(--yellow)", "shu oy o'chib, qaytdi"], ["boshqa", "❔ Boshqa", "var(--soft)", "manbasi aniqlanmagan"]];
 async function kirKun(d, maj) {
   KIR.kun = d; const { k } = sanaQ();
