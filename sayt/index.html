@@ -941,7 +941,7 @@ const SAH = {
       ${kpi("🗑", "AB'dan o'chib ketgan", `<span style="color:var(--soft)">${fmt(oyO)}</span>`, `shu oy SBMS'dan yo'qolgan · bugun +${fmt(bugO)}`, { spark: spark(tl.map((e) => e.o || 0), "#8FA6CC") })}
       ${kpi("📋", "Xodimlarga berilgan → AAB", nrows === null ? `<i class="spin">⟳</i>` : nrows.length ? `${fmt(nab)}<span style="font-size:18px;color:var(--dim)"> / ${fmt(nrows.length)}</span>` : "—", nrows === null ? "yuklanmoqda…" : nrows.length ? `${vf(pct(nab, nrows.length))}% AAB'ga o'tdi · ${fmt(nrows.length - nab)} ta qoldi` : "ro'yxat yuklanmagan", { rang: vio, bos: "betga('nfab')" })}
       ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlandi ${vf(pct(och.t || 0, otc))}% · o'chdi ${fmt(och.c || 0)}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}
-      ${kpi("➕", "Bugun AAB'ga qo'shildi", kq ? `+${fmt(kq.n || 0)}` : "—", ki ? `oy bo'yicha +${fmt(yig((ki.kunlar || []).map((x) => (x && x.n) || 0)))}` : "ma'lumot hali yo'q", { rang: "var(--green)", bos: "betga('kirim')" })}</div>`; }
+      ${kpi("➕", "Bugun AAB'ga qo'shildi", kq ? `+${fmt(kq.n || 0)}` : "—", ki ? (ki.nach ? `oy uchun начисление: ${fmt(ki.nach.n)}` : `oy bo'yicha +${fmt(yig((ki.kunlar || []).map((x) => (x && x.n) || 0)))}`) : "ma'lumot hali yo'q", { rang: "var(--green)", bos: "betga('kirim')" })}</div>`; }
     if (T) { const asos = reja || T.j, f = pct(T.a, asos), qk = Math.max(1, oyKunlari() - sanaQ().k + 1);
       h += `<div class="g2"><div class="hero"><div class="between" style="align-items:flex-start;gap:20px"><div style="min-width:0"><div class="sm" style="font-weight:700;opacity:.85">Bog'lama AAB${reja ? " rejasi" : ""}</div>
         <div class="num" style="font-size:60px;line-height:1.05;margin:8px 0 4px">${fmt(T.a)} <span style="font-size:24px;opacity:.75">/ ${fmt(asos)}</span></div>
@@ -1196,9 +1196,14 @@ const SAH = {
     const { k: K } = sanaQ(); if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || null; if (!KIR.rows) { KIR.yuk = true; setTimeout(() => kirKun(K, true)); } }
     const tk = KIR.kun, q = (o.kunlar || [])[tk - 1] || {}, J = o.jami || {};
     const M = [["saqlab", "🛡 Saqlab qolindi", "var(--green)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "var(--yellow)"], ["nofaol", "💤 Oldingi nofaol to'ladi", "#C4B5FD"], ["sotuv", "🆕 Yangi sotuv", "#8DCBFF"], ["boshqa", "❔ Boshqa", "var(--soft)"]];
-    let h = `<div class="g2"><div class="glass card"><div class="between"><div class="ttl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${OYNOM[sanaQ().o - 1]} qo'shildi`}</div>${tk !== K ? `<button class="ctl" onclick="kirKun(${K})">← Bugun</button>` : ""}</div>
+    const Z = o.nach, OYB = OYNOM[sanaQ().o - 1], tmz = Z ? Object.entries(Z.tm || {}).sort((a, b) => b[1].n - a[1].n) : [];
+    let h = Z ? `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:6px"><div class="ttl">📅 ${esc(OYB[0].toUpperCase() + OYB.slice(1))} uchun начисление chiqdi</div><span class="xs muted">${esc(Z.vaqt || "")} · har abonent bir marta</span></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:6px 0 12px"><div class="num" style="font-size:48px;color:var(--green)">${fmt(Z.n)}</div><div class="sm muted">⏳ yana ${fmt(Z.kut || 0)} ta — to'lov kuni hali kelmagan</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${KIR_OY.map(([m, n, r, iz]) => `<div class="glass" style="padding:12px 14px;border-radius:16px"><div class="xs muted">${n}</div><div class="num" style="font-size:24px;color:${r}">${fmt(Z[m] || 0)}</div><div class="xs dim">${iz}</div></div>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">${tmz.map(([t, z]) => `<div class="glass" style="padding:10px 14px;border-radius:16px"><div class="between sm"><b>${esc(t)}</b><b style="color:var(--green)">${fmt(z.n)}</b></div><div class="xs muted" style="margin-top:3px">🆕 ${fmt(z.sotuv || 0)} · 💤 ${fmt(z.nofaol || 0)} · 🛡 ${fmt(z.saqlab || 0)} · ↩ ${fmt(z.qaytdi || 0)} · ❔ ${fmt(z.boshqa || 0)} · ⏳ ${fmt(z.kut || 0)}</div></div>`).join("")}</div></div>` : "";
+    h += `<div class="g2"><div class="glass card"><div class="between"><div class="ttl">${tk === K ? "➕ Bugun AAB'ga qo'shildi" : `📅 ${tk}-${OYNOM[sanaQ().o - 1]} qo'shildi`}</div>${tk !== K ? `<button class="ctl" onclick="kirKun(${K})">← Bugun</button>` : ""}</div>
       <div class="num" style="font-size:48px;color:var(--green);margin:6px 0 10px">+${fmt(q.n || 0)}</div>
-      <div class="g3">${M.map(([m, n, r]) => `<div class="glass" style="padding:12px 14px;border-radius:16px"><div class="xs muted">${n}</div><div class="num" style="font-size:22px;color:${r}">${fmt(q[m] || 0)}</div><div class="xs dim">oyda: ${fmt(J[m] || 0)}</div></div>`).join("")}</div>
+      <div class="g3">${M.map(([m, n, r]) => `<div class="glass" style="padding:12px 14px;border-radius:16px"><div class="xs muted">${n}</div><div class="num" style="font-size:22px;color:${r}">${fmt(q[m] || 0)}</div>${Z ? "" : `<div class="xs dim">oyda: ${fmt(J[m] || 0)}</div>`}</div>`).join("")}</div>
       ${o.oyNofaol ? `<div class="xs muted" style="margin-top:10px">Oy boshidagi nofaollar: ${fmt(o.oyNofaol.soni)} (${esc(o.oyNofaol.manba || "")})</div>` : ""}</div>
       <div class="glass card"><div class="ttl">Kunlar bo'yicha</div><div class="xs muted" style="margin:4px 0 10px">raqam — o'sha kuni AAB'ga qo'shilganlar</div>${kalendar(o.kunlar || [], (x) => `<div style="font-weight:800;font-size:13px;color:var(--green)">${x.n ? "+" + x.n : "·"}</div>`, KIR.kun, "kirKun", true)}</div></div>`;
     h += `<div class="glass card"><div class="tblbar">${qidiruv("kirim", "Login, abonent, telefon yoki xodim...")}${tanlov("kiM", "Manba: hammasi", M.map(([m, n]) => [m, n]))}${exBtn("kirim")}</div>
@@ -2157,6 +2162,9 @@ async function ochTolamaganlar() {   // butun oy: o'chib, keyin ham to'lamaganla
     xabar(`⬇ ${fmt(rows.length)} ta abonent Excel faylga yuklandi`); }
   catch (e) { xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
+// Joriy oy uchun начисление chiqqanlar turlari (skript: oyNach_)
+const KIR_OY = [["sotuv", "🆕 Yangi ulanish", "#8DCBFF", "shu oy ulangan"], ["nofaol", "💤 Uxlab yotgan faollashdi", "#C4B5FD", "oy boshida nofaol edi"], ["saqlab", "🛡 Muddatida to'ladi", "var(--green)", "o'chish kuni kelib, o'chmadi"],
+  ["qaytdi", "↩ O'chib, keyin to'ladi", "var(--yellow)", "shu oy o'chib, qaytdi"], ["boshqa", "❔ Boshqa", "var(--soft)", "manbasi aniqlanmagan"]];
 async function kirKun(d, maj) {
   KIR.kun = d; const { k } = sanaQ();
   if (d === k && D.kirim.rows && !maj) { KIR.rows = D.kirim.rows; return chiz(); }
@@ -2686,6 +2694,7 @@ function demoMalumotIlova(sana) {
     kirim: { bor: true, oyNofaol: { soni: 11021, manba: "05.12.2026 fayli" },
       kunlar: Array.from({ length: 30 }, (_, i) => i < 28 ? { n: 380 + (i * 37) % 200, sotuv: 25, saqlab: 260 + (i * 37) % 120, qaytdi: 30, nofaol: 50, boshqa: 15, toliq: i > 10 } : { n: 0 }),
       jami: { n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300 },
+      nach: { oy: "2026-11", vaqt: "28.11.2026 18:30", n: 11200, sotuv: 680, saqlab: 8100, qaytdi: 820, nofaol: 1300, boshqa: 300, kut: 1450, tm: { [tm[0]]: { n: 4300, sotuv: 260, saqlab: 3100, qaytdi: 320, nofaol: 500, boshqa: 120, kut: 560 }, [tm[1]]: { n: 4000, sotuv: 240, saqlab: 2900, qaytdi: 300, nofaol: 460, boshqa: 100, kut: 520 }, [tm[2]]: { n: 2900, sotuv: 180, saqlab: 2100, qaytdi: 200, nofaol: 340, boshqa: 80, kut: 370 } } },
       rows: [["08:31", "b00000000002", "saqlab", "Konimex", "ABONENT A", "900000001", "YANGI 1", ""], ["08:31", "m0000104", "nofaol", "Navbahor", "ABONENT B", "900000002", "UNLIM 10", "Xodim 16"], ["09:40", "b00000000003", "qaytdi", "Qiziltepa", "ABONENT C", "900000003", "YANGI 1", ""], ["10:05", "m0000103", "sotuv", "Qiziltepa", "ABONENT D", "", "YANGI 4", ""]] },
     och: { bor: true, oy: "2026-11", yuklangan: "01.11.2026 09:10", n: 12400, t: 6900, c: 2100, x: 19, k: 3400, bugun: { n: 412, oldinda: 230, keyingi: "09:40", tumanlar: { [tm[0]]: 170, [tm[1]]: 150, [tm[2]]: 92 } },
       kecha: { n: 397, t: 301, c: 88 }, kunlar: Array.from({ length: 30 }, (_, i) => { const n = 300 + (i * 37) % 280; return i < 26 ? { n, t: Math.round(n * .74), c: Math.round(n * .24) } : { n, t: 0, c: 0 }; }),
