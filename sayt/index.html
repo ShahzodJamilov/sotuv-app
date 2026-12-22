@@ -183,6 +183,27 @@ tr:hover td{background:rgba(255,255,255,.035)}
 .yuk{opacity:.55;pointer-events:none;transition:opacity .2s}
 .spin{display:inline-block;font-style:normal;animation:aylan 1s linear infinite}@keyframes aylan{to{transform:rotate(360deg)}}
 
+/* telefon: menyu ☰ tugmasi bilan yon tomondan ochiladi */
+.mbtn,.parda{display:none}
+@media (max-width:860px){
+  body:not(.tv) .side{position:fixed;z-index:40;top:0;left:0;bottom:0;height:auto;width:min(300px,84vw);border-radius:0 22px 22px 0;padding:18px 12px calc(18px + env(safe-area-inset-bottom));background:#0A2358;backdrop-filter:none;-webkit-backdrop-filter:none;
+    transform:translateX(-105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;overscroll-behavior:contain}
+  body.nf:not(.tv) .side{background:#1A1A5C}
+  body.menyu .side{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  body.menyu{overflow:hidden}
+  .side .nav{padding:11px 12px}
+  .parda{display:block;position:fixed;inset:0;z-index:39;background:rgba(0,6,24,.6);opacity:0;pointer-events:none;transition:opacity .28s}
+  body.menyu .parda{opacity:1;pointer-events:auto}
+  .mbtn{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer;padding:0}
+  body:not(.tv) .top{position:sticky;top:8px;z-index:20;flex-wrap:nowrap;gap:8px;padding:8px 10px;border-radius:18px;background:#0B2C6E;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.nf:not(.tv) .top{background:#231F73}
+  body:not(.tv) .top h1{font-size:17px}
+  .top h1,.top #sarIzoh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .ctl,.top .btn{min-width:44px;height:44px;justify-content:center;padding:0 10px}
+  .top #sanaT,.top .exm{display:none}
+}
+@media (prefers-reduced-motion:reduce){.side,.parda{transition:none!important}}
+
 /* TV rejimi */
 body.tv .side,body.tv .top .ctrl{display:none}
 body.tv .app{grid-template-columns:minmax(0,1fr);padding:22px 28px}
@@ -194,7 +215,7 @@ body.tv .tvchiq{display:flex}
 @media (max-width:1500px){.g3h{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3h>.todoK{grid-column:1/-1}.g3h .todos{display:grid!important;grid-template-columns:1fr 1fr}}
 @media (max-width:800px){.g3h .todos{grid-template-columns:1fr}}
 @media (max-width:1200px){.g3h{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.g3,.g11{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.g3,.g11{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -212,13 +233,15 @@ body.tv .tvchiq{display:flex}
 <!-- ============ SAYT ============ -->
 <div class="app hidden" id="app">
   <aside class="side glass" id="side"></aside>
+  <div class="parda" onclick="menyuOch(false)"></div>
   <main>
     <div class="top glass">
+      <button class="mbtn ctrl" id="mbtn" onclick="menyuOch(true)" aria-label="Menyu" aria-controls="side" aria-expanded="false">☰</button>
       <div style="min-width:0"><h1 id="sar">Bosh sahifa</h1><div class="xs muted" id="sarIzoh"></div></div>
       <div style="flex:1"></div>
       <label class="ctl ctrl" style="position:relative" title="Sana tanlash" onclick="try{$('sana').showPicker()}catch(e){}">📅 <span id="sanaT"></span>
         <input type="date" id="sana" onchange="sanaTanla(this.value)" style="position:absolute;inset:0;opacity:0;pointer-events:none;width:100%"></label>
-      <button class="btn ctrl" id="exBtn" onclick="excelAsosiy()">⬇ Excel</button>
+      <button class="btn ctrl" id="exBtn" onclick="excelAsosiy()" aria-label="Excel yuklab olish">⬇<span class="exm">Excel</span></button>
     </div>
     <div id="ogoh"></div>
     <div id="sahifa"></div>
@@ -232,8 +255,7 @@ body.tv .tvchiq{display:flex}
 <script>
 // ======================================================================= Sozlamalar
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo");
-const API = (() => { const a = Q.get("api") || ""; return a.startsWith("https://script.google.com/macros/s/") ? a
-  : "https://script.google.com/macros/s/AKfycbwh5k-19buybEvYCTAXALKN1QWGktxgvTnP9_6LQw9mioYonbh3lOQPz5CTZuQfW6W4/exec"; })();
+const API = "https://script.google.com/macros/s/AKfycbwh5k-19buybEvYCTAXALKN1QWGktxgvTnP9_6LQw9mioYonbh3lOQPz5CTZuQfW6W4/exec";   // manzil faqat shu yerda: havoladagi ?api= qabul qilinmaydi (begona manzilga kirish kaliti ketmasin)
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
@@ -278,6 +300,7 @@ function telKor(t) { const d = String(t || "").replace(/\D/g, ""); const x = d.l
 // ======================================================================= KIRISH
 let KT = { tel: "", bot: "" };
 function kirishKor(xato) {
+  menyuOch(false);
   $("app").classList.add("hidden"); $("kirish").classList.remove("hidden");
   kQadam1(xato);
 }
@@ -407,9 +430,7 @@ async function yukla(birinchi) {
     $("kirish").classList.add("hidden"); $("app").classList.remove("hidden");
     if (!eski || eski.sana !== D.sana) { OCH = { kun: 0, rows: null }; KIR = { kun: 0, rows: null }; }
     if (eski && !birinchi) {   // orqa fondagi yangilanish: joy (scroll), qidiruv maydoni va kursor saqlanadi
-      const y = window.scrollY, f = document.activeElement, fq = f && f.classList && f.classList.contains("search") ? [f.getAttribute("oninput"), f.selectionStart] : null;
-      karkas(); chiz(); window.scrollTo(0, y);
-      if (fq) { const e = [...document.querySelectorAll(".search")].find((x) => x.getAttribute("oninput") === fq[0]); if (e) { e.focus(); try { e.setSelectionRange(fq[1], fq[1]); } catch (er) {} } }
+      karkas(); joydaChiz(); nfYangila();
     } else { karkas(); chiz(); }
     $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(D.vaqt || "")}`;
     rasmYukla();
@@ -418,6 +439,11 @@ async function yukla(birinchi) {
     if (!D) return kirishKor("Ma'lumotni olib bo'lmadi. Birozdan keyin qayta urinib ko'ring.");
     const j = $("jonli"); if (j) j.innerHTML = `<span class="dot x"></span>Aloqa yo'q · qayta urinilmoqda`;
   }
+}
+function joydaChiz() {   // qayta chizish: joy (scroll), qidiruv maydoni va kursor saqlanadi
+  const y = window.scrollY, f = document.activeElement, fq = f && f.classList && f.classList.contains("search") ? [f.getAttribute("oninput"), f.selectionStart] : null;
+  chiz(); window.scrollTo(0, y);
+  if (fq) { const e = [...document.querySelectorAll(".search")].find((x) => x.getAttribute("oninput") === fq[0]); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(fq[1], fq[1]); } catch (er) {} } }
 }
 function yangiSotuv(L) {
   const s = L[L.length - 1]; if (!s) return;
@@ -466,7 +492,14 @@ function karkas() {
   const s = $("sana"); s.max = isoSana(D.bugunSana); s.value = isoSana(D.sana); $("sanaT").textContent = D.sana;
 }
 function isoSana(s) { const [d, m, y] = String(s || "").split("."); return y ? `${y}-${m}-${d}` : ""; }
+function menyuOch(on) {   // telefon: yon menyu
+  document.body.classList.toggle("menyu", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) { const n = $("side").querySelector(".nav.on"); if (n) n.scrollIntoView({ block: "center" }); }
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape") menyuOch(false); });
+matchMedia("(min-width:861px)").addEventListener("change", (e) => { if (e.matches) menyuOch(false); });
 function betga(k) {
+  menyuOch(false);
   BET = k; window.scrollTo({ top: 0, behavior: "smooth" });
   try { history.replaceState(null, "", k === "bosh" ? location.pathname + location.search : "#" + encodeURIComponent(k)); } catch (e) {}
   const nf = NF_BET.includes(k); if (nf !== (QISM === "n")) qismBelgi(nf ? "n" : "s");
@@ -1558,7 +1591,7 @@ function debQ() {
   (async () => {
     await 0;
     try { const r = DEMO ? debDemo() : await api({ action: "sayt_debitor", token: TOKEN, sana: SANA || "" }); DB.d = debHisob(r.ok ? r : {}); DB.sana = D.sana; }
-    catch (e) { DB.d = debHisob({}); }
+    catch (e) { DB.d = debHisob({}); if (D) DB.sana = D.sana; setTimeout(() => { DB.sana = ""; if (D && (BET === "debitor" || BET === "bosh")) joydaChiz(); }, 61e3); }   // aloqa xatosi: darhol emas, 1 daqiqadan keyin qayta so'raladi
     DB.yuk = false; if (BET === "debitor" || BET === "bosh") chiz();
   })();
   return null;
@@ -1933,7 +1966,7 @@ function txQatorlar() {
         r.aslTop = !!a; r.aybdor = a ? a.split(";").filter(Boolean) : r.ijro; r.aslYop = x[12] || "";
         const ay = txSana(r.aslYop), oc = txSana(r.ochS); r.oraliq = ay && oc ? (oc - ay) / 36e5 : -1; });
       TX.sana = D.sana; }
-    catch (e) { TX.rows = []; }
+    catch (e) { TX.rows = []; if (D) TX.sana = D.sana; setTimeout(() => { TX.sana = ""; if (D && ["texnik", "yetak", "poyga"].includes(BET)) joydaChiz(); }, 61e3); }
     TX.yuk = false; if (BET === "texnik" || BET === "yetak" || BET === "poyga") chiz();
   })();
   return null;
@@ -2157,11 +2190,25 @@ async function frodQaror(login, holat) {
 }
 let NFYUK = false, YTR = "u";   // YTR: yetakchilar rejimi — u umumiy, s sotuv, n nofaol
 function ytRejim(r) { YTR = YTR === r ? "u" : r; if (TBL.yetak) TBL.yetak.sort = null; chiz(); }
-async function nfYukla() {
-  if (NFYUK || !D || (D.nf && D.nf.rows)) return; NFYUK = true;
-  try { const r = DEMO ? { ok: true, bor: true, rows: [] } : await api({ action: "sayt_nf", token: TOKEN, sana: SANA });
-    if (r.ok && D.nf) { D.nf.rows = r.rows || []; D.nf.bor = r.bor; } else if (r.xato === "sessiya") return yukla(true); }
-  catch (e) {} NFYUK = false; if (BET === "nf" || BET === "nfab" || BET === "bosh" || BET === "yetak") chiz();
+const NFH = { t: 0, iz: "", xato: 0, sana: "", taymer: 0 };   // ro'yxat qachon va qaysi tekshiruv holatida olingan; xato — oxirgi muvaffaqiyatsiz urinish vaqti
+function nfIz() { const N = (D && D.nf) || {}, L = (a) => (a && a.length ? a[a.length - 1] : 0); return JSON.stringify([(N.tekshiruvlar || []).length, L(N.tekshiruvlar), L(N.tarix)]); }
+function nfYangila() {   // bor ro'yxat eskirgan bo'lsa (yangi tekshirish fayli yuklangan yoki 10 daqiqa o'tgan) — orqa fonda qayta olinadi
+  if (!DEMO && D && !D.otmish && D.nf && D.nf.rows && (NFH.iz !== nfIz() || Date.now() - NFH.t > 600e3)) nfYukla(true);
+}
+async function nfYukla(yangila) {
+  if (NFYUK || !D || !D.nf || (D.nf.rows && !yangila)) return;
+  const sana = D.sana, iz = nfIz();
+  if (NFH.sana === sana && Date.now() - NFH.xato < 60e3) return;   // xatodan keyin 1 daqiqa kutiladi (to'xtovsiz so'rov bo'lmasin)
+  NFYUK = true; let r = null;
+  try { r = DEMO ? { ok: true, bor: true, rows: [] } : await api({ action: "sayt_nf", token: TOKEN, sana: SANA }); } catch (e) {}
+  NFYUK = false; if (!D) return;
+  if (r && r.xato === "sessiya") { NFH.xato = Date.now(); NFH.sana = sana; return yukla(true); }
+  if (D.sana !== sana) return chiz();   // kutish paytida boshqa sana tanlangan — bu javob unga tegishli emas
+  let ozgardi = true;
+  if (r && r.ok && D.nf) { const yangi = r.rows || []; ozgardi = JSON.stringify(yangi) !== JSON.stringify(D.nf.rows);
+    D.nf.rows = yangi; D.nf.bor = r.bor; Object.assign(NFH, { t: Date.now(), iz, xato: 0, sana }); }
+  else { NFH.xato = Date.now(); NFH.sana = sana; clearTimeout(NFH.taymer); NFH.taymer = setTimeout(() => nfYukla(!!(D && D.nf && D.nf.rows)), 61e3); return; }
+  if (ozgardi && ["nf", "nfab", "bosh", "yetak"].includes(BET)) joydaChiz();
 }
 function nfQatorlar() { if (!D.nf || D.nf.rows === undefined) { nfYukla(); return null; } return D.nf.rows; }
 function nfTaqqos() {
