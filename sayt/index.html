@@ -244,7 +244,7 @@ const HK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 const RANG = ["#2FA8FF", "#A78BFA", "#3EE08F", "#FFC94A", "#F472B6", "#38E1FF"];
 const AVR = ["#2FA8FF,#0A4FD6", "#8B7CFF,#5B4BFF", "#3EE08F,#0E9F6E", "#FFC94A,#FF8A4A", "#FF6B9A,#D6336C", "#38E1FF,#0891B2"];
 const ls = { ol: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yoz: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-const NF_BET = ["nf", "nfab", "och", "kirim"];
+const NF_BET = ["nf", "nfab", "och", "kirim", "aabolt"];
 let TOKEN = ls.ol("sayt_token"), D = null, SANA = "",
   BET = (() => { try { return decodeURIComponent(location.hash.slice(1)) || "bosh"; } catch (e) { return "bosh"; } })(),   // sahifa yangilansa ham shu bo'limda qoladi
   QISM = NF_BET.includes(BET) ? "n" : "s", OCH = { kun: 0, rows: null, yuk: false }, KIR = { kun: 0, rows: null, yuk: false };
@@ -445,7 +445,7 @@ const MENYU = [
   ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["sotuv", "📈", "Sotuv umumiy"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📅", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"],
     ["idle", "⏳", "Idle abonentlar", () => (D.umumiy || {}).idle], ["active", "✅", "Active abonentlar"], ["poyga", "🏁", "Tumanlar poygasi"],
     ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => frodHolat().kut, "r"]]],
-  ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"], ["tarif", "💱", "Tarif o'zgarishlari"]]],
+  ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"], ["tarif", "💱", "Tarif o'zgarishlari"], ["aabolt", "📡", "AAB · OLT kesimida", null, "", 1]]],
   ["Texnik", [["texnik", "🔧", "Texnik ishlar"], ["olt", "📡", "OLT bandligi"], ["bs", "📶", "Avariyalar", () => { const d = bsMalumot(); if (!d || !d.bor) return 0; const H = bsPayt(d);
       return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
@@ -1385,6 +1385,40 @@ const SAH = {
         { k: "g", n: "Avariya turi", f: (r) => bsGTeg(r.g), x: (r) => BS_G[r.g][1] }, { k: "sabab", n: "Sabab", f: (r) => `<span class="muted">${esc(r.sabab || "—")}</span>` }, { k: "muhim", n: "Muhimlik" }, { k: "id", n: "ID", f: (r) => `<span class="xs dim">${esc(r.id)}</span>` }] })}</div>`;
     return h;
   },
+  aabolt() {
+    if (!exRuxsat()) return bosBlok("📡 AAB · OLT kesimida — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+    const d = aoMalumot();
+    if (d === null) return bosBlok(`<i class="spin">⟳</i> OLT kesimida hisoblanmoqda…`);
+    if (!d.bor) return bosBlok(d.xato === "ustun" ? "«AB» varag'ida «OLT» ustuni hali yo'q" : /action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
+    const od = oltMalumot(), PT = {}; if (od && od.bor) (od.rows || []).forEach((x) => { const k = oltKod(x[1]), q = PT[k] || (PT[k] = [0, 0]); q[0] += +x[7] || 0; q[1] += +x[9] || 0; });
+    const L = d.rows.map((r) => { const q = r.olt ? PT[oltKod(r.olt)] : null; return { ...r, nom: r.olt || "❔ OLT noma'lum", nf: r.n - r.a, f: r.n ? r.a * 100 / r.n : 0, sof: r.k - r.c, port: q ? q[0] : null, bosh: q ? q[1] : null }; });
+    const TM = [...new Set(L.map((r) => r.tm))].sort(), yig = (A) => { const q = {}; ["n", "a", "nf", "s1", "s2", "s3", "p", "i", "b", "k", "c", "sof", "port", "bosh"].forEach((k) => (q[k] = A.reduce((a, r) => a + (r[k] || 0), 0))); q.f = q.n ? q.a * 100 / q.n : 0; return q; };
+    const J = yig(L), bil = L.filter((r) => r.olt && r.n >= 100), past = bil.slice().sort((a, b) => a.f - b.f)[0], kop = bil.slice().sort((a, b) => b.nf - a.nf)[0], nom = L.filter((r) => !r.olt).reduce((a, r) => a + r.n, 0);
+    const fz = (f) => `${vf(Math.round(f * 10) / 10)}%`, rg = (f) => f >= 70 ? "var(--green)" : f >= 50 ? "var(--yellow)" : "var(--red)", son = (v, r) => v ? `<span style="color:${r}">${fmt(v)}</span>` : "·";
+    let h = `<div class="xs muted" style="margin:-4px 0 2px">holatlar — oxirgi tekshirish fayli${d.tekshiruv ? ` (${esc(d.tekshiruv)})` : ""}, har yuklashda o'zi yangilanadi · qurilma — klik ma'lumoti${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+      ${kpi("📡", "AAB ulushi", fz(J.f), `${fmt(J.a)} / ${fmt(J.n)} · ${fmt(new Set(L.filter((r) => r.olt).map((r) => r.olt)).size)} ta qurilma`, { rang: rg(J.f) })}
+      ${kpi("💤", "Nofaol", J.nf, `1 oy ${fmt(J.s1)} · 2 oy ${fmt(J.s2)} · 3 oy ${fmt(J.s3)} · predeaktiv ${fmt(J.p)}`, { rang: "var(--yellow)" })}
+      ${past ? kpi("🔻", "Eng past AAB", fz(past.f), `${esc(past.nom)} · ${esc(past.tm)} · nofaol ${fmt(past.nf)}`, { rang: "var(--red)", bos: `aoTanla(${esc(JSON.stringify(past.olt))})` }) : ""}
+      ${kop ? kpi("📵", "Eng ko'p nofaol", kop.nf, `${esc(kop.nom)} · ${esc(kop.tm)} · AAB ${fz(kop.f)}`, { bos: `aoTanla(${esc(JSON.stringify(kop.olt))})` }) : ""}</div>
+      <div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)); return `<div class="glass card" style="cursor:pointer;${F.aoT === t ? "border:2px solid var(--green)" : ""}" onclick="F.aoT=F.aoT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><b style="color:${rg(q.f)}">${fz(q.f)}</b></div>
+        <div class="trk" style="height:10px;margin:8px 0"><i style="width:${q.f}%;background:${rg(q.f)}"></i></div><div class="between xs"><span>AAB <b>${fmt(q.a)}</b></span><span>nofaol <b>${fmt(q.nf)}</b></span>${d.kun ? `<span>bugun <b style="color:${q.sof >= 0 ? "var(--green)" : "var(--red)"}">${q.sof >= 0 ? "+" : "−"}${fmt(Math.abs(q.sof))}</b></span>` : ""}</div></div>`; }).join("")}</div>`;
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗄 Qurilmalar bo'yicha</div><div class="xs muted">nomini bosing — shu qurilmadagi nofaollar ro'yxati · bo'sh port — SBMS OLT hisobotidan (yo'q bo'lsa «—»)${nom ? ` · ${fmt(nom)} ta abonentning qurilmasi noma'lum (yangi ulanganlar)` : ""}</div></div>
+      <div class="row" style="flex-wrap:wrap">${tanlov("aoT", "Barcha tumanlar", TM)}${tanlov("aoF", "AAB ulushi: hammasi", [["p", "🔴 50% dan past"], ["o", "🟡 50–70%"], ["y", "🟢 70% dan yuqori"]])}${exBtn("aoO")}</div></div>
+      ${jadval("aoO", { nom: "aab_olt_kesimida", sort: { k: "nf", d: -1 }, rows: () => L.filter((r) => (!F.aoT || r.tm === F.aoT) && (!F.aoF || (F.aoF === "p" ? r.f < 50 : F.aoF === "y" ? r.f >= 70 : r.f >= 50 && r.f < 70))),
+        jami: (A) => ({ ...yig(A), umum: 1, nom: `Umumiy · ${A.length} ta`, tm: F.aoT || "" }), cols: [
+        { k: "nom", n: "OLT", f: (r) => r.umum ? `<b>${esc(r.nom)}</b>` : `<b style="cursor:pointer;text-decoration:underline;text-underline-offset:3px" data-o="${esc(r.olt)}" onclick="aoTanla(this.dataset.o)">${esc(r.nom)}</b>` }, { k: "tm", n: "Tuman" },
+        { k: "n", n: "Jami", r: 1, f: (r) => fmt(r.n) }, { k: "a", n: "AAB", r: 1, f: (r) => `<b style="color:var(--green)">${fmt(r.a)}</b>` }, { k: "f", n: "AAB %", r: 1, f: (r) => `<b style="color:${rg(r.f)}">${fz(r.f)}</b>`, x: (r) => Math.round(r.f * 10) / 10 },
+        { k: "nf", n: "Nofaol", r: 1, f: (r) => `<b>${fmt(r.nf)}</b>` }, { k: "s1", n: "1 oy", r: 1, f: (r) => son(r.s1, "var(--yellow)") }, { k: "s2", n: "2 oy", r: 1, f: (r) => son(r.s2, "#FF9F43") }, { k: "s3", n: "3 oy", r: 1, f: (r) => son(r.s3, "#FF6B7A") }, { k: "p", n: "Predeaktiv", r: 1, f: (r) => son(r.p, "var(--red)") },
+        ...(d.kun ? [{ k: "sof", n: "Bugun", r: 1, f: (r) => r.k || r.c ? `<span style="color:var(--green)">+${fmt(r.k)}</span> <span style="color:var(--red)">−${fmt(r.c)}</span>` : "·" }] : []),
+        { k: "bosh", n: "Bo'sh port", r: 1, f: (r) => r.bosh === null ? "—" : fmt(r.bosh), x: (r) => r.bosh === null ? "" : r.bosh }] })}</div>`;
+    if (AOL.olt !== null) { const HN = { "suspend 1 month": "1 oy", "suspend 2 month": "2 oy", "suspend 3 month": "3 oy", predeactivation: "Predeaktiv", idle: "Idle" }, R = AOL.rows;
+      h += `<div class="glass card" id="aoRoyxat"><div class="between" style="margin-bottom:8px"><div class="ttl">💤 ${esc(AOL.olt || "OLT noma'lum")} — nofaol abonentlar</div><div class="row">${R ? exBtn("aoL") : ""}<button class="ctl" onclick="AOL={olt:null,rows:null};chiz()">✕</button></div></div>
+        ${AOL.xato ? `<div class="muted">${esc(AOL.xato)}</div>` : !R ? `<div class="bos"><i class="spin">⟳</i> Yuklanmoqda…</div>` : `<div class="tblbar">${qidiruv("aoL", "Login, abonent, telefon yoki manzil...")}${tanlov("aoH", "Holat: hammasi", [...new Set(R.map((r) => r.holat))].sort().map((x) => [x, HN[x] || x]))}</div>
+        ${jadval("aoL", { nom: "nofaol_" + String(AOL.olt || "nomalum").replace(/[^\p{L}\d.]+/gu, "_"), sort: { k: "holat", d: 1 }, rows: () => R.filter((r) => !F.aoH || r.holat === F.aoH), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login)}</b>` }, { k: "abonent", n: "Abonent" },
+          { k: "tel", n: "Telefon", f: (r) => esc(telKor(r.tel)), x: (r) => telKor(r.tel) }, { k: "holat", n: "Holat", f: (r) => esc(HN[r.holat] || r.holat), x: (r) => HN[r.holat] || r.holat }, { k: "manzil", n: "Manzil" }, { k: "tarif", n: "Tarif" }, { k: "tm", n: "Tuman" }] })}`}</div>`; }
+    return h;
+  },
   nazorat() {
     if (!exRuxsat()) return bosBlok("🚶 Liniya nazorati faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = nzMalumot();
@@ -1602,8 +1636,31 @@ function oltMalumot() {
   (async () => { await 0;
     try { const r = DEMO ? (window.__OLT_DEMO || oltDemo()) : await api({ action: "sayt_olt", token: TOKEN });
       OLT.d = r && r.ok ? r : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { OLT.d = { bor: false, xato: String(e) }; }
-    OLT.yuk = false; if (BET === "olt") chiz(); })();
+    OLT.yuk = false; if (BET === "olt" || BET === "aabolt") chiz(); })();
   return null;
+}
+// ---- 📡 AAB · OLT kesimida (faqat admin): Apps Script aabOlt_ — «AB» dagi OLT ustuni + oxirgi tekshirish fayli holatlari; 2 daqiqada yangilanadi
+let AO = { d: null, t: 0, yuk: false }, AOL = { olt: null, rows: null };
+function aoMalumot() {
+  if (AO.d && (AO.yuk || Date.now() - AO.t < 120e3)) return AO.d;
+  if (AO.yuk) return AO.d;
+  AO.yuk = true;
+  (async () => { await 0; const eski = AO.d;
+    try { const r = DEMO ? aoDemo(null) : await api({ action: "sayt_aabolt", token: TOKEN });
+      AO.d = r && r.ok ? r : eski && eski.bor ? eski : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { if (!eski) AO.d = { bor: false, xato: String(e) }; }
+    AO.t = Date.now(); AO.yuk = false; if (BET === "aabolt") chiz(); })();
+  return AO.d;
+}
+async function aoTanla(olt) {
+  AOL = { olt, rows: null }; F.aoH = ""; if (TBL.aoL) TBL.aoL.q = ""; chiz(); const e = $("aoRoyxat"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" });
+  try { const r = DEMO ? aoDemo(olt) : await api({ action: "sayt_aabolt", token: TOKEN, olt }); if (AOL.olt !== olt) return;
+    if (r && r.ok && r.rows) AOL.rows = r.rows.map((x) => ({ login: x[0], abonent: x[1], tel: x[2], manzil: x[3], holat: x[4], tarif: x[5], tm: x[7] })); else AOL.xato = (r && (r.error || r.xato)) || "Ro'yxat olinmadi"; }
+  catch (e) { if (AOL.olt === olt) AOL.xato = "Internet xatosi — qayta urinib ko'ring"; }
+  if (BET === "aabolt") chiz();
+}
+function aoDemo(olt) {
+  if (olt !== null) return { ok: true, bor: true, rows: Array.from({ length: 24 }, (_, i) => ["b" + String(i).padStart(11, "0"), "ABONENT " + (i + 1), "90000" + String(1000 + i), "Namuna ko'chasi, uy. " + (i + 1), ["suspend 1 month", "suspend 2 month", "suspend 3 month", "predeactivation"][i % 4], "HAMMASI BIRGA 1", "0", "Qiziltepa"]) };
+  return { ok: true, bor: true, kun: true, tekshiruv: "2026-11-27 08:40", rows: [["555-OLT-64", 0, 3400, 1800], ["555.6 (Ванғози 48)", 0, 720, 300], ["562-Бешработ-OLT-112", 1, 2200, 1290], ["562.8 (Навкар)", 1, 700, 410], ["507-OLT-64", 2, 1170, 1030], ["", 1, 12, 4]].map(([o, t, n, a], i) => { const q = n - a; return { olt: o, tm: ["Qiziltepa", "Navbahor", "Konimex"][t], n, a, s1: Math.round(q * .2), s2: Math.round(q * .1), s3: Math.round(q * .1), p: q - Math.round(q * .2) - 2 * Math.round(q * .1), i: 0, b: 0, k: 5 + i, c: 3 + i % 3 }; }) };
 }
 function oltDemo() {
   const T = ["Qiziltepa", "Navbahor", "Konimex"], O = [["555-OLT-64", 0], ["555.6 (Ванғози 48)", 0], ["562-Бешработ-OLT-112", 1], ["562.8 (Навкар)", 1], ["507-OLT-64", 2]], P = ["Ванғози МФЙ", "Навкар қишлоғи", "Зафаробод шаҳарчаси", "Бешработ МФЙ"];
