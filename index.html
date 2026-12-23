@@ -279,6 +279,7 @@ function sarlavha() {
     <button type="button" class="datechip" aria-label="Sanani tanlash" onclick="kalOch()"><span class="dcIk">📅 </span>${esc(D.sana.slice(0, 5))}</button>
     <button class="iconbtn" type="button" onclick="yukla(true)" aria-label="Yangilash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></div></header>
     ${D.otmish ? `<div class="between fade small" style="background:rgba(255,201,74,.16);color:#FFD37A;border-radius:14px;padding:9px 12px"><span>📅 <b>${esc(D.sana)}</b> holati ko'rsatilmoqda</span><button type="button" class="chip" onclick="sanaOzgar('')">Bugun</button></div>` : ""}
+    ${holatQator()}
     ${D.admin && D.adm ? `<div class="seg fade"><span class="pill"></span><button type="button" class="${QISM === "sotuv" ? "on" : ""}" onclick="qismTanla('sotuv')">📈 Sotuv</button><button type="button" class="nf ${QISM === "nofaol" ? "on" : ""}" onclick="qismTanla('nofaol')">📵 Nofaol</button></div>` : ""}`;
 }
 function isoSana(s) { const [d, m, y] = String(s || "").split("."); return y ? `${y}-${m}-${d}` : ""; }
@@ -1137,16 +1138,63 @@ function xato(matn) {
     <div class="ttl" style="margin-bottom:8px">7-bog'lama Nazorat</div><div class="small muted">${esc(matn)}</div>
     ${tg && tg.initData ? `<button class="chip on" style="margin-top:14px" type="button" onclick="yukla(true)">Qayta urinish</button>` : ""}</section>`;
 }
+// ---------- Tez ochilish: oxirgi ma'lumot telefonda (IndexedDB, Telegram foydalanuvchisi bo'yicha) saqlanadi va darhol chiziladi, yangisi fonda olinadi
+const SAQ_MUDDAT = 3 * 864e5;   // 3 kundan eski nusxa ko'rsatilmaydi
+let YUK_N = 0, HOLAT = null;    // HOLAT: {t: nusxa vaqti (ms), xato} — ekranda eski nusxa turibdi; null — ma'lumot yangi
+function saqKalit() { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && u.id ? "app_" + u.id : ""; }
+function saqAmal(rejim, amal) {   // xato bo'lsa jim null: saqlash ixtiyoriy
+  return new Promise((ok) => {
+    try {
+      const o = indexedDB.open("nazorat", 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("m");
+      o.onerror = o.onblocked = () => ok(null);
+      o.onsuccess = () => { try { const t = o.result.transaction("m", rejim), q = amal(t.objectStore("m")); t.oncomplete = () => { o.result.close(); ok(q.result === undefined ? null : q.result); }; t.onerror = t.onabort = () => { o.result.close(); ok(null); }; } catch (e) { ok(null); } };
+    } catch (e) { ok(null); }
+  });
+}
+const saqOqi = (k) => saqAmal("readonly", (m) => m.get(k)), saqYoz = (k, d) => saqAmal("readwrite", (m) => m.put({ t: Date.now(), d }, k)), saqOchir = (k) => saqAmal("readwrite", (m) => m.delete(k));
+function holatVaqt(t) { const d = new Date(t), z = (x) => String(x).padStart(2, "0"), v = z(d.getHours()) + ":" + z(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? v : z(d.getDate()) + "." + z(d.getMonth() + 1) + " " + v; }
+function holatQator() {
+  if (!HOLAT) return "";
+  return HOLAT.xato ? `<div class="between small" style="background:rgba(255,201,74,.16);color:#FFD37A;border-radius:14px;padding:9px 12px"><span>⚠️ Yangilanmadi — <b>${holatVaqt(HOLAT.t)}</b> dagi ma'lumot</span><button type="button" class="chip" onclick="yukla(true)">Qayta</button></div>`
+    : `<div class="small muted" style="text-align:center">⟳ Yangilanmoqda… · <b>${holatVaqt(HOLAT.t)}</b> dagi ma'lumot</div>`;
+}
+function joydaChiz() {   // qayta chizish: joy (scroll) va yozilayotgan qidiruv maydoni saqlanadi
+  const y = window.scrollY, f = document.activeElement, n = f && f.tagName === "INPUT" ? [...$("app").querySelectorAll("input")].indexOf(f) : -1, v = n >= 0 ? f.value : "", k = n >= 0 ? f.selectionStart : 0;
+  chiz(); window.scrollTo(0, y);
+  if (n >= 0) { const e = $("app").querySelectorAll("input")[n]; if (e) { e.focus({ preventScroll: true }); if (e.value !== v) { e.value = v; e.dispatchEvent(new Event("input")); } try { e.setSelectionRange(k, k); } catch (er) {} } }
+}
 async function yukla(qayta) {
-  if (qayta && D) $("app").style.opacity = ".5";
   const demo = new URLSearchParams(location.search).has("demo");
   if (!demo && !(tg && tg.initData)) return xato("Ilovani Telegram'dagi botning «📱 Ilova» tugmasi orqali oching.");
-  try {
-    const res = demo ? demoMalumot(SANA) : await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "app", initData: tg.initData, sana: SANA || "" }) })).json();
-    if (!res.ok) return xato(res.error || "Ma'lumotni olib bo'lmadi.");
-    D = res; OCH.kun = 0; KIR.kun = 0; $("app").style.opacity = "1"; chiz();
-    if (tg && tg.HapticFeedback && qayta) tg.HapticFeedback.notificationOccurred("success");
-  } catch (e) { xato("Internet yoki server bilan aloqa yo'q. Birozdan so'ng qayta urinib ko'ring."); }
+  const men = ++YUK_N, sana = SANA || "", kalit = demo ? "" : saqKalit();
+  if (qayta && D) $("app").style.opacity = ".5";
+  const olin = demo ? null : fetch(API, { method: "POST", body: JSON.stringify({ action: "app", initData: tg.initData, sana, yangi: !!qayta }) }).then((x) => x.json()).then((x) => ({ x }), () => ({ x: null }));
+  if (!D && !sana && kalit) {   // birinchi ochilish: javob kelguncha saqlangan nusxa
+    const s = await Promise.race([saqOqi(kalit), olin.then(() => null)]);
+    if (men === YUK_N && !D && s && s.d && Date.now() - s.t < SAQ_MUDDAT) {
+      try { D = s.d; HOLAT = { t: s.t }; chiz(); } catch (e) { D = null; HOLAT = null; saqOchir(kalit); }
+    }
+  }
+  const res = demo ? demoMalumot(SANA) : (await olin).x;
+  if (men !== YUK_N) return;   // bu orada boshqa sana tanlangan yoki qayta yangilangan
+  $("app").style.opacity = "1";
+  if (res && (res.xato === "royxat" || res.xato === "imzo")) {   // ruxsat yo'q yoki sessiya eskirgan — nusxa ham ko'rsatilmaydi
+    if (kalit && res.xato === "royxat") saqOchir(kalit);
+    D = null; HOLAT = null; return xato(res.error || "Ma'lumotni olib bo'lmadi.");
+  }
+  if (!res || !res.ok) {
+    if (D && !sana && !D.otmish) { HOLAT = { t: (HOLAT && HOLAT.t) || D._t || Date.now(), xato: true }; return joydaChiz(); }
+    if (qayta && !res) return xato("Internet yoki server bilan aloqa yo'q. Birozdan so'ng qayta urinib ko'ring.");
+    return xato((res && res.error) || "Internet yoki server bilan aloqa yo'q. Birozdan so'ng qayta urinib ko'ring.");
+  }
+  const fon = !!HOLAT && !qayta && D && D.sana === res.sana, bugunK = fon ? sanaQism().k : 0;   // nusxa ustiga yangisi keldi
+  D = res; D._t = Date.now(); HOLAT = null;
+  if (!(fon && OCH.kun && OCH.kun !== bugunK)) OCH.kun = 0;   // foydalanuvchi boshqa kunni ochgan bo'lsa — tanlovi qoladi
+  if (!(fon && KIR.kun && KIR.kun !== bugunK)) KIR.kun = 0;
+  if (fon) joydaChiz(); else chiz();
+  if (kalit && !sana && !res.otmish) saqYoz(kalit, res);
+  if (tg && tg.HapticFeedback && qayta) tg.HapticFeedback.notificationOccurred("success");
 }
 
 // ?demo — brauzerda ko'rish uchun o'ylab topilgan namunaviy ma'lumot (haqiqiy emas)
