@@ -528,6 +528,7 @@ function jadvalChiz(id) {
   if (T.q) { const q = T.q.toLowerCase(); L = L.filter((r) => T.cols.map((c) => c.x ? c.x(r) : r[c.k]).join(" ").toLowerCase().includes(q)); }
   if (T.sort) { const c = T.cols.find((x) => x.k === T.sort.k); if (c) { const v = c.s || ((r) => r[c.k]);
     L = L.slice().sort((a, b) => { const p = v(a), q = v(b); return (typeof p === "number" && typeof q === "number" ? p - q : String(p ?? "").localeCompare(String(q ?? ""), "uz")) * T.sort.d; }); } }
+  if (T.guruh) L = L.slice().sort((a, b) => T.guruh(a) - T.guruh(b));   // guruhlar tartibi har qanday saralashda saqlanadi
   T._L = L;
   box.innerHTML = `<div class="xs muted" style="margin:0 0 6px">${fmt(L.length)} ta</div><div class="tw"><table><thead><tr>${T.cols.map((c) =>
       `<th class="${c.r ? "r" : ""} ${T.sort && T.sort.k === c.k ? "on" : ""}" data-k="${c.k}">${c.n}<span class="s">${T.sort && T.sort.k === c.k ? (T.sort.d > 0 ? "↑" : "↓") : "↕"}</span></th>`).join("")}</tr></thead>
@@ -956,8 +957,8 @@ const SAH = {
       ${kpi("✅", "FROD emas", KS.emas, "admin tasdiqladi" + tz, { rang: "var(--green)", bos: "F.frH='emas';chizJadvallar()" })}${kpi("🚫", "FROD tasdiqlandi", KS.frod, "admin belgiladi" + tz, { rang: "var(--red)", bos: "F.frH='frod';chizJadvallar()" })}</div>`;
     h += `<div class="glass card zich"><div class="between"><div><div class="ttl">⚠️ FROD shubhasi</div><details class="xs muted izoh"><summary>ℹ️ Sabablar va belgilar</summary>Sabablar: 👤 F.I.O + tuman bir xil · 📞 telefon AB'dagi boshqa loginda bor · 👨‍👩‍👧 oila a'zosi (🟢 eski login faol — qo'shimcha ulanish, to'liq sanaladi; 🔴 eski login to'xtatilgan/qarzda yoki o'chib ketgan). Ishora — avvalgi login holatiga qarab. Qaror — admin tugmasi${adm ? "" : " (login-parol bilan kirganda ko'rinadi)"}.</details></div>${exBtn("frod")}</div>
       <div class="tblbar" style="margin-top:10px">${qidiruv("frod", "Abonent, login yoki xodim...")}<select class="ctl" onchange="F.frT=this.value;chiz()"><option value="">Barcha tumanlar</option>${tms.map((t) => `<option value="${esc(t)}" ${F.frT === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${tanlov("frH", "Holat: hammasi", [["kut", "⏳ Kutilmoqda"], ["emas", "✅ FROD emas"], ["frod", "🚫 FROD"]])}${tanlov("frI", "Ishora: hammasi", [["q", "🔴 Ehtimol FROD"], ["s", "🟡 Noaniq"], ["y", "🟢 Ehtimol emas"]])}${tanlov("frS", "Sabab: hammasi", [["ism", "👤 F.I.O bir xil"], ["tel", "📞 Telefon bir xil"], ["tel_kop", "📞⚠️ Har xil odamlar"], ["oila", "👨‍👩‍👧 Oila a'zosi"]])}</div>
-      ${jadval("frod", { nom: "frod_shubhasi", sort: { k: "ish", d: 1 }, rows: () => qatorlar.filter((r) => (!F.frT || r.tuman === F.frT) && (!F.frH || (F.frH === "kut" ? !r.qaror && r.sabab !== "oila_y" : r.qaror === F.frH)) && (!F.frI || r.ish === F.frI) && (!F.frS || r.sabab.startsWith(F.frS))), cols: [
-        { k: "sana", n: "Sana", f: (r) => esc(String(r.sana).slice(0, 5)), x: (r) => r.sana }, { k: "abonent", n: "Abonent", f: (r) => `<b class="frab">${esc(r.abonent)}</b>` }, { k: "tuman", n: "Tuman" }, { k: "op", n: "Xodim" },
+      ${jadval("frod", { nom: "frod_shubhasi", sort: { k: "sana", d: -1 }, guruh: (r) => r.qaror ? 1 : 0, rows: () => qatorlar.filter((r) => (!F.frT || r.tuman === F.frT) && (!F.frH || (F.frH === "kut" ? !r.qaror && r.sabab !== "oila_y" : r.qaror === F.frH)) && (!F.frI || r.ish === F.frI) && (!F.frS || r.sabab.startsWith(F.frS))), cols: [
+        { k: "sana", n: "Sana", f: (r) => esc(String(r.sana).slice(0, 5)), x: (r) => r.sana, s: (r) => sanaTartib(r.sana) + qatorlar.indexOf(r) / 1e5 }, { k: "abonent", n: "Abonent", f: (r) => `<b class="frab">${esc(r.abonent)}</b>` }, { k: "tuman", n: "Tuman" }, { k: "op", n: "Xodim" },
         { k: "login", n: "Yangi login", f: (r) => `<b>${esc(r.login)}</b>` }, { k: "sababM", n: "Sabab", f: (r) => `<span class="xs" title="${esc(r.sababM)}" style="white-space:nowrap">${esc(SABQ[r.sabab] || r.sababM)}</span>`, x: (r) => r.sababM }, { k: "avval", n: "Avvalgi login(lar)", f: (r) => `<div class="fravv" title="${esc(r.avval)}">${esc(r.avval)}</div>`, x: (r) => r.avval },
         { k: "ish", n: "Ishora", f: (r) => `<span class="fr ${r.ish}">${r.ishM}</span>`, x: (r) => r.ishM.replace(/^\S+\s/, "") },
         { k: "qaror", n: "Qaror", f: (r) => r.qaror ? `<span class="tag ${r.qaror === "frod" ? "tr" : "tg"}">${r.qaror === "frod" ? "🚫 FROD" : "✅ FROD emas"}</span><div class="xs dim">${esc(r.kim)}</div>${adm ? `<button class="qb" style="margin-top:4px" onclick="event.stopPropagation();frodQaror('${esc(r.login)}','')">↺ bekor</button>` : ""}`
@@ -2121,6 +2122,12 @@ function nfTm(nom) {
 function bugunSanami(x) {   // "14.12.2026 ..." yoki "14.12" — tanlangan kunmi
   const m = String(x || "").match(/(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?/); if (!m) return false; const { k, o, y } = sanaQ();
   return +m[1] === k && +m[2] === o && (!m[3] || +m[3] === y);
+}
+function sanaTartib(s) {   // saralash uchun kun raqami: 04.12.2026, 2026-12-04 yoki Excel soni; o'qilmasa — 0
+  s = String(s || "").trim(); let m;
+  if ((m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/))) return Date.UTC(+m[3], m[2] - 1, +m[1]) / 864e5;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5;
+  return /^\d{5}(\.\d+)?$/.test(s) ? Math.floor(+s) - 25569 : 0;
 }
 function frodHolat() {   // FROD: qarorlar (server + shu sessiyada bosilganlar) va kutilayotganlar
   const Q = Object.assign({}, D.frodQ || {}, FRQL); Object.keys(Q).forEach((k) => { if (!Q[k] || !Q[k].h) delete Q[k]; });
