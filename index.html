@@ -156,12 +156,9 @@ nav .bdg{position:absolute;top:3px;left:calc(50% + 4px);min-width:17px;height:17
 
 <script>
 // Ma'lumot manbai: Google Apps Script (Telegram imzosini tekshiradi va Google Sheets'dan hisoblaydi).
-// Manzilni bot o'zi beradi (?api=...), shuning uchun Apps Script yangi manzilga ko'chsa sahifani qayta yuklash shart emas.
-const API = (() => {
-  const a = new URLSearchParams(location.search).get("api") || "";
-  return a.startsWith("https://script.google.com/macros/s/") ? a
-    : "https://script.google.com/macros/s/AKfycbwzYvqVeXlT8yr7LS5olddyPID1VxpMOBnCCNQYV5ewXdUc8lO2KWO35JTY0_zz-cUe/exec";
-})();
+// Manzil faqat shu yerda: havoladagi ?api= hisobga olinmaydi (begona manzilga Telegram imzosi ketmasin).
+// Apps Script doim shu joylashtirishning o'zida yangilanadi; boshqasiga ko'chsa — shu qator almashtiriladi.
+const API = "https://script.google.com/macros/s/AKfycbwh5k-19buybEvYCTAXALKN1QWGktxgvTnP9_6LQw9mioYonbh3lOQPz5CTZuQfW6W4/exec";
 const tg = window.Telegram && window.Telegram.WebApp;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

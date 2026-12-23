@@ -85,8 +85,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 // Ofis TV dashboardi. Ma'lumot: Google Apps Script ("tv" amali), maxfiy kalit havolada (?kalit=...).
 // Ekranlar: Bosh (sotuv + nofaol bir qarashda), Sotuv batafsil, Nofaol (AAB) batafsil.
 const Q = new URLSearchParams(location.search);
-const API = (() => { const a = Q.get("api") || ""; return a.startsWith("https://script.google.com/macros/s/") ? a
-  : "https://script.google.com/macros/s/AKfycbwzYvqVeXlT8yr7LS5olddyPID1VxpMOBnCCNQYV5ewXdUc8lO2KWO35JTY0_zz-cUe/exec"; })();
+const API = "https://script.google.com/macros/s/AKfycbwh5k-19buybEvYCTAXALKN1QWGktxgvTnP9_6LQw9mioYonbh3lOQPz5CTZuQfW6W4/exec";   // faqat shu manzil: ?api= hisobga olinmaydi (begona manzilga TV kaliti ketmasin)
 const KALIT = Q.get("kalit") || "", DEMO = Q.has("demo");
 // Yangi yil rejimi: sahifa doim oddiy rejimda ochiladi, pastki o'ng burchakdagi 🎄 tugmacha bilan yoqiladi (?yangiyil — darhol yoqilgan holda)
 let YY = Q.has("yangiyil") && Q.get("yangiyil") !== "0";
