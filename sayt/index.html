@@ -991,8 +991,8 @@ const SAH = {
       h += ulushKarta(T);
       const OT = nfOchTuman(), otJ = OT.reduce((a, o) => a + o.oy, 0), otB = OT.reduce((a, o) => a + o.bugun, 0);
       if (OT.length) h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🗑 O'chib ketganlar — tumanlar bo'yicha</div><div class="xs muted">shu oy SBMS'dan yo'qolgan abonentlar · % — tumandagi AB'ga nisbatan</div></div>
-        <div class="row" style="gap:8px"><span class="tag tx">jami <b>${fmt(otJ)}</b></span><span class="tag tx">bugun <b>+${fmt(otB)}</b></span></div></div>
-        <div class="g3" style="margin-top:14px">${OT.map((o, i) => `<div class="otum" style="cursor:pointer" onclick="betga('tm:${esc(o.nom)}')"><div class="between"><b>${esc(o.nom)}</b><span class="tag tx">bugun +${fmt(o.bugun)}</span></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="tag tx">jami <b>${fmt(otJ)}</b></span><span class="tag tx">bugun <b>+${fmt(otB)}</b></span>${exRuxsat() && otJ ? `<button class="ctl" onclick="ketganExcel('')">⬇ Excel</button>` : ""}</div></div>
+        <div class="g3" style="margin-top:14px">${OT.map((o, i) => `<div class="otum" style="cursor:pointer" onclick="betga('tm:${esc(o.nom)}')"><div class="between"><b>${esc(o.nom)}</b><span class="row" style="gap:6px;align-items:center"><span class="tag tx">bugun +${fmt(o.bugun)}</span>${exRuxsat() && o.oy ? `<button class="ctl" style="padding:4px 9px;font-size:12px" title="${esc(o.nom)} — Excel" data-t="${esc(o.nom)}" onclick="event.stopPropagation();ketganExcel(this.dataset.t)">⬇</button>` : ""}</span></div>
           <div class="row" style="align-items:baseline;gap:8px;margin-top:6px"><span class="num" style="font-size:30px;color:var(--soft)">${fmt(o.oy)}</span><span class="xs muted">${o.j ? `AB'ning ${vf(Math.round(o.oy * 1000 / o.j) / 10)}%` : ""}</span></div>
           <div class="trk" style="margin-top:8px"><i style="width:${pct(o.oy, otJ)}%;background:${RANG[i % RANG.length]}"></i></div><div class="xs muted" style="margin-top:4px">jamining ${vf(pct(o.oy, otJ))}%</div>
           ${spark(o.kun, "#8FA6CC")}</div>`).join("")}</div></div>`;
@@ -1076,9 +1076,10 @@ const SAH = {
       <div class="glass card"><div class="between"><div class="ttl">${bug ? "⏳ Bugun o'chadi" : `📅 ${tk}-${oy}${tk < K ? " — o'chishi kerak edi" : " — o'chadi"}`}${T ? ` · ${esc(T)}` : ""}</div>${bug ? "" : `<button class="ctl" onclick="ochKun(${K})">← Bugun</button>`}</div>
         <div class="row" style="align-items:baseline;gap:12px;margin:8px 0 10px"><span class="num" style="font-size:72px;line-height:1;color:var(--yellow)">${fmt(n)}</span><span class="muted" style="font-size:18px">ta abonent</span></div>
         ${Object.keys(tm).length ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">${Object.keys(tm).map((t) => `<span class="tag ${t === T ? "tb" : "tx"}" style="font-size:13px;cursor:pointer${T && t !== T ? ";opacity:.55" : ""}" title="${t === T ? "Filtrni olib tashlash" : "Shu tuman bo'yicha ko'rsatish"}" data-t="${esc(t)}" onclick="F.ocT=F.ocT===this.dataset.t?'':this.dataset.t;chiz()">${esc(t)} · <b>${fmt(tm[t])}</b></span>`).join("")}</div>` : ""}
-        <div class="row" style="gap:12px;align-items:stretch"><div class="ochk"><span>✓ To'ladi</span><b style="color:var(--green)">${T && !Z && OCH.yuk ? "…" : fmt(q.t)}</b><i>${q.t + q.c ? `${vf(pct(q.t + (q.q || 0), q.t + q.c))}% saqlab qolindi` : "hali yo'q"}</i></div>
+        <div class="row" style="gap:12px;align-items:stretch"><div class="ochk"><span>✓ To'ladi</span><b style="color:var(--green)">${T && !Z && OCH.yuk ? "…" : fmt(q.t)}</b><i>${q.t + q.c ? `${vf(pct(q.t, q.t + q.c))}% muddatida to'ladi` : "hali yo'q"}</i></div>
           <div class="ochk"><span>✕ O'chdi</span><b style="color:var(--red)">${T && !Z && OCH.yuk ? "…" : fmt(q.c)}</b><i>${q.q ? `↩ ${fmt(q.q)} tasi keyin to'lab qaytdi` : "AAB'dan chiqdi"}</i></div>
           <div class="ochk"><span>⏳ Kutilmoqda</span><b style="color:#8DCBFF">${T && !Z && OCH.yuk ? "…" : fmt(kut)}</b><i>${tk > K ? "hali kelmagan" : "natija kutilmoqda"}</i></div></div>
+        ${q.t + q.c && !(T && !Z && OCH.yuk) ? `<div class="sm" style="margin-top:12px" title="Muddatida to'laganlar va o'chib, keyin to'laganlar · natijasi ma'lum bo'lganlarga nisbatan">🛡 Jami saqlab qolindi: <b style="color:var(--green)">${fmt(q.t + (q.q || 0))} ta</b> <span class="muted">(${vf(pct(q.t + (q.q || 0), q.t + q.c))}%)</span></div>` : ""}
         ${bug && kut && !T && b.oldinda != null ? `<div class="sm muted" style="margin-top:12px;line-height:1.6">${kutIzoh()}</div>` : ""}</div>
       <div class="glass card"><div class="between"><div class="ttl">📅 Oy bo'yicha${butun}</div>${adm ? `<button class="ctl" onclick="ochTolamaganlar()">⬇ O'chib, to'lamaganlar${T ? " · " + esc(T) : ""}</button>` : ""}</div>
         <div style="margin-top:6px"><div class="oyq"><span>O'chishi kerak</span><b>${fmt(o.n)}</b></div><div class="oyq"><span>✓ To'ladi</span><b style="color:var(--green)">${fmt(o.t)} <span class="sm">(${vf(pct(o.t, tc))}%)</span></b></div>
@@ -2262,6 +2263,19 @@ async function ochKun(d, maj) {
   try { const r = DEMO ? { ok: true, rows: D.och.rows || [] } : await api({ action: "sayt_och", token: TOKEN, kun: d }); if (OCH.kun !== d) return; OCH.rows = r.ok ? r.rows || [] : []; if (d === k) D.och.rows = OCH.rows; }
   catch (e) { OCH.rows = []; }
   OCH.yuk = false; if (BET === "och") chiz();
+}
+async function ketganExcel(t) {   // "O'chib ketganlar" (SBMS'dan yo'qolganlar): tanlangan oy, tuman ("" — hammasi) -> Excel
+  if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
+  xabar("⏳ Ro'yxat tayyorlanmoqda…");
+  try { const r = DEMO ? { ok: true, rows: nfOchTuman().flatMap((o) => Array.from({ length: Math.min(3, o.oy) }, (_, i) => [String(D.sana), "b0000000000" + i, "ABONENT " + "ABC"[i], "90000000" + i, o.nom, "Demo tarif", "", "", "idle", "0", ""])) } : await api({ action: "sayt_ketgan", token: TOKEN, sana: D.otmish ? D.sana : "" });
+    if (!r.ok) return xabar(r.error || "Ro'yxatni olib bo'lmadi");
+    const rows = (r.rows || []).filter((x) => !t || x[4] === t);
+    if (!rows.length) return xabar(`O'chib ketganlar yo'q${t ? " (" + t + ")" : ""}`);
+    const blob = xlsxYasa(["O'chib ketgan sana", "Login", "Abonent", "Telefon", "Tuman", "Tarif", "Manzil", "OLT", "Oxirgi holati", "Balans", "Birinchi ko'rilgan"], rows.map((x) => { x = x.slice(); x[3] = telKor(x[3]); return x; }), "O'chib ketganlar");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ochib_ketganlar_${t ? t.replace(/[^\p{L}\d]+/gu, "_") + "_" : ""}${String(D.sana).replace(/\./g, "-")}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    xabar(`⬇ ${fmt(rows.length)} ta abonent Excel faylga yuklandi`); }
+  catch (e) { xabar("Internet xatosi — qayta urinib ko'ring"); }
 }
 async function ochTolamaganlar() {   // butun oy: o'chib, keyin ham to'lamaganlar -> Excel
   if (!exRuxsat()) return xabar("Excel'ga yuklash faqat admin uchun");
