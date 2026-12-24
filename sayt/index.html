@@ -321,7 +321,7 @@ async function kParolKir() {
   try {
     const r = DEMO ? { ok: true, token: "demo".repeat(16) } : await api({ action: "sayt_parol", login, parol });
     if (!r.ok) return kAdmin(r.error || "Xatolik");
-    TOKEN = r.token; ls.yoz("sayt_token", TOKEN); $("kirish").classList.add("hidden"); yukla(true);
+    TOKEN = r.token; harBoshla(true); ls.yoz("sayt_token", TOKEN); $("kirish").classList.add("hidden"); yukla(true);
   } catch (e) { kAdmin("Server bilan aloqa yo'q. Qayta urinib ko'ring."); }
 }
 function kQadam1(xato) {
@@ -370,7 +370,7 @@ async function kKir() {
   try {
     const r = DEMO ? { ok: true, token: "demo".repeat(16), ism: "Demo" } : await api({ action: "sayt_kir", tel: KT.tel, kod });
     if (!r.ok) return /yangi kod|eskirgan/i.test(r.error || "") ? kQadam1(r.error) : kQadam2(r.error);
-    TOKEN = r.token; ls.yoz("sayt_token", TOKEN); clearInterval(kTimer);
+    TOKEN = r.token; harBoshla(false); ls.yoz("sayt_token", TOKEN); clearInterval(kTimer);
     $("kirish").classList.add("hidden"); yukla(true);
   } catch (e) { kQadam2("Server bilan aloqa yo'q. Qayta urinib ko'ring."); }
 }
@@ -403,8 +403,51 @@ async function kSorovYubor() {
 async function chiqish() {
   if (!confirmChiq()) return;
   try { if (!DEMO) await api({ action: "sayt_chiq", token: TOKEN }); } catch (e) {}
-  TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); ls.yoz("sayt_rasm", null); RASM = {}; D = null; clearInterval(window._yt); kirishKor();
+  TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); ls.yoz("sayt_rasm", null); ls.yoz("sayt_adm", null); RASM = {}; D = null; kirishKor();
 }
+
+// Sessiya muddati: eng uzoq vaqtni server tekshiradi (Apps Script: admin 12 soat, xodim 24 soat).
+// Bu yerda — harakatsizlik: admin 30 daqiqa hech narsa bosmasa, chiqariladi. Avto-yangilanish harakat emas; TV rejimida sanalmaydi.
+const HAR = { DAQ: 30, OGOH: 60, faol: Date.now(), yozildi: 0 };
+const harAdmin = () => !DEMO && !!TOKEN && (ls.ol("sayt_adm") === "1" || !!(D && D.men && D.men.admin));
+const harOxirgi = () => Math.max(HAR.faol, Number(ls.ol("sayt_faol")) || 0);   // boshqa ochiq oynadagi harakat ham hisob
+function harFaol(majbur) {
+  const h = Date.now(); HAR.faol = h;
+  if (majbur || h - HAR.yozildi > 5000) { HAR.yozildi = h; ls.yoz("sayt_faol", String(h)); }
+}
+function harBoshla(admin) { ls.yoz("sayt_adm", admin ? "1" : null); harFaol(true); }
+function harYop() { const e = $("harOyna"); if (e) e.remove(); }
+function harKirish(matn) {   // muddat tugadi — admin bo'lsa login-parol oynasi, xodim bo'lsa telefon
+  const adm = ls.ol("sayt_adm") === "1"; harYop(); kirishKor(matn); if (adm) kAdmin(matn);
+}
+function harChiqar() {
+  if (!DEMO && TOKEN) api({ action: "sayt_chiq", token: TOKEN }).catch(() => {});
+  TOKEN = null; ["sayt_token", "sayt_d", "sayt_rasm"].forEach((k) => ls.yoz(k, null)); RASM = {}; D = null;
+  harKirish(`${HAR.DAQ} daqiqa harakat bo'lmadi. Qaytadan kiring.`);
+}
+function harDavom() { harFaol(true); harYop(); }
+function harTekshir() {   // true — sessiya yopildi
+  if (!harAdmin()) { harYop(); return false; }
+  if (ls.ol("sayt_adm") !== "1") harBoshla(true);   // yangilanishdan oldin ochilgan admin sessiyasi
+  if (TV.on) { harFaol(); harYop(); return false; }
+  const q = Math.ceil((harOxirgi() + HAR.DAQ * 60e3 - Date.now()) / 1000);
+  if (q <= 0) { harChiqar(); return true; }
+  if (q > HAR.OGOH) { harYop(); return false; }
+  if (!$("harOyna")) {
+    document.body.insertAdjacentHTML("beforeend", `<div id="harOyna" role="alertdialog" aria-modal="true" aria-labelledby="harT" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,30,.72)">
+      <div class="kbox" style="background:#0d2350;border:1px solid var(--line);border-radius:24px;text-align:center"><h1 id="harT">Davom etasizmi?</h1>
+      <div class="sub">${HAR.DAQ} daqiqadan beri harakat yo'q. <b id="harS"></b> soniyadan keyin saytdan chiqariladi.</div>
+      <button class="kbtn" id="harB" onclick="harDavom()">Davom etish</button></div></div>`);
+    $("harB").focus();
+  }
+  $("harS").textContent = q; return false;
+}
+["pointerdown", "keydown", "wheel", "touchmove"].forEach((t) => addEventListener(t, () => { if (!$("harOyna") && harAdmin() && Date.now() - harOxirgi() < HAR.DAQ * 60e3) harFaol(); }, { passive: true, capture: true }));
+addEventListener("storage", (e) => {   // boshqa oynada chiqildi yoki qayta kirildi
+  if (DEMO || e.key !== "sayt_token" || e.newValue === TOKEN) return;
+  TOKEN = e.newValue; D = null; harYop();
+  if (TOKEN) { HAR.faol = Date.now(); $("kirish").classList.add("hidden"); yukla(true); } else kirishKor("Saytdan chiqildi. Qaytadan kiring.");
+});
 function confirmChiq() { return DEMO || window.confirm("Saytdan chiqasizmi?"); }
 
 // ======================================================================= MA'LUMOT
@@ -417,9 +460,10 @@ async function yukla(birinchi) {
   }
   if (D && !birinchi) { const j = $("jonli"); if (j) j.innerHTML = `<i class="spin">⟳</i> Yangilanmoqda…`; }   // orqa fonda — sahifa xiralashmaydi
   try {
-    const r = DEMO ? demoSayt(SANA) : await api({ action: "sayt", token: TOKEN, sana: SANA });
+    const tk = TOKEN, r = DEMO ? demoSayt(SANA) : await api({ action: "sayt", token: tk, sana: SANA });
+    if (tk !== TOKEN) return;   // javob kelguncha chiqib ketilgan yoki qayta kirilgan
     $("sahifa").classList.remove("yuk");
-    if (!r.ok) { if (r.xato === "sessiya") { TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); return kirishKor("Sessiya tugagan yoki ruxsat bekor qilingan. Qaytadan kiring."); } throw new Error(r.error); }
+    if (!r.ok) { if (r.xato === "sessiya") { TOKEN = null; ls.yoz("sayt_token", null); ls.yoz("sayt_d", null); return harKirish("Sessiya tugagan yoki ruxsat bekor qilingan. Qaytadan kiring."); } throw new Error(r.error); }
     const xom = JSON.stringify(r);
     if (D && !birinchi && xom === ESKI_XOM) { $("jonli").innerHTML = `<span class="dot"></span>Jonli · yangilandi ${esc(r.vaqt || "")}`; return; }   // o'zgarish yo'q — qayta chizilmaydi
     ESKI_XOM = xom;
@@ -2783,9 +2827,11 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && TV.on) tvRejim(fa
 
 // ======================================================================= ISHGA TUSHIRISH
 if (Q.has("tv")) setTimeout(() => D && tvRejim(true), 1500);
-yukla(true);
+HAR.faol = Number(ls.ol("sayt_faol")) || Date.now();   // sayt yopiq turgan vaqt ham harakatsizlik
+if (!harTekshir()) yukla(true);
+setInterval(harTekshir, 1000);
 window._yt = setInterval(() => { if (D && !document.hidden) yukla(false); }, 90000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && D) yukla(false); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !harTekshir() && D) yukla(false); });
 
 // ======================================================================= DEMO (?demo) — o'ylab topilgan ma'lumot
 function demoMalumotIlova(sana) {
