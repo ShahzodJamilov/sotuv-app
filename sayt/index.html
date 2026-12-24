@@ -519,7 +519,7 @@ const MENYU = [
     ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => frodHolat().kut, "r"]]],
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"], ["tarif", "💱", "Tarif o'zgarishlari"], ["aabolt", "📡", "AAB · OLT kesimida", null, "", 1]]],
   ["Texnik", [["texnik", "🔧", "Texnik ishlar"], ["olt", "📡", "OLT bandligi"], ["bs", "📶", "Avariyalar", () => { const d = bsMalumot(); if (!d || !d.bor) return 0; const H = bsPayt(d);
-      return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1]]],
+      return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1], ["elektr", "⚡", "Elektr energiya", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
   ["Hisobot", [["hisobot", "📊", "Rahbariyat hisoboti", null, "", 1]]],
 ];
@@ -1500,6 +1500,48 @@ const SAH = {
           { k: "tel", n: "Telefon", f: (r) => esc(telKor(r.tel)), x: (r) => telKor(r.tel) }, { k: "holat", n: "Holat", f: (r) => esc(HN[r.holat] || r.holat), x: (r) => HN[r.holat] || r.holat }, { k: "manzil", n: "Manzil" }, { k: "tarif", n: "Tarif" }, { k: "tm", n: "Tuman" }] })}`}</div>`; }
     return h;
   },
+  elektr() {
+    if (!exRuxsat()) return bosBlok("⚡ Elektr energiya — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+    const d = elMalumot();
+    if (d === null) return bosBlok(`<i class="spin">⟳</i> Elektr sarfi yuklanmoqda…`);
+    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : d.xato ? "Ma'lumot olinmadi: " + esc(d.xato) : "Elektr sarfi hali yuklanmagan (botda: 📥 SBMS yuklash → ⚡ Elektr hisoblagichlar)");
+    const L = elQatorlar(d), oyBor = OYNOM.map((_, i) => L.some((r) => r.s[i])), oxir = Math.max(0, oyBor.lastIndexOf(true));
+    const m = oyBor[+F.elO - 1] ? +F.elO - 1 : oxir, TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.elT && !TM.includes(F.elT)) F.elT = "";
+    const A = L.filter((r) => !F.elT || r.tm === F.elT), sum = (B, i) => B.reduce((a, r) => a + (r.s[i] || 0), 0), kir = (B, i) => B.filter((r) => r.s[i] !== null).length;
+    const farq = (B) => { if (!m) return null; const Q = B.filter((r) => r.s[m] !== null && r.s[m - 1] !== null), b = sum(Q, m - 1); return b ? (sum(Q, m) - b) * 100 / b : null; };   // faqat ikkala oyda kiritilganlar
+    const fTeg = (f) => f === null ? "" : `<span style="color:${f > 0 ? "var(--red)" : "var(--green)"};font-weight:700">${f > 0 ? "▲ +" : "▼ −"}${vf(Math.abs(f).toFixed(1))}%</span>`, kv = (v) => fmt(Math.round(v));
+    const NM = OYNOM[m][0].toUpperCase() + OYNOM[m].slice(1), yoq = A.length - kir(A, m), T = A.map((r) => ({ r, B: elBelgi(r, m) })).filter((x) => x.B.length), jm = sum(A, m), ish = A.filter((r) => r.s[m]).length;
+    let h = `<div class="xs muted" style="margin:-4px 0 2px">baza stansiyalar elektr sarfi, kVt·soat${d.vaqt ? ` · fayl ${esc(d.vaqt)} da yuklangan` : ""} · botda har oy shu yillik fayl qayta yuklanadi · ⚡ elektrsiz vaqt — monitoring xabarlaridan${d.och && d.och.bosh ? ` (${esc(d.och.bosh.split("-").reverse().join("."))} dan)` : ""}</div>
+      <div class="glass card" style="padding:12px 16px"><div class="tblbar" style="margin:0">${(d.yillar || []).length > 1 ? `<select class="ctl" onchange="elYil(this.value)">${d.yillar.map((y) => `<option ${y === d.yil ? "selected" : ""}>${esc(y)}</option>`).join("")}</select>` : `<b>${esc(d.yil)}</b>`}
+        ${OYNOM.map((n, i) => `<button class="ctl" ${oyBor[i] ? "" : "disabled"} style="padding:7px 11px;${i === m ? "background:var(--acc);color:#fff;font-weight:800" : oyBor[i] ? "" : "opacity:.35"}" onclick="F.elO=${i + 1};chiz()">${n.slice(0, /^iy/.test(n) ? 4 : 3)}</button>`).join("")}</div></div>
+      <div class="g4">
+      ${kpi("⚡", `${NM}${F.elT ? ` · ${esc(F.elT)}` : ""}, kVt·soat`, kv(jm), `${farq(A) === null ? "" : `${fTeg(farq(A))} ${esc(OYNOM[m - 1])}ga nisbatan`}`)}
+      ${kpi("🗼", "Bitta stansiyaga o'rtacha", ish ? kv(jm / ish) : "—", `sarfi bor ${fmt(ish)} ta stansiya, kVt·soat`)}
+      ${kpi("❔", "Kiritilmagan", yoq, `${fmt(A.length)} ta stansiyadan`, { rang: yoq ? "var(--yellow)" : "var(--green)" })}
+      ${kpi("🔎", "Tekshirish kerak", T.filter((x) => x.B.some((b) => b[0] !== "yoq")).length, "shu oy va yil bo'yicha belgilar", { rang: "var(--red)" })}</div>
+      <div class="g3">${TM.map((t) => { const B = L.filter((r) => r.tm === t), k = kir(B, m); return `<div class="glass card" style="cursor:pointer;${F.elT === t ? "border:2px solid var(--green)" : ""}" data-t="${esc(t)}" onclick="F.elT=F.elT===this.dataset.t?'':this.dataset.t;chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div>${k ? fTeg(farq(B)) : ""}</div>
+        <div style="font-size:26px;font-weight:800;margin-top:6px">${k ? kv(sum(B, m)) : "—"}</div><div class="xs muted">${fmt(B.length)} ta stansiya${k < B.length ? ` · <b style="color:var(--yellow)">${fmt(B.length - k)} tasi kiritilmagan</b>` : ""}</div></div>`; }).join("")}</div>
+      <div class="glass card"><div class="ttl">📊 Oylar bo'yicha sarf${F.elT ? ` · ${esc(F.elT)}` : ""}</div><div class="xs muted">xira ustun — hamma stansiya kiritilmagan oy, jami to'liq emas · ustunni bosing — shu oy</div>${elGrafik(OYNOM.map((_, i) => sum(A, i)), OYNOM.map((_, i) => kir(A, i) < kir(A, oyBor.reduce((a, b, j) => kir(A, j) > kir(A, a) ? j : a, 0)) * .9), m)}</div>`;
+    const G = {}; T.forEach(({ r, B }) => B.forEach((b) => { (G[b[0]] = G[b[0]] || []).push([r, b]); }));
+    const GK = Object.keys(EL_B).filter((k) => G[k]);
+    h += `<div class="glass card"><div class="ttl">🔎 Tekshirish kerak — ${esc(OYNOM[m])}</div><div class="xs muted" style="margin-bottom:10px">odatdagi sarf — oldingi 6 oy, hamma stansiyadagi mavsumiy o'zgarish hisobga olingan · nomini bosing — stansiya tarixi</div>
+      ${GK.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px">${GK.map((k) => `<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><div class="between sm"><b>${EL_B[k][0]} ${EL_B[k][1]}</b><span class="tag ${EL_B[k][2]}">${fmt(G[k].length)}</span></div><div class="xs muted" style="margin:3px 0 8px">${EL_B[k][3]}</div>
+        <div style="max-height:220px;overflow:auto">${G[k].map(([r, b]) => `<div class="between sm" style="padding:4px 0;gap:10px"><b style="cursor:pointer;text-decoration:underline;text-underline-offset:3px" data-k="${esc(r.k)}" onclick="elTanla(this.dataset.k)">${esc(r.nom)}</b><span class="xs" style="text-align:right">${esc(elIzoh(r, b, m))}</span></div>`).join("")}</div></div>`).join("")}</div>` : `<div class="muted">Shubhali stansiya yo'q ✓</div>`}</div>`;
+    const X = L.find((r) => r.k === F.elS);
+    if (X) { const B = elBelgi(X, m); h += `<div class="glass card" id="elBS"><div class="between"><div><div class="ttl">🗼 ${esc(X.nom)}</div><div class="xs muted">${X.id ? `ID ${esc(X.id)} · ` : ""}📍 ${esc(X.tm)} · hisoblagich ${esc([X.rus, X.his].filter(Boolean).join(" "))}${X.ob ? ` · ${esc(X.ob)}` : ""}</div></div><button class="ctl" onclick="F.elS='';chiz()">✕</button></div>
+      ${B.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${B.map((b) => `<span class="tag ${EL_B[b[0]][2]}">${EL_B[b[0]][0]} ${EL_B[b[0]][1]}${elIzoh(X, b, m) ? ": " + esc(elIzoh(X, b, m)) : ""}</span>`).join("")}</div>` : ""}${elGrafik(X.s.map((v) => v || 0), X.s.map(() => false), m)}</div>`; }
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗼 Stansiyalar — ${esc(OYNOM[m])}</div><div class="xs muted">o'rtacha quvvat = sarf ÷ elektr bor bo'lgan soatlar · «—» — kiritilmagan yoki ma'lumot yo'q</div></div>${exBtn("elJ")}</div>
+      <div class="tblbar">${qidiruv("elJ", "Stansiya, ID yoki hisoblagich...")}${tanlov("elB", "Belgi: hammasi", GK.map((k) => [k, `${EL_B[k][0]} ${EL_B[k][1]}`]))}</div>
+      ${jadval("elJ", { nom: `elektr_${d.yil}_${OYNOM[m]}`, sort: { k: "v", d: -1 }, rows: () => A.map((r) => { const o = r.s[m - 1], v = r.s[m], sk = elSoat(d, r, m), jami = elOySoat(d, m); return { ...r, v, o: m ? o : null, f: m && v !== null && o ? (v - o) * 100 / o : null, och: sk, kw: v && jami - (sk || 0) > 0 ? v / (jami - (sk || 0)) : null, yil: r.s.reduce((a, x) => a + (x || 0), 0), B: elBelgi(r, m) }; }).filter((r) => !F.elB || r.B.some((b) => b[0] === F.elB)),
+        jami: (Q) => { const y = (k) => Q.reduce((a, r) => a + (r[k] || 0), 0); return { umum: 1, nom: `Umumiy · ${Q.length} ta`, id: "", tm: F.elT || "", his: "", v: y("v"), o: m ? y("o") : null, f: null, och: null, kw: null, yil: y("yil"), B: [] }; }, cols: [
+        { k: "nom", n: "Stansiya", f: (r) => r.umum ? `<b>${esc(r.nom)}</b>` : `<b style="cursor:pointer;text-decoration:underline;text-underline-offset:3px" data-k="${esc(r.k)}" onclick="elTanla(this.dataset.k)">${esc(r.nom)}</b>` }, { k: "id", n: "ID" }, { k: "tm", n: "Tuman" }, { k: "his", n: "Hisoblagich" },
+        { k: "v", n: `${NM}`, r: 1, s: (r) => r.v ?? -1, f: (r) => r.v === null ? "—" : `<b>${kv(r.v)}</b>`, x: (r) => r.v ?? "" }, ...(m ? [{ k: "o", n: "Oldingi oy", r: 1, s: (r) => r.o ?? -1, f: (r) => r.o === null ? "—" : kv(r.o), x: (r) => r.o ?? "" }, { k: "f", n: "Farq", r: 1, s: (r) => r.f ?? -1e9, f: (r) => r.f === null ? "" : `<span style="color:${r.f > 0 ? "var(--red)" : "var(--green)"}">${r.f > 0 ? "+" : "−"}${vf(Math.abs(r.f).toFixed(1))}%</span>`, x: (r) => r.f === null ? "" : Math.round(r.f * 10) / 10 }] : []),
+        { k: "och", n: "⚡ Elektrsiz, soat", r: 1, s: (r) => r.och ?? -1, f: (r) => r.umum ? "" : r.och === null ? "—" : vf(r.och.toFixed(1)), x: (r) => r.och === null ? "" : Math.round(r.och * 10) / 10 }, { k: "kw", n: "O'rtacha quvvat, kVt", r: 1, s: (r) => r.kw ?? -1, f: (r) => r.umum ? "" : r.kw === null ? "—" : vf(r.kw.toFixed(2)), x: (r) => r.kw === null ? "" : Math.round(r.kw * 100) / 100 },
+        { k: "yil", n: "Yil boshidan", r: 1, f: (r) => kv(r.yil), x: (r) => Math.round(r.yil) }, { k: "B", n: "Belgi", s: (r) => r.B.length, f: (r) => r.B.map((b) => `<span title="${esc(EL_B[b[0]][1] + " " + elIzoh(r, b, m))}">${EL_B[b[0]][0]}</span>`).join(" "), x: (r) => r.B.map((b) => EL_B[b[0]][1]).join(", ") }] })}</div>`;
+    const bor = new Set(L.map((r) => r.id)), Y = d.och ? Object.entries(d.och.bs).filter(([k, x]) => !bor.has(k) && (!F.elT || x[1] === F.elT)) : [];
+    if (Y.length) h += `<div class="glass card"><div class="ttl">🕳 Monitoringda bor, hisoblagichi faylda yo'q — ${fmt(Y.length)} ta</div><div class="xs muted" style="margin-bottom:10px">boshqa hisoblagichdan yoki ijara orqali ta'minlanmasa — elektri nazoratdan chetda</div><div class="row" style="flex-wrap:wrap;gap:6px">${Y.map(([, x]) => `<span class="tag tx">${esc(x[0])}</span>`).join("")}</div></div>`;
+    return h;
+  },
   nazorat() {
     if (!exRuxsat()) return bosBlok("🚶 Liniya nazorati faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = nzMalumot();
@@ -1719,6 +1761,51 @@ function oltMalumot() {
       OLT.d = r && r.ok ? r : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { OLT.d = { bor: false, xato: String(e) }; }
     OLT.yuk = false; if (BET === "olt" || BET === "aabolt") chiz(); })();
   return null;
+}
+// ---- ⚡ Elektr energiya (faqat admin): Apps Script elektrOqi_ — "_elektr" (bot yuklagan yillik fayl) + "_bs" dagi elektrsiz vaqt.
+// Qator: [ID, nomi, tuman, hisoblagich, rusumi, 12 oy ("" — kiritilmagan), belgilar JSON]. Belgilarni bot hisoblaydi (elektr_belgila).
+let EL = { d: null, t: 0, yuk: false, yil: "" };
+const EL_B = {   // belgi: [emoji, nomi, teg rangi, izoh]
+  osh: ["🔴", "Keskin oshgan", "tr", "begona ulanish, konditsioner yoki yangi uskuna"], yil: ["📈", "Oshib, shunday qolgan", "tr", "yil boshi → oxirgi 3 oy; uskuna qo'yilganmi?"], kam: ["🔵", "Keskin kam", "ty", "hisoblagich yoki yozuvda xato bo'lishi mumkin"],
+  yig: ["🧮", "Bir necha oy birga", "ty", "oldingi oy olinmagan, birdan yozilgan"], nol: ["⚠️", "Sarf 0", "ty", "stansiya ishlayotgan bo'lsa — hisoblagichni tekshirish"], yoq: ["❔", "Kiritilmagan", "tx", "shu oy sarfi yozilmagan"],
+  his: ["👥", "Hisoblagich raqami takror", "tr", "bitta raqam ikki stansiyada"], birxil: ["🟰", "Sarfi bir xil", "tr", "boshqa stansiyadan ko'chirilgan bo'lishi mumkin"], yaxlit: ["〽️", "Yaxlit raqamlar", "tx", "taxminan yozilgan bo'lishi mumkin"], sarfsiz: ["⬜", "Yil bo'yi sarfi yo'q", "tx", "ishga tushmagan yoki hisobga olinmayapti"] };
+function elMalumot() {
+  if (EL.d && (EL.yuk || Date.now() - EL.t < 300e3)) return EL.d;
+  if (EL.yuk) return EL.d;
+  EL.yuk = true; const yil = EL.yil;
+  (async () => { await 0; const eski = EL.d;
+    try { const r = DEMO ? elDemo() : await api({ action: "sayt_elektr", token: TOKEN, yil });
+      EL.d = r && r.ok ? r : eski && eski.bor ? eski : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { if (!eski) EL.d = { bor: false, xato: String(e) }; }
+    EL.t = Date.now(); EL.yuk = false; if (EL.yil !== yil) { EL.d = null; } if (BET === "elektr") chiz(); })();
+  return EL.d;
+}
+function elYil(y) { EL.yil = y; F.elO = 0; F.elS = ""; EL.d = null; chiz(); }
+function elQatorlar(d) {
+  return d.rows.map((x) => { let b = {}; try { b = JSON.parse(x[17] || "{}"); } catch (e) {} const id = String(x[0] || ""), o = d.och && d.och.bs[id];
+    return { k: `${x[3]}|${x[1]}`, id, nom: String(x[1]), tm: String(x[2] || "") || "Tuman yo'q", his: String(x[3]), rus: String(x[4] || ""), s: x.slice(5, 17).map((v) => v === "" ? null : Number(v)), b: { o: b.o || {}, y: b.y || [] }, ob: o ? o[0] : "" }; });
+}
+function elBelgi(r, m) { const q = r.b.o[m + 1]; return [...(q && EL_B[q[0]] ? [q] : []), ...r.b.y.filter((x) => EL_B[x[0]])]; }
+function elIzoh(r, b, m) { const kv = (v) => fmt(Math.round(v)); return b[0] === "osh" || b[0] === "kam" ? `${kv(r.s[m])} (odatda ~${kv(b[1])})` : b[0] === "yil" ? `${kv(b[1])} → ${kv(b[2])}` : b[0] === "yig" ? kv(r.s[m]) : b[0] === "his" || b[0] === "birxil" ? `= ${b[1]}` : ""; }
+function elOySoat(d, m) {   // oydagi soatlar; joriy oy — hozirgacha
+  const y = +d.yil, b = new Date(y, m, 1), t = new Date(y, m + 1, 1), h = bsVaqt(d.hozir) || new Date(); return Math.max(0, (Math.min(t, h) - b) / 36e5);
+}
+function elSoat(d, r, m) {   // elektrsiz soatlar; monitoring tarixi shu oyni to'liq qamramasa — null
+  const o = d.och && r.id && d.och.bs[r.id], b = d.och && d.och.bosh; if (!o || !b) return null;
+  return new Date(+d.yil, m, 1) < new Date(+b.slice(0, 4), b.slice(5, 7) - 1, +b.slice(8, 10)) ? null : (o[2][String(m + 1).padStart(2, "0")] || 0) / 3600;
+}
+function elTanla(k) { F.elS = k; chiz(); const e = $("elBS"); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); }
+function elGrafik(q, xira, m) {
+  const W = 760, H = 220, B = 26, T = 22, mx = Math.max(1, ...q), w = W / 12, y = (v) => T + (1 - v / mx) * (H - T - B);
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px;height:auto;max-height:300px;margin-top:8px">${q.map((v, i) => `<g ${v ? `style="cursor:pointer" onclick="F.elO=${i + 1};chiz()"` : ""}><rect x="${i * w}" y="0" width="${w}" height="${H}" fill="transparent"/>
+    ${v ? `<rect x="${i * w + 8}" y="${y(v).toFixed(1)}" width="${w - 16}" height="${(H - B - y(v)).toFixed(1)}" rx="5" fill="${i === m ? "#FFC94A" : "#2FA8FF"}" opacity="${xira[i] ? .4 : 1}"/><text x="${i * w + w / 2}" y="${(y(v) - 6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#E6F0FF">${fmt(Math.round(v))}</text>` : ""}
+    <text x="${i * w + w / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${i === m ? "#fff" : "#6E86AD"}" font-weight="${i === m ? 800 : 500}">${OYNOM[i].slice(0, /^iy/.test(OYNOM[i]) ? 4 : 3)}</text></g>`).join("")}</svg></div>`;
+}
+function elDemo() {
+  const T = ["Qiziltepa", "Navbahor", "Konimex"], rows = Array.from({ length: 36 }, (_, i) => { const a = 1000 + (i * 137) % 1800, s = [1, .95, 1.03, 1.02, 1.08, 1.1, 1.15, 1.12, .98, .95, .92].map((k, j) => (a * k * (i === 4 && j > 5 ? 1.9 : 1)).toFixed(1)), b = { o: {}, y: [] };
+    if (i % 3 === 0) { s[10] = ""; b.o[11] = ["yoq", 0]; } if (i === 7) { s[10] = String(a * 1.7); b.o[11] = ["osh", Math.round(a * .95)]; } if (i === 10) { s[10] = "0"; b.o[11] = ["nol", 0]; } if (i === 4) b.y.push(["yil", a, Math.round(a * 1.8)]); if (i === 13 || i === 14) b.y.push(["his", "Stansiya " + (i === 13 ? 15 : 14)]);
+    return [String(1001 + i), "Stansiya " + (i + 1), T[i % 3], i === 14 ? "100000000013" : "1000000000" + String(i).padStart(2, "0"), "", ...s, "", JSON.stringify(b)]; });
+  const bs = {}; rows.forEach((r, i) => (bs[r[0]] = [`NVXX_${r[0]}_Namuna`, r[2], { "10": 3600 * (i % 9), "11": 3600 * (i % 14) }])); bs["1099"] = ["NVXX_1099_Namuna", T[0], {}];
+  return { ok: true, bor: true, yil: "2026", yillar: ["2026"], vaqt: "27.11.2026 09:10", hozir: "2026-11-27 19:42:00", rows, och: { bosh: "2026-04-28", bs } };
 }
 // ---- 📡 AAB · OLT kesimida (faqat admin): Apps Script aabOlt_ — «AB» dagi OLT ustuni + oxirgi tekshirish fayli holatlari; 2 daqiqada yangilanadi
 let AO = { d: null, t: 0, yuk: false }, AOL = { olt: null, rows: null };
