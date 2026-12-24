@@ -1128,7 +1128,7 @@ function chizOch() {
   const o = D.och, { k: K, o: O, y: Y } = sq(), OYN = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"][O - 1];
   if (!o || !o.bor) {
     stage.innerHTML = tepa("O'chadiganlar", `${oyIzoh()} · 30 kunlik to'lov muddati`) + `<section class="blok" style="flex:1;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0;text-align:center;padding:100px">
-      <div>${oyIzoh()} uchun o'chadiganlar ro'yxati yuklanmagan.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → ⏳ O'chadiganlar ro'yxati</span></div></section>`;
+      <div>${oyIzoh()} uchun o'chadiganlar ro'yxati yuklanmagan.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 Fayl yuklash → 📵 Nofaol ma'lumotlari → ⏳ O'chadiganlar ro'yxati</span></div></section>`;
     return jonlantir();
   }
   const kunlar = o.kunlar || [], tan = OCHK || K, q = kunlar[tan - 1] || { n: 0, t: 0, c: 0 }, bugunmi = tan === K;
@@ -1178,7 +1178,7 @@ function chizNf() {
   const H = nfHolat(), { tarix, T, B, reja, a } = H, tm = nfTumanlar(T, B);
   if (!T && !B) {
     stage.innerHTML = tepa("Nofaol · bog'lama AAB", `${oyIzoh()} · AAB`) + `<section class="blok" style="flex:1;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;font-size:40px;color:#C5D6F0;text-align:center;padding:100px">
-      <div>${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → tekshirish fayli</span>`}</div></section>`;
+      <div>${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 Fayl yuklash → 📵 Nofaol ma'lumotlari → tekshirish fayli</span>`}</div></section>`;
     return jonlantir();
   }
   const f = reja ? pct(a, reja) : 0, maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));

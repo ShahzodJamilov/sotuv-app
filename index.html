@@ -720,7 +720,7 @@ function nfOtmishIzoh() {
   return D.otmish ? `<div class="xs muted" style="margin-top:8px">📅 ${esc(D.sana)} holati: soni oxirgi tekshiruv bo'yicha, abonentlar statusi — bugungi holat.</div>` : "";
 }
 function nfYoq() {
-  return sarlavha() + `<section class="card fade"><div class="ttl">📵 Nofaol abonentlar</div><p class="small muted" style="margin:8px 0 0">${esc(D.oy)} uchun nofaol ro'yxat hali yuklanmagan (botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari).</p></section>`;
+  return sarlavha() + `<section class="card fade"><div class="ttl">📵 Nofaol abonentlar</div><p class="small muted" style="margin:8px 0 0">${esc(D.oy)} uchun nofaol ro'yxat hali yuklanmagan (botda: 📥 Fayl yuklash → 📵 Nofaol ma'lumotlari).</p></section>`;
 }
 function nfHero(J, reja) {
   const asos = reja || J.n, f = pct(J.a, asos);
@@ -736,7 +736,7 @@ function nfHero(J, reja) {
 }
 function nfABHero() {
   const A = nfAB(), reja = D.nf.reja;
-  if (!A) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan — bog'lama AAB «AB» varag'idan tekshiruvdan keyin chiqadi (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
+  if (!A) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan — bog'lama AAB «AB» varag'idan tekshiruvdan keyin chiqadi (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
   const f = pct(A.a, reja || A.j);
   return `<section class="card fade row hero nfh" style="gap:16px">
     <div style="position:relative;width:116px;height:116px;flex-shrink:0">${halqa(f, 116, 12, "#fff", "rgba(255,255,255,.2)")}
@@ -750,7 +750,7 @@ function nfABHero() {
 }
 function nfOzgarish() {
   const T = nfOxirgi();
-  if (!T) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
+  if (!T) return `<section class="card fade small muted">Hali tekshirish fayli yuklanmagan (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli).</section>`;
   const tm = nfABTumanlar();
   return `<section class="card fade"><div class="between"><div class="ttl">Kunlik +/−</div><span class="tag t-bl">${esc(nfDavr(T))} · ${esc(T.v || "")}</span></div>
     <div class="grid3" style="margin-top:10px">
@@ -899,7 +899,7 @@ async function ochKunTanla(d) {
 }
 function sahifaNfOch() {
   let h = sarlavha();
-  if (!ochBor()) return h + `<section class="card fade small muted">${D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : `${esc(D.oy)} uchun o'chadiganlar ro'yxati yuklanmagan — botda: 📥 SBMS yuklash → 📵 Nofaol ma'lumotlari → ⏳ O'chadiganlar ro'yxati.`}</section>`;
+  if (!ochBor()) return h + `<section class="card fade small muted">${D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : `${esc(D.oy)} uchun o'chadiganlar ro'yxati yuklanmagan — botda: 📥 Fayl yuklash → 📵 Nofaol ma'lumotlari → ⏳ O'chadiganlar ro'yxati.`}</section>`;
   const o = D.och, { k: K, o: O, y: Y } = sanaQism(), b = o.bugun || {}, tmB = b.tumanlar || {};
   if (!OCH.kun) { OCH.kun = K; OCH.rows = o.rows || []; }
   const tc = (o.t || 0) + (o.c || 0);

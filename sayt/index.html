@@ -764,7 +764,7 @@ const SAH = {
         <div class="num" style="font-size:54px;line-height:1.05;margin:8px 0 4px">${fmt(NT.a)} <span style="font-size:24px;opacity:.75">/ ${fmt(nreja || NT.j)}</span></div>
         <div class="sm" style="opacity:.92">${nreja ? (NT.a < nreja ? `Qolgan <b>${fmt(nreja - NT.a)}</b>` : "<b>Reja bajarildi! 🎉</b>") : `AB'da ${fmt(NT.j)} abonent`} · <span style="opacity:.85">🕒 ${esc(String(NT.s).slice(0, 5))} ${esc(NT.v || "")}</span></div></div>${halqa(pct(NT.a, nreja || NT.j), 116, 12)}</div>
       ${nPr}${heroTm(aabPoyga())}</div>`
-      : bosBlok("Nofaol: hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)")}
+      : bosBlok("Nofaol: hali tekshirish fayli yuklanmagan (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli)")}
       <div class="glass card todoK"><div class="between"><div class="ttl">✅ Bugun nima qilish kerak</div></div><div class="todos" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${bugunKerak(U, R)}</div></div>`;
     // --- pastki qator: ⚡ bugungi sotuv · 📵 bugungi AAB o'sishi
     const BS = (D.adm && D.adm.bugungi) || [], top = {}; BS.forEach((x) => { if (x.op) top[x.op] = (top[x.op] || 0) + 1; });
@@ -1046,7 +1046,7 @@ const SAH = {
       h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">📈 AAB — kunlik dinamika</div><div class="xs muted">chiziq — har kuni oxirgi tekshiruvdagi AAB · pastda — o'sha kuni AAB'ga kirgan va chiqqanlar</div></div>
         <div class="row xs" style="gap:14px"><span style="color:#A78BFA">━ AAB</span>${reja ? `<span style="color:#FF6B7A">┅ reja</span>` : ""}<span style="color:#3EE08F">■ kirdi</span><span style="color:#FF6B7A">■ chiqdi</span></div></div>
         ${t.length ? aabDinamika(t, reja) : `<div class="bos" style="min-height:160px">Bu oyda hali tekshiruv yo'q</div>`}</div>`;
-    } else h += bosBlok("Hali tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)");
+    } else h += bosBlok("Hali tekshirish fayli yuklanmagan (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli)");
     const rows = nfQatorlar();
     if (rows === null) h += `<div class="glass card bos" style="min-height:90px"><span><i class="spin">⟳</i> Xodimlarga berilgan ro'yxat yuklanmoqda…</span></div>`;
     else if (rows.length) { const g = {}; rows.forEach((r) => { const k = r.tuman || "Boshqa", o = g[k] || (g[k] = { nom: k, n: 0, a: 0 }); o.n++; if (r.aab) o.a++; });
@@ -1088,7 +1088,7 @@ const SAH = {
         { k: "status", n: "Holat", f: (r) => r.aab ? `<span class="tag tg">✅ AAB${r.aabSana ? " · " + esc(String(r.aabSana).slice(0, 5)) : ""}</span>` : `<span class="tag ty">${esc(r.status || "—")}</span>`, x: (r) => r.aab ? "AAB " + (r.aabSana || "") : r.status } ] })}</div>`;
   },
   och() {
-    const o0 = D.och; if (!o0 || !o0.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : "Bu oy uchun o'chadiganlar ro'yxati yuklanmagan (botda: 📥 SBMS yuklash → 📵 → O'chadiganlar)");
+    const o0 = D.och; if (!o0 || !o0.bor) return bosBlok(D.otmish ? "O'tgan sana tanlangan — o'chadiganlar faqat bugungi holatda ko'rinadi." : "Bu oy uchun o'chadiganlar ro'yxati yuklanmagan (botda: 📥 Fayl yuklash → 📵 → O'chadiganlar)");
     const { k: K } = sanaQ(); if (!OCH.kun) { OCH.kun = K; OCH.rows = o0.rows || null; if (!OCH.rows) { OCH.yuk = true; setTimeout(() => ochKun(K, true)); } }
     const tk = OCH.kun, bug = tk === K, b = o0.bugun || {}, oy = OYNOM[sanaQ().o - 1];
     const tm = bug ? b.tumanlar || {} : {}, adm = exRuxsat();
@@ -1146,7 +1146,7 @@ const SAH = {
   debitor() {
     const Q = debQ();
     if (Q === null) return bosBlok(`<i class="spin">⟳</i> Debitor ma'lumoti yuklanmoqda…`);
-    if (!Q.rows.length) return bosBlok("Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 SBMS yuklash → 💰 Debitor fayli)");
+    if (!Q.rows.length) return bosBlok("Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 Fayl yuklash → 💰 Debitor fayli)");
     const { rows: L, yuk: Y, A, tm, J } = Q, O = Y[Y.length - 1];
     const seg = (x) => L.filter((r) => r.seg === x).length;
     let h = `<div class="g4">
@@ -1193,7 +1193,7 @@ const SAH = {
   texnik() {
     const L = txQatorlar();
     if (L === null) return bosBlok(`<i class="spin">⟳</i> Texnik ishlar yuklanmoqda…`);
-    if (!L.length) return bosBlok("Bu oy uchun texnik ishlar hali yuklanmagan (botda: 📥 SBMS yuklash → 🔧 Texnik ishlar fayli)");
+    if (!L.length) return bosBlok("Bu oy uchun texnik ishlar hali yuklanmagan (botda: 📥 Fayl yuklash → 🔧 Texnik ishlar fayli)");
     const { k: K } = sanaQ(), n = oyKunlari(), U = L.filter((r) => r.tur === "u"), N = L.filter((r) => r.tur === "n");
     const bug = (A) => A.filter((r) => r.kun === K).length, ort = (A) => { const v = A.map((r) => r.soat).filter((x) => x >= 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
     const kech = L.filter((r) => r.kech).length, tak = N.filter((r) => r.takror).length, kun = (A) => { const a = Array(n).fill(0); A.forEach((r) => { if (r.kun >= 1 && r.kun <= n) a[r.kun - 1]++; }); return a.slice(0, K); };
@@ -1335,7 +1335,7 @@ const SAH = {
   olt() {
     const d = oltMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> OLT bandligi yuklanmoqda…`);
-    if (!d.bor) return bosBlok(d.xato && /action|noma.lum|unknown/i.test(d.xato) ? "OLT bandligi uchun Apps Script hali yangilanmagan" : "OLT bandligi hali yuklanmagan (botda: 📥 SBMS yuklash → 📡 OLT bandligi — «2.3.1.6 Оборудование сетей ШПД» hisoboti)");
+    if (!d.bor) return bosBlok(d.xato && /action|noma.lum|unknown/i.test(d.xato) ? "OLT bandligi uchun Apps Script hali yangilanmagan" : "OLT bandligi hali yuklanmagan (botda: 📥 Fayl yuklash → 📡 OLT bandligi — «2.3.1.6 Оборудование сетей ШПД» hisoboti)");
     const L = (d.rows || []).map((x) => { const p = +x[7] || 0, bo = +x[9] || 0, r = { tm: String(x[0]), olt: String(x[1]), spl: String(x[2]), turi: String(x[3]), ahp: String(x[4] || "—"), manzil: String(x[5] || ""), joy: String(x[6] || ""), p, bo, b: Math.max(0, p - bo), bron: +x[10] || 0 }; r.h = oltHolat(r); r.f = p ? r.b * 100 / p : 0; return r; });
     const O = d.oldingi, HO = { r: ["🔴", "To'lgan", "var(--red)", "tr"], y: ["🟡", "80% dan yuqori", "var(--yellow)", "ty"], g: ["🟢", "Bo'sh joy bor", "var(--green)", "tg"], x: ["·", "—", "var(--dim)", "tx"] };
     const yig = (A) => A.reduce((a, r) => { a.p += r.p; a.b += r.b; a.bo += r.bo; a.n++; a[r.h]++; return a; }, { p: 0, b: 0, bo: 0, n: 0, r: 0, y: 0, g: 0, x: 0 });
@@ -1504,7 +1504,7 @@ const SAH = {
     if (!exRuxsat()) return bosBlok("⚡ Elektr energiya — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = elMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> Elektr sarfi yuklanmoqda…`);
-    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : d.xato ? "Ma'lumot olinmadi: " + esc(d.xato) : "Elektr sarfi hali yuklanmagan (botda: 📥 SBMS yuklash → ⚡ Elektr hisoblagichlar — elektr tarmoqlari hisobi)");
+    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : d.xato ? "Ma'lumot olinmadi: " + esc(d.xato) : "Elektr sarfi hali yuklanmagan (botda: 📥 Fayl yuklash → ⚡ Elektr hisoblagichlar — elektr tarmoqlari hisobi)");
     const L = elQatorlar(d), oyBor = OYNOM.map((_, i) => L.some((r) => r.s[i])), oxir = Math.max(0, oyBor.lastIndexOf(true));
     const m = oyBor[+F.elO - 1] ? +F.elO - 1 : oxir, TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.elT && !TM.includes(F.elT)) F.elT = "";
     const A = L.filter((r) => !F.elT || r.tm === F.elT), sum = (B, i) => B.reduce((a, r) => a + (r.s[i] || 0), 0), kir = (B, i) => B.filter((r) => r.s[i] !== null).length;
@@ -2772,7 +2772,7 @@ function hsDeck(HS) {
   // 4. Nofaol / AAB
   bolim("Nofaol va AAB");
   { const s = yangi("📵 Nofaol / AAB — o'sish va o'chishlar");
-    if (!N) bos(s, "Nofaol: tekshirish fayli yuklanmagan (botda: 📥 SBMS yuklash → 📵 → 🔍 Tekshirish fayli)");
+    if (!N) bos(s, "Nofaol: tekshirish fayli yuklanmagan (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli)");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Bog'lama AAB", v: fmt(N.a), of: "/ " + fmt(N.reja || N.j), f: N.f, bar: R.nof, sub: N.kuniga ? `kuniga +${fmt(N.kuniga)} kerak` : N.reja ? "reja bajarildi" : `AB'da ${fmt(N.j)}` });
       kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "Oy boshidan sof o'sish", v: hsI(N.sof), vc: N.sof >= 0 ? R.green : R.red, sub: `kirdi +${fmt(N.k)} · chiqdi −${fmt(N.c)}${N.bugun !== null ? ` · bugun ${hsI(N.bugun)}` : ""}` });
       kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🗑 O'chib ketganlar", v: fmt(N.och), vc: R.red, sub: `AB'ga nisbatan ${hsF(pct(N.och, N.j))}${N.ochBug ? ` · ${HS.bug} +${fmt(N.ochBug)}` : ""}` });
@@ -2792,7 +2792,7 @@ function hsDeck(HS) {
   // 5. Debitor
   bolim("Debitor");
   { const s = yangi("💰 Debitor — muddati o'tgan qarz undirilishi");
-    if (!B) bos(s, "Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 SBMS yuklash → 💰 Debitor fayli)");
+    if (!B) bos(s, "Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 Fayl yuklash → 💰 Debitor fayli)");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Reja (oy boshidagi qarz)", v: hsMln(B.reja), of: "mln so'm", sub: `30 kundan oshgan · ${fmt(B.asosN)} qarzdor` });
       kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "Undirildi", v: hsMln(B.und), vc: R.green, of: "mln", f: B.f, bar: R.yel, sub: `${hsF(B.f)}${B.yangi ? ` · yangi qarz +${hsMln(B.yangi)} mln` : ""}` });
       kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "Hozirgi muddati o'tgan", v: hsMln(B.ot), vc: R.red, of: "mln", sub: `${fmt(B.n)} qarzdor · umumiy qarz ${hsMln(B.jami)} mln` });
@@ -2810,7 +2810,7 @@ function hsDeck(HS) {
   // 6. Texnik ishlar
   bolim("Texnik");
   { const s = yangi("🔧 Texnik ishlar — ulanish va nosozliklar");
-    if (!X) bos(s, "Bu oy texnik ishlar yuklanmagan (botda: 📥 SBMS yuklash → 🔧)");
+    if (!X) bos(s, "Bu oy texnik ishlar yuklanmagan (botda: 📥 Fayl yuklash → 🔧)");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "🔌 Ulanishlar", v: fmt(X.u), sub: `${HS.bug} +${fmt(X.bu)}` });
       kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "🛠 Nosozliklar", v: fmt(X.n), sub: `${HS.bug} +${fmt(X.bn)} · kech jami ${fmt(X.kech)}` });
       kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🔁 Takroriy murojaat", v: fmt(X.tak), vc: X.tak ? R.red : R.green, sub: `nosozlikning ${hsF(X.takF)}` });
