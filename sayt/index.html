@@ -216,6 +216,8 @@ body.tv .tvchiq{display:flex}
 @media (max-width:800px){.g3h .todos{grid-template-columns:1fr}}
 @media (max-width:1200px){.g3h{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.g3,.g11{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.g2[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:560px){.row>.ochk{padding:12px 8px;border-radius:14px}.ochk b{font-size:26px}.ochk span{font-size:11px;white-space:nowrap;letter-spacing:-.2px}.ochk i{font-size:11px}.kal,.kal.katta{gap:5px}.kal.katta button{min-height:62px;padding:7px 1px;border-radius:11px;min-width:0}.kal.katta button>div:nth-child(2){font-size:14px!important}.kal.katta button>.sm{font-size:11px}.kal:not(.katta) button>div,.kal:not(.katta) button>span{font-size:11px!important}}
 </style>
 </head>
 <body>
@@ -1088,7 +1090,7 @@ const SAH = {
         <div class="trk" style="margin-top:8px;height:10px"><i style="width:${Math.min(100, saq)}%;background:var(--green)"></i></div>
         ${o.x ? `<div class="xs dim" style="margin-top:8px">tekshiruv faylida topilmadi: ${fmt(o.x)}</div>` : ""}
         <div class="xs dim" style="margin-top:6px">o'chib, keyin ham to'lamaganlar: <b style="color:var(--red)">${fmt((o.c || 0) - (o.q || 0))}</b>${adm ? "" : " · Excel faqat admin (login-parol) uchun"}</div></div></div>
-      <div class="glass card"><div class="between"><div class="ttl">🗓 Kunlar bo'yicha${butun}</div><span class="xs muted">raqam — o'chishi kerak · % — saqlab qolingan (keyin qaytganlar bilan)</span></div><div style="height:10px"></div>
+      <div class="glass card"><div class="between"><div class="ttl">🗓 Kunlar bo'yicha${butun}</div><span class="xs muted" style="min-width:0">raqam — o'chishi kerak · % — saqlab qolingan (keyin qaytganlar bilan)</span></div><div style="height:10px"></div>
         ${kalendar(o.kunlar || [], (x, d) => `<div style="font-weight:900;font-size:22px;line-height:1.1">${x.n || "·"}</div><div class="sm" style="font-weight:700;color:${x.t + x.c ? (pct(x.t + (x.q || 0), x.t + x.c) >= 70 ? "var(--green)" : "var(--yellow)") : "var(--dim)"}">${d <= K && x.t + x.c ? Math.round(pct(x.t + (x.q || 0), x.t + x.c)) + "%" : "&nbsp;"}</div>`, OCH.kun, "ochKun", false).replace('class="kal"', 'class="kal katta"')}</div></div>`;
     h += `<div class="glass card"><div class="between" style="margin-bottom:10px"><div class="ttl">${bug ? "Bugun o'chadiganlar ro'yxati" : `${tk}-${oy} o'chadiganlar ro'yxati`}${T ? ` · ${esc(T)}` : ""}</div>${exBtn("och")}</div>
       ${OCH.yuk ? `<div class="bos">Yuklanmoqda…</div>` : `<div class="tblbar">${qidiruv("och", "Login, abonent yoki telefon...")}${tanlov("ocH", "Natija: hammasi", [["to'ladi", "✓ To'ladi"], ["o'chdi", "✕ O'chdi"], ["qaytdi", "↩ Qaytdi"], ["kutilmoqda", "⏳ Kutilmoqda"], ["vaqti o'tdi", "⏱ Vaqti o'tdi"]])}</div>
