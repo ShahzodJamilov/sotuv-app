@@ -407,8 +407,8 @@ async function chiqish() {
 }
 
 // Sessiya muddati: eng uzoq vaqtni server tekshiradi (Apps Script: admin 12 soat, xodim 24 soat).
-// Bu yerda — harakatsizlik: admin 30 daqiqa hech narsa bosmasa, chiqariladi. Avto-yangilanish harakat emas; TV rejimida sanalmaydi.
-const HAR = { DAQ: 30, OGOH: 60, faol: Date.now(), yozildi: 0 };
+// Bu yerda — harakatsizlik (admin): DAQ daqiqa hech narsa bosmasa, chiqariladi; 0 — chegara yo'q (hozir shunday, 25.12.2026). TV rejimida sanalmaydi.
+const HAR = { DAQ: 0, OGOH: 60, faol: Date.now(), yozildi: 0 };
 const harAdmin = () => !DEMO && !!TOKEN && (ls.ol("sayt_adm") === "1" || !!(D && D.men && D.men.admin));
 const harOxirgi = () => Math.max(HAR.faol, Number(ls.ol("sayt_faol")) || 0);   // boshqa ochiq oynadagi harakat ham hisob
 function harFaol(majbur) {
@@ -429,7 +429,7 @@ function harDavom() { harFaol(true); harYop(); }
 function harTekshir() {   // true — sessiya yopildi
   if (!harAdmin()) { harYop(); return false; }
   if (ls.ol("sayt_adm") !== "1") harBoshla(true);   // yangilanishdan oldin ochilgan admin sessiyasi
-  if (TV.on) { harFaol(); harYop(); return false; }
+  if (!HAR.DAQ || TV.on) { harFaol(); harYop(); return false; }
   const q = Math.ceil((harOxirgi() + HAR.DAQ * 60e3 - Date.now()) / 1000);
   if (q <= 0) { harChiqar(); return true; }
   if (q > HAR.OGOH) { harYop(); return false; }
