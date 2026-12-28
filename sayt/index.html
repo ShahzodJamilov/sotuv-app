@@ -214,6 +214,8 @@ body.tv .tvchiq{display:flex}
 @media (min-width:1501px){.g3h>.todoK{grid-column:3;grid-row:1/span 2;display:flex;flex-direction:column}.g3h>.todoK .todos{flex:1}.g3h>.todoK .todo{flex:1 1 auto;padding:10px 14px}.g3h>.todoK .todo .tdm b{font-size:15px}.g3h>.todoK .tchips{margin-top:auto;padding-top:6px}}
 @media (max-width:1500px){.g3h{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3h>.todoK{grid-column:1/-1}.g3h .todos{display:grid!important;grid-template-columns:1fr 1fr}}
 @media (max-width:800px){.g3h .todos{grid-template-columns:1fr}}
+.nzshb{border:0;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.nzshb:hover{filter:brightness(1.3)}
+.nzsh{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.05)}.nzsh .ng{margin-top:8px;padding-left:10px;border-left:3px solid var(--yellow);font-size:13px;line-height:1.5}
 .txq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.txq.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .txq>.card{cursor:pointer;min-height:176px;padding:13px 18px;display:flex;flex-direction:column;min-width:0}.txq>.card:hover{background-color:rgba(255,255,255,.07)}
 .txq .son{font-size:32px;font-weight:900;line-height:1.1;margin-top:3px}.txq .son small{font-size:14px;font-weight:700;opacity:.75}
@@ -1581,7 +1583,7 @@ const SAH = {
         { rang: jim.length ? "var(--red)" : "var(--green)" })}
       ${kpi("📸", "Bugungi hisobotlar", BR.filter((r) => r.ism).length, `rasm ${fmt(BR.reduce((a, r) => a + r.rasm, 0))} · lokatsiya ${fmt(BR.filter((r) => r.geo).length)}${BR.some((r) => r.video) ? ` · video ${fmt(BR.reduce((a, r) => a + r.video, 0))}` : ""}`)}
       ${kpi("📅", "Oy bo'yicha me'yor", oyF.j ? `${vf(pct(oyF.ok, oyF.j))}%` : "—", `${fmt(oyF.ok)} / ${fmt(oyF.j)} soat · 1–${K} ${esc(OYNOM[O - 1])}`, { spark: spark(oyF.kun.filter((x) => x !== null), "#3EE08F"), kichik: 1 })}
-      ${kpi("⚠️", "Shubhali hisobotlar", shub.length, "shu oy · forward, boshqa kunning rasmi, tumandan uzoq", { rang: shub.length ? "var(--yellow)" : "", bos: "F.nzS='1';F.nzD='';chizJadvallar()", kichik: 1 })}</div>`;
+      ${kpi("⚠️", "Shubhali hisobotlar", shub.length, shub.length ? "shu oy · bosing — kim, qachon va nega" : "shu oy · forward, eski rasm, uzoq joy yo'q ✓", { rang: shub.length ? "var(--yellow)" : "", bos: shub.length ? "nzShOch()" : "", kichik: 1 })}</div>`;
     // soatlar jadvali
     const kat = (n, s) => { const st = X.holat(n.ism, K, s), A = X.soatda(n.ism, K, s), t = X.tugadi(K, s), b = X.boshlandi(K, s);
       const [bg, ch] = st === "ok" ? ["rgba(62,224,143,.22)", "var(--green)"] : st === "qisman" ? ["rgba(255,201,74,.2)", "var(--yellow)"] : t ? ["rgba(255,107,122,.16)", "var(--red)"] : ["rgba(255,255,255,.05)", "var(--dim)"];
@@ -1619,7 +1621,7 @@ const SAH = {
         { k: "ism", n: "Nazoratchi", f: (o) => `<b>${esc(o.ism)}</b>` }, { k: "tm", n: "Tuman" }, { k: "kun", n: "Ish kuni", r: 1 },
         { k: "p", n: "Me'yor", r: 1, f: (o) => `<b style="color:${o.p >= 90 ? "var(--green)" : o.p >= 60 ? "var(--yellow)" : "var(--red)"}">${vf(o.p)}%</b>`, x: (o) => o.p },
         { k: "ok", n: "✅ Soat", r: 1, f: (o) => `${fmt(o.ok)} <span class="xs muted">/ ${fmt(o.j)}</span>`, x: (o) => o.ok }, { k: "qi", n: "🟡", r: 1 }, { k: "yo", n: "🔴", r: 1, f: (o) => o.yo ? `<b style="color:var(--red)">${fmt(o.yo)}</b>` : "0", x: (o) => o.yo },
-        { k: "n", n: "Hisobot", r: 1 }, { k: "rasm", n: "Rasm", r: 1 }, { k: "geo", n: "Lokatsiya", r: 1 }, { k: "sh", n: "⚠️ Shubhali", r: 1, f: (o) => o.sh ? `<b style="color:var(--yellow)">${fmt(o.sh)}</b>` : "·", x: (o) => o.sh }] })}</div>`;
+        { k: "n", n: "Hisobot", r: 1 }, { k: "rasm", n: "Rasm", r: 1 }, { k: "geo", n: "Lokatsiya", r: 1 }, { k: "sh", n: "⚠️ Shubhali", r: 1, f: (o) => o.sh ? `<button class="tag ty nzshb" title="Bosing — nega shubhali" data-ism="${esc(o.ism)}" onclick="nzShOch(this.dataset.ism)">${fmt(o.sh)} ›</button>` : "·", x: (o) => o.sh }] })}</div>`;
     // barcha hisobotlar
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📋 Hisobotlar</div>${exBtn("nzH")}</div>
       <div class="tblbar">${qidiruv("nzH", "Nazoratchi yoki izoh...")}${tanlov("nzD", `Davr: faqat ${esc(D.sana)}`, [["oy", `${esc(OYNOM[O - 1])} 1–${K}`]])}${tanlov("nzS", "Hammasi", [["1", "⚠️ Faqat shubhalilar"], ["g", "📍 Lokatsiyasiz"]])}</div>
@@ -1628,7 +1630,7 @@ const SAH = {
         { k: "rasm", n: "Rasm", r: 1, f: (r) => r.rasm ? fmt(r.rasm) : r.video ? `🎥 ${r.video}` : `<span class="dim">0</span>`, x: (r) => r.rasm },
         { k: "geo", n: "Lokatsiya", f: (r) => r.geo ? `<a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener" style="color:#8DCBFF">📍 ${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}</a>` : `<span class="dim">—</span>`, x: (r) => r.geo ? `${r.lat}, ${r.lon}` : "" },
         { k: "izoh", n: "Izoh", f: (r) => `<span class="muted">${esc(r.izoh.slice(0, 120) || "—")}</span>` },
-        { k: "shub", n: "Belgilar", f: (r) => r.shub.map((s) => `<span class="tag ty" title="${esc(s[1])}">${s[0]}</span>`).join(" ") || "·", x: (r) => r.shub.map((s) => s[1]).join("; ") }] })}</div>`;
+        { k: "shub", n: "Belgilar", f: (r) => r.shub.length ? `<button class="tag ty nzshb" title="Bosing — nega shubhali" data-k="${esc(r.k)}" onclick="nzShOch('',this.dataset.k)">${r.shub.map((s) => s[0]).join(" · ")} ›</button>` : "·", x: (r) => r.shub.map((s) => s[1]).join("; ") }] })}</div>`;
     // aniqlanmagan yozuvchilar
     const NB = {}; X.R.filter((r) => !r.ism && (r.rasm || r.geo)).forEach((r) => { const q = NB[r.id] || (NB[r.id] = { nom: r.prof, n: 0 }); q.n++; });
     const NBL = Object.entries(NB);
@@ -2083,6 +2085,37 @@ function nzHisob(d) {
     rang: (ism) => ranglar[ism] || "#fff",
   };
   return X;
+}
+// ⚠️ Shubhali hisobotlar oynasi: ism — bitta nazoratchi, k — bitta hisobot, ikkalasi bo'sh — shu oyning hammasi (tuman filtri bilan)
+let NZS = { ism: "", k: "", tur: "" };
+const NZS_TUR = { fwd: "↪ Forward", tk: "♻ Eski rasm", uzoq: "🧭 Tumandan uzoq" };
+const nzShTur = (q) => q[0].startsWith("↪") ? "fwd" : q[0].startsWith("♻") ? "tk" : "uzoq";
+function nzShOch(ism, k) { NZS = { ism: ism || "", k: k || "", tur: "" }; nzShYop(); const o = document.createElement("div"); o.id = "nzSh";
+  o.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(0,10,30,.65);display:flex;align-items:center;justify-content:center;padding:16px";
+  o.onclick = (e) => { if (e.target === o) nzShYop(); }; document.body.appendChild(o); nzShChiz(); }
+function nzShYop() { const e = $("nzSh"); if (e) e.remove(); }
+addEventListener("keydown", (e) => { if (e.key === "Escape") nzShYop(); });
+function nzShSabab(X, r, q) {   // belgi nimani anglatadi va shu hisobotda aniq nima topilgan
+  const t = nzShTur(q);
+  if (t === "fwd") return `<b>↪ Forward qilingan xabar</b><br>Hisobot guruhga to'g'ridan-to'g'ri yuborilmagan, boshqa xabardan uzatilgan. Asli qachon va qayerda olingani noma'lum.`;
+  if (t === "tk") { const m = r.tk.match(/^(\d{2})\.(\d{2})\s+(\d{1,2}:\d{2})/), A = m ? X.R.filter((x) => x !== r && x.rasm && x.vs.slice(5, 16) === `${m[2]}-${m[1]} ${m[3].padStart(5, "0")}`) : [],
+      a = A.find((x) => (x.prof && r.tk.includes(x.prof)) || (x.ism && r.tk.includes(x.ism))) || (A.length === 1 ? A[0] : null), bosh = a && a.ism && a.ism !== r.ism;
+    return `<b>♻ Rasm oldin ham yuborilgan</b><br>Shu rasm (yoki unga juda o'xshashi) avval yuborilgan: <b>${esc(a ? `${m[1]}.${m[2]} ${m[3]} · ${a.ism || a.prof}` : r.tk)}</b>.${bosh ? ` <b style="color:var(--red)">Boshqa nazoratchining rasmi.</b>` : ""}${a && a.izoh ? `<br><span class="muted">O'shandagi izoh: ${esc(a.izoh.slice(0, 160))}</span>` : ""}`; }
+  const c = NZ_MARKAZ[r.tm];
+  return `<b>${q[0]} — tumandan uzoq</b><br>${esc(q[1])}. Chegara — ${NZ_UZOQ} km.${c ? ` <a href="https://www.google.com/maps/dir/${c[0]},${c[1]}/${r.lat},${r.lon}" target="_blank" rel="noopener" style="color:#8DCBFF">Xaritada masofani ko'rish</a>` : ""}`;
+}
+function nzShChiz() {
+  const o = $("nzSh"); if (!o || !NZA.d || !NZA.d.bor) return;
+  const X = nzHisob(NZA.d), H = X.R.filter((r) => r.ism && r.shub.length && (NZS.k ? r.k === NZS.k : NZS.ism ? r.ism === NZS.ism : !F.nzT || r.tm === F.nzT)).reverse();
+  const L = H.filter((r) => !NZS.tur || r.shub.some((q) => nzShTur(q) === NZS.tur)), son = (t) => H.filter((r) => r.shub.some((q) => nzShTur(q) === t)).length, { k: K, o: O } = sanaQ();
+  o.innerHTML = `<div class="glass card" style="width:min(720px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#0A2A63">
+    <div class="between" style="gap:12px;align-items:flex-start"><div><div class="ttl">⚠️ Shubhali hisobot${NZS.k ? "" : `lar · ${fmt(H.length)} ta`}</div>
+      <div class="xs muted" style="margin-top:3px">${NZS.k ? "" : `${NZS.ism ? esc(NZS.ism) : F.nzT ? esc(F.nzT) : "hamma nazoratchilar"} · 1–${K} ${esc(OYNOM[O - 1])} · `}avtomatik belgi, ayblov emas; me'yor hisobidan chiqarilmaydi</div></div><button class="ctl" aria-label="Yopish" onclick="nzShYop()">✕</button></div>
+    ${NZS.k ? "" : `<div class="tchips" style="margin-top:12px">${[["", "Hammasi", H.length], ...Object.entries(NZS_TUR).map(([t, n]) => [t, n, son(t)])].filter((x) => !x[0] || x[2]).map(([t, n, c]) => `<span class="tchip"${NZS.tur === t ? ` style="background:rgba(47,168,255,.35);border-color:#2FA8FF"` : ""} onclick="NZS.tur='${t}';nzShChiz()">${n} <b>${fmt(c)}</b></span>`).join("")}</div>`}
+    <div style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-top:12px;min-height:0">${L.map((r) => `<div class="nzsh"><div class="between" style="gap:10px;flex-wrap:wrap"><b>${esc(r.ism)} <span class="xs muted">📍 ${esc(r.tm)}</span></b><b class="sm">🕒 ${esc(bsVaqtM(r.v))}</b></div>
+      <div class="xs muted" style="margin-top:4px">${r.rasm ? `📸 ${fmt(r.rasm)} rasm` : r.video ? `🎥 ${fmt(r.video)} video` : "rasmsiz"} · ${r.geo ? `<a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener" style="color:#8DCBFF">📍 lokatsiya</a>` : "lokatsiyasiz"}${r.izoh ? ` · «${esc(r.izoh.slice(0, 200))}»` : ""}</div>
+      ${r.shub.map((q) => `<div class="ng">${nzShSabab(X, r, q)}</div>`).join("")}</div>`).join("") || `<div class="bos" style="padding:18px">Shubhali hisobot yo'q</div>`}</div>
+    <div class="xs dim" style="margin-top:12px">Rasmning o'zi saytda saqlanmaydi. Uni nazoratchilar guruhidan shu sana va vaqt bo'yicha topasiz.</div></div>`;
 }
 function nzXaritaChiz() {   // chiz() dan keyin: Leaflet (OpenStreetMap) bilan nuqtalar va kunlik yo'l
   const el = document.getElementById("nzXarita"); if (!el) return;
