@@ -116,7 +116,7 @@ input.ctl{color-scheme:dark}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .g11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.ryq{margin-top:8px;padding:6px 9px;border-radius:11px;background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.28);font-size:12px;line-height:1.45;cursor:pointer;color:var(--soft)}.ryq:hover{background:rgba(255,107,122,.2)}
+.ryq{margin-top:8px;padding:6px 9px;border-radius:11px;background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.28);font-size:12px;line-height:1.45;cursor:pointer;color:var(--soft)}.ryq:hover{background:rgba(255,107,122,.2)}.ryq0,.ryq0:hover{background:rgba(62,224,143,.10);border-color:rgba(62,224,143,.28);cursor:inherit}
 .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .kic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.1);flex-shrink:0}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
@@ -2259,7 +2259,8 @@ function rejaYoq(nom) {   // ❌ puli yo'q: shu oy sotuvi, tarifi rejaga kiradig
 }
 function yoqOch(nom) { F.idP = "1"; F.idT = nom || ""; F.idX = ""; betga("idle"); }
 function rejaYoqQator(nom, son, reja) {   // Sotuv rejasi kartasi: hammasi to'lasa reja qancha bo'ladi
-  const n = rejaYoq(nom); if (!n || !reja) return "";
+  const n = rejaYoq(nom); if (!reja || !D.oysot || !D.oysot.rows) return "";
+  if (!n) return `<div class="ryq ryq0"><div>✅ <b style="color:var(--green)">Puli yo'q abonent qolmagan</b></div><div>rejaga kiradigan tariflar bo'yicha</div></div>`;
   return `<div class="ryq" data-tm="${esc(nom || "")}" onclick="event.stopPropagation();yoqOch(this.dataset.tm)" title="Bosing — puli yo'q abonentlar ro'yxati"><div>❌ <b style="color:var(--red)">${fmt(n)} ta puli yo'q</b> ›</div><div>to'lasa: ${fmt(son)} → <b style="color:var(--green)">${fmt(son + n)}</b> · <b style="color:var(--green)">${vf(pct(son + n, reja))}%</b></div></div>`;
 }
 function sotuvKartalar() {   // 📈 Sotuv rejasi: rejaga kirgan sotuv (active + puli bor) — umumiy + tumanlar
