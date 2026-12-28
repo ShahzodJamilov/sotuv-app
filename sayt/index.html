@@ -1582,7 +1582,7 @@ const SAH = {
         { rang: !jami ? "" : ok / jami >= .9 ? "var(--green)" : ok / jami >= .6 ? "var(--yellow)" : "var(--red)" })}
       ${kpi("🔇", "Hozir jim", ishda ? jim.length : "—", D.otmish ? "o'tgan kun" : !S.length ? "ish kuni emas" : !ishda ? "hozir ish vaqti emas" : jim.length ? "1 soatdan beri hisobot yo'q: " + jim.slice(0, 4).map((n) => esc(n.ism.split(" ")[0])).join(", ") + (jim.length > 4 ? "…" : "") : "hamma oxirgi soatda yozgan",
         { rang: jim.length ? "var(--red)" : "var(--green)" })}
-      ${kpi("📸", "Bugungi hisobotlar", BR.filter((r) => r.ism).length, `rasm ${fmt(BR.reduce((a, r) => a + r.rasm, 0))} · lokatsiya ${fmt(BR.filter((r) => r.geo).length)}${BR.some((r) => r.video) ? ` · video ${fmt(BR.reduce((a, r) => a + r.video, 0))}` : ""}`)}
+      ${kpi("📸", "Bugungi hisobotlar", BR.filter((r) => r.ism && nzTol(r)).length, `${BR.some((r) => r.ism && !nzTol(r)) ? `yana 🟡 ${fmt(BR.filter((r) => r.ism && !nzTol(r)).length)} ta chala · ` : ""}rasm ${fmt(BR.reduce((a, r) => a + r.rasm, 0))} · lokatsiya ${fmt(BR.filter((r) => r.geo).length)}${BR.some((r) => r.video) ? ` · video ${fmt(BR.reduce((a, r) => a + r.video, 0))}` : ""}`)}
       ${kpi("📅", "Oy bo'yicha me'yor", oyF.j ? `${vf(pct(oyF.ok, oyF.j))}%` : "—", `${fmt(oyF.ok)} / ${fmt(oyF.j)} soat · 1–${K} ${esc(OYNOM[O - 1])}`, { spark: spark(oyF.kun.filter((x) => x !== null), "#3EE08F"), kichik: 1 })}
       ${kpi("⚠️", "Shubhali hisobotlar", shub.length, shub.length ? "shu oy · bosing — kim, qachon va nega" : "shu oy · forward, eski rasm, uzoq joy yo'q ✓", { rang: shub.length ? "var(--yellow)" : "", bos: shub.length ? "nzShOch()" : "", kichik: 1 })}</div>`;
     // soatlar jadvali
@@ -1594,13 +1594,13 @@ const SAH = {
     const katQ = (n, s) => { const A = X.soatda(n.ism, K, s), st = A.length ? X.holat(n.ism, K, s) : "";
       const tt = A.length ? A.map((r) => `${r.vs.slice(11, 16)} — ${r.rasm ? r.rasm + " rasm" : "rasmsiz"}${r.geo ? ", lokatsiya" : ""}${r.izoh ? ": " + r.izoh.slice(0, 60) : ""}`).join("\n") + "\n(ish vaqtidan keyin — me'yorga kirmaydi)" : "ish vaqtidan keyin";
       return `<td style="padding:4px 3px;text-align:center"><div title="${esc(tt)}" style="border-radius:9px;padding:4px 2px;border:1.5px dashed rgba(255,255,255,.22);color:${st === "ok" ? "var(--green)" : st ? "var(--yellow)" : "var(--dim)"};font-size:11px;font-weight:800;line-height:1.25;min-width:46px">${st === "ok" ? "✅" : st ? "🟡" : "·"}<br><span style="opacity:.85">${A.length ? A[0].vs.slice(11, 16) : "&nbsp;"}</span></div></td>`; };
-    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🕘 Soatlar bo'yicha — ${esc(D.sana)}</div><div class="xs muted">✅ rasm + lokatsiya · 🟡 faqat biri · 🔴 hisobot yo'q · ⏳ hozirgi soat · katak ostida — birinchi hisobot vaqti${QS.length ? " · <span style=\"border:1.5px dashed rgba(255,255,255,.3);border-radius:6px;padding:0 5px\">punktir</span> — ish vaqtidan keyin, me'yorga kirmaydi" : ""} · ismni bosing — xaritada</div></div></div>
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🕘 Soatlar bo'yicha — ${esc(D.sana)}</div><div class="xs muted">✅ rasm + lokatsiya · 🟡 faqat biri · 🔴 hisobot yo'q · ⏳ hozirgi soat · katak ostida — birinchi hisobot vaqti${QS.length ? " · <span style=\"border:1.5px dashed rgba(255,255,255,.3);border-radius:6px;padding:0 5px\">punktir</span> — ish vaqtidan keyin, me'yorga kirmaydi" : ""} · ismni bosing — xaritada · oddiy matn («Тушунарли») hisobot emas</div></div></div>
       ${S.length ? `<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">Nazoratchi</th>${S.map((s) => `<th style="text-align:center;font-size:11px">${String(s).padStart(2, "0")}–${String(s + 1).padStart(2, "0")}</th>`).join("")}${QS.map((s) => `<th style="text-align:center;font-size:11px;opacity:.6" title="ish vaqtidan keyin — me'yorga kirmaydi">${String(s).padStart(2, "0")}–${String(s + 1).padStart(2, "0")}⁺</th>`).join("")}<th style="text-align:right">Bajarildi</th><th style="text-align:right">Hisobot</th><th style="text-align:right">Eng uzun jim</th><th style="text-align:right">Yo'l</th></tr></thead><tbody>
       ${TMs.filter((t) => !F.nzT || t === F.nzT).map((t) => `<tr><td colspan="${S.length + QS.length + 5}" style="padding:12px 4px 4px;font-weight:800;color:var(--soft)">📍 ${esc(t)}</td></tr>` + NZ.filter((n) => n.tm === t).map((n) => {
         const okn = S.filter((s) => X.holat(n.ism, K, s) === "ok").length, tug = utgan.length, A = bug.filter((r) => r.ism === n.ism), J = X.jim(n.ism, K), km = X.km(A);
         return `<tr style="border-top:1px solid var(--line)"><td style="white-space:nowrap;padding:6px 4px"><b style="cursor:pointer" onclick="F.nzK=F.nzK===${esc(JSON.stringify(n.ism))}?'':${esc(JSON.stringify(n.ism))};chiz()">${esc(n.ism)}</b>${n.ids.length ? "" : ` <span class="tag ty" title="Telegram akkaunti hali aniqlanmagan">❔ ID yo'q</span>`}</td>${S.map((s) => kat(n, s)).join("")}${QS.map((s) => katQ(n, s)).join("")}
           <td style="text-align:right;white-space:nowrap"><b style="color:${okn === S.length ? "var(--green)" : okn >= (tug || S.length) * .6 ? "var(--yellow)" : "var(--red)"}">${okn}/${S.length}</b></td>
-          <td style="text-align:right">${fmt(A.length)}${A.length ? `<div class="xs muted">${A[0].vs.slice(11, 16)}–${A[A.length - 1].vs.slice(11, 16)}</div>` : ""}</td>
+          <td style="text-align:right">${fmt(A.filter(nzTol).length)}${A.some((r) => !nzTol(r)) ? ` <span class="xs" style="color:var(--yellow)" title="chala: rasm yoki lokatsiya yo'q">+${fmt(A.filter((r) => !nzTol(r)).length)}🟡</span>` : ""}${A.length ? `<div class="xs muted">${A[0].vs.slice(11, 16)}–${A[A.length - 1].vs.slice(11, 16)}</div>` : ""}</td>
           <td style="text-align:right;white-space:nowrap">${J ? `<b style="color:${J.s >= 2 * 3600 ? "var(--red)" : J.s > 3600 ? "var(--yellow)" : "inherit"}">${bsDv(J.s)}</b><div class="xs muted">${J.a}–${J.b}</div>` : "·"}</td>
           <td style="text-align:right;white-space:nowrap">${km ? `~${vf(Math.round(km * 10) / 10)} km` : "·"}</td></tr>`; }).join("")).join("")}</tbody></table></div>` : `<div class="bos" style="padding:18px">🌴 ${esc(D.sana)} — dam olish kuni</div>`}</div>`;
     // xarita
@@ -1616,7 +1616,7 @@ const SAH = {
         <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 4px"><span class="num" style="font-size:34px;color:${!j ? "inherit" : a / j >= .9 ? "var(--green)" : a / j >= .6 ? "var(--yellow)" : "var(--red)"}">${j ? vf(pct(a, j)) + "%" : "—"}</span><span class="sm muted">bugun · ${fmt(a)}/${fmt(j)} soat</span></div>
         <div class="xs muted">oy bo'yicha ${f.j ? vf(pct(f.ok, f.j)) + "%" : "—"} (${fmt(f.ok)}/${fmt(f.j)} soat)</div>${spark(f.kun.filter((x) => x !== null), "#3EE08F")}</div>`; }).join("")}</div>`;
     // oylik reyting
-    const OYL = NZ.map((n) => { const f = X.oyFoiz([n]), A = X.R.filter((r) => r.ism === n.ism); return { ism: n.ism, tm: n.tm, kun: f.kunlar, ok: f.ok, qi: f.qi, yo: f.j - f.ok - f.qi, j: f.j, p: f.j ? pct(f.ok, f.j) : 0, n: A.length, rasm: A.reduce((a, r) => a + r.rasm, 0), geo: A.filter((r) => r.geo).length, sh: A.filter((r) => r.shub.length).length }; });
+    const OYL = NZ.map((n) => { const f = X.oyFoiz([n]), A = X.R.filter((r) => r.ism === n.ism); return { ism: n.ism, tm: n.tm, kun: f.kunlar, ok: f.ok, qi: f.qi, yo: f.j - f.ok - f.qi, j: f.j, p: f.j ? pct(f.ok, f.j) : 0, n: A.filter(nzTol).length, rasm: A.reduce((a, r) => a + r.rasm, 0), geo: A.filter((r) => r.geo).length, sh: A.filter((r) => r.shub.length).length }; });
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏆 Oy bo'yicha — 1–${K} ${esc(OYNOM[O - 1])}</div><div class="xs muted">me'yor foizi — rasm + lokatsiya bilan yopilgan ish soatlari ulushi</div></div>${exBtn("nzO")}</div>
       ${jadval("nzO", { nom: "liniya_nazorati_oy", sort: { k: "p", d: -1 }, rows: () => OYL, cols: [
         { k: "ism", n: "Nazoratchi", f: (o) => `<b>${esc(o.ism)}</b>` }, { k: "tm", n: "Tuman" }, { k: "kun", n: "Ish kuni", r: 1 },
@@ -2048,11 +2048,26 @@ function nzMalumot() {   // tanlangan sana oyi (1-sanadan shu kungacha); bugun b
   return shu ? NZA.d : null;
 }
 function nzKm(a, b, c, d) { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
+function nzYig(R0) {   // xabarlar → hisobotlar. Oddiy matn («Тушунарли») hisobot EMAS; bir odamning bir soat ichida, 10 daqiqada yuborgan rasmi va lokatsiyasi — bitta hisobot
+  const R = [], ox = {}, mt = {}, YAQIN = 600e3;
+  R0.forEach((r) => {
+    if (!(r.rasm || r.video || r.geo)) { if (r.ism) mt[r.ism] = r; return; }
+    r.rvs = r.rasm ? [r.vs] : []; r.vOx = r.v; if (!r.ism) { R.push(r); return; }
+    const m = mt[r.ism]; delete mt[r.ism];   // izoh alohida xabar bo'lib oldin yozilgan bo'lsa — shu hisobotniki
+    const mIz = m && r.v - m.v <= YAQIN ? m.izoh : "", q = ox[r.ism];
+    if (q && q.kun === r.kun && q.soat === r.soat && r.v - q.v <= YAQIN && !(q.geo && r.geo)) {
+      q.rasm += r.rasm; q.video += r.video; q.rvs.push(...r.rvs); q.vOx = r.v; if (r.geo) { q.geo = true; q.lat = r.lat; q.lon = r.lon; }
+      if (r.izoh && !q.izoh.includes(r.izoh)) q.izoh = q.izoh ? q.izoh + " · " + r.izoh : r.izoh;
+      q.fwd = q.fwd || r.fwd; q.tk = q.tk || r.tk; r.shub.forEach((b) => { if (!q.shub.some((c) => c[0] === b[0])) q.shub.push(b); }); return; }
+    if (!r.izoh) r.izoh = mIz; ox[r.ism] = r; R.push(r); });
+  return R;
+}
+const nzTol = (r) => !!((r.rasm || r.video) && r.geo);   // to'liq hisobot: rasm + lokatsiya
 function nzHisob(d) {
   const H = bsPayt(d), { o: O, y: Y } = sanaQ(), dam = new Set(d.dam || []), p2 = (x) => String(x).padStart(2, "0");
   const nz = (d.royxat || []).map((n) => ({ ism: String(n.ism), tm: String(n.tuman || "—"), ids: (n.ids || []).map(String) })), kim = {};
   nz.forEach((n) => n.ids.forEach((i) => (kim[i] = n)));
-  const R = (d.rows || []).map((x) => { const v = bsVaqt(x[1]), n = kim[String(x[2])], lat = parseFloat(x[6]), lon = parseFloat(x[7]), geo = isFinite(lat) && isFinite(lon);
+  const R0 = (d.rows || []).map((x) => { const v = bsVaqt(x[1]), n = kim[String(x[2])], lat = parseFloat(x[6]), lon = parseFloat(x[7]), geo = isFinite(lat) && isFinite(lon);
     const r = { k: String(x[0]), vs: String(x[1]), v, id: String(x[2]), prof: String(x[3] || ""), rasm: +x[4] || 0, video: +x[5] || 0, lat, lon, geo, izoh: String(x[8] || ""), fwd: String(x[9]) === "1", tk: String(x[10] || ""),
       ism: n ? n.ism : "", tm: n ? n.tm : "", kun: +String(x[1]).slice(8, 10), soat: +String(x[1]).slice(11, 13), shub: [] };
     if (r.fwd) r.shub.push(["↪ forward", "Boshqa joydan forward qilingan xabar"]);
@@ -2060,6 +2075,7 @@ function nzHisob(d) {
     if (r.tk && !(tkS && +tkS[1] === r.kun && +tkS[2] === +String(x[1]).slice(5, 7))) r.shub.push(["♻ takror rasm", "Bu rasm oldin yuborilgan: " + r.tk]);
     const m = NZ_MARKAZ[r.tm]; if (geo && m) { const km = nzKm(m[0], m[1], lat, lon); if (km > NZ_UZOQ) r.shub.push([`🧭 ${Math.round(km)} km`, `Lokatsiya ${r.tm} markazidan ~${Math.round(km)} km uzoqda`]); }
     return r; }).filter((r) => r.v && r.v <= H).sort((a, b) => a.v - b.v);
+  const R = nzYig(R0);
   const S = {}; R.forEach((r) => { if (!r.ism) return; const q = ((S[r.ism] = S[r.ism] || {})[r.kun] = S[r.ism][r.kun] || {})[r.soat] = S[r.ism][r.kun][r.soat] || []; q.push(r); });
   const ranglar = {}; nz.forEach((n, i) => (ranglar[n.ism] = NZ_RANGLAR[i % NZ_RANGLAR.length]));
   const X = {
@@ -2069,7 +2085,7 @@ function nzHisob(d) {
     soatda: (ism, k, s) => ((S[ism] || {})[k] || {})[s] || [],
     holat: (ism, k, s) => { const A = X.soatda(ism, k, s); if (!A.length) return "yoq"; return A.some((r) => r.rasm || r.video) && A.some((r) => r.geo) ? "ok" : "qisman"; },
     kun: (k) => R.filter((r) => r.ism && r.kun === k),
-    oxirgi: (ism, k) => { const A = R.filter((r) => r.ism === ism && r.kun === k); return A.length ? A[A.length - 1].v : null; },
+    oxirgi: (ism, k) => { const A = R.filter((r) => r.ism === ism && r.kun === k); return A.length ? A[A.length - 1].vOx : null; },
     oyFoiz: (N) => { const { k: K } = sanaQ(); let ok = 0, qi = 0, j = 0, kunlar = 0; const kun = [];
       for (let k = 1; k <= K; k++) { const T = X.soatlarKun(k).filter((s) => X.tugadi(k, s)); if (!T.length) { kun.push(null); continue; } kunlar++; let a = 0, b = 0;
         N.forEach((n) => T.forEach((s) => { const h = X.holat(n.ism, k, s); b++; if (h === "ok") a++; else if (h === "qisman") qi++; })); ok += a; j += b; kun.push(b ? Math.round(a * 100 / b) : null); }
@@ -2099,7 +2115,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") nzShYop(); });
 function nzShSabab(X, r, q) {   // belgi nimani anglatadi va shu hisobotda aniq nima topilgan
   const t = nzShTur(q);
   if (t === "fwd") return `<b>↪ Forward qilingan xabar</b><br>Hisobot guruhga to'g'ridan-to'g'ri yuborilmagan, boshqa xabardan uzatilgan. Asli qachon va qayerda olingani noma'lum.`;
-  if (t === "tk") { const m = r.tk.match(/^(\d{2})\.(\d{2})\s+(\d{1,2}:\d{2})/), A = m ? X.R.filter((x) => x !== r && x.rasm && x.vs.slice(5, 16) === `${m[2]}-${m[1]} ${m[3].padStart(5, "0")}`) : [],
+  if (t === "tk") { const m = r.tk.match(/^(\d{2})\.(\d{2})\s+(\d{1,2}:\d{2})/), A = m ? X.R.filter((x) => x !== r && (x.rvs || []).some((t) => t.slice(5, 16) === `${m[2]}-${m[1]} ${m[3].padStart(5, "0")}`)) : [],
       a = A.find((x) => (x.prof && r.tk.includes(x.prof)) || (x.ism && r.tk.includes(x.ism))) || (A.length === 1 ? A[0] : null), bosh = a && a.ism && a.ism !== r.ism;
     return `<b>♻ Rasm oldin ham yuborilgan</b><br>Shu rasm (yoki unga juda o'xshashi) avval yuborilgan: <b>${esc(a ? `${m[1]}.${m[2]} ${m[3]} · ${a.ism || a.prof}` : r.tk)}</b>.${bosh ? ` <b style="color:var(--red)">Boshqa nazoratchining rasmi.</b>` : ""}${a && a.izoh ? `<br><span class="muted">O'shandagi izoh: ${esc(a.izoh.slice(0, 160))}</span>` : ""}`; }
   const c = NZ_MARKAZ[r.tm];
