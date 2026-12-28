@@ -2242,7 +2242,9 @@ function rejaKarta(a, reja, sar, katta, atr, qosh) {   // halqali reja kartasi (
   return `<div class="glass card" ${atr || ""}>
           <div class="row" style="gap:14px;align-items:center">${halqa(a.f, katta ? 118 : 104, katta ? 12 : 10)}<div style="min-width:0">
           <div class="sm" style="font-weight:800">${sar}</div>
-          <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(a.son)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(reja)}</span></div>
+          <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(a.son)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(reja)}</span></div>${qosh === undefined ? "" : a.son < reja ? `
+          <div class="sm" style="font-weight:800;color:var(--yellow);margin-bottom:3px">${fmt(reja - a.son)} ta qoldi</div>` : `
+          <div class="sm" style="font-weight:800;color:var(--green);margin-bottom:3px">bajarildi ✓${a.son > reja ? ` +${fmt(a.son - reja)}` : ""}</div>`}
           <div class="xs muted">bugun <b style="color:var(--green)">+${fmt(a.bu)}</b> · kunlik reja <b>${fmt(a.ker)} ta</b></div>
           <div class="xs" style="color:${a.prog >= reja ? "var(--green)" : "#FF9AA5"}">sur'at ${vf(Math.round(a.sur * 10) / 10)}/kun → prognoz ~${fmt(a.prog)}${a.prog >= reja ? " ✓" : ` (${fmt(reja - a.prog)} kam)`}</div></div></div>${qosh || ""}</div>`;
 }
