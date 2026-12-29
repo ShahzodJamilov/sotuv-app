@@ -531,6 +531,7 @@ const MENYU = [
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"], ["tarif", "💱", "Tarif o'zgarishlari"], ["aabolt", "📡", "AAB · OLT kesimida", null, "", 1]]],
   ["Texnik", [["texnik", "🔧", "Texnik ishlar"], ["olt", "📡", "OLT bandligi"], ["bs", "📶", "Avariyalar", () => { const d = bsMalumot(); if (!d || !d.bor) return 0; const H = bsPayt(d);
       return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1], ["elektr", "⚡", "Elektr energiya", null, "", 1]]],
+  ["B2B", [["b2b", "🏢", "B2B mijozlar", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
   ["Hisobot", [["hisobot", "📊", "Rahbariyat hisoboti", null, "", 1]]],
 ];
@@ -538,7 +539,7 @@ const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] =
 function karkas() {
   const tm = tumanlarRoyxat(); qismBelgi(QISM);
   $("side").innerHTML = `<div class="brand"><img src="../belgi.png" alt=""><div><b>7-bog'lama Nazorat</b><span>Uztelecom · ${esc(D.oy || "")}</span></div></div>
-    ${MENYU.map(([g, L]) => `<div class="grp">${g}</div>${L.filter((x) => !x[5] || exRuxsat()).map(([k, e, n, b, c]) => { const v = b ? b() : 0;
+    ${MENYU.filter(([, L]) => exRuxsat() || L.some((x) => !x[5])).map(([g, L]) => `<div class="grp">${g}</div>${L.filter((x) => !x[5] || exRuxsat()).map(([k, e, n, b, c]) => { const v = b ? b() : 0;
       return `<div class="nav ${BET === k ? "on" : ""}" data-bet="${k}"><span class="e">${e}</span>${n}${v ? `<span class="bdg ${c || ""}">${fmt(v)}</span>` : ""}</div>`; }).join("")}`).join("")}
     <div class="grp">Tumanlar</div>${tm.map((t) => `<div class="nav ${BET === "tm:" + t ? "on" : ""}" data-bet="tm:${esc(t)}"><span class="e">📍</span>${esc(t)}</div>`).join("")}
     <div class="sfoot"><button class="tvbtn" onclick="tvRejim(true)"><span style="font-size:22px">📺</span><div>TV rejimi<span>ekranlar avtomatik aylanadi</span></div></button>
@@ -1566,6 +1567,49 @@ const SAH = {
     if (YQ.length) h += `<div class="glass card"><div class="ttl">☀️ Quyosh panelida ishlaydi — ${fmt(YQ.length)} ta</div><div class="xs muted" style="margin-bottom:10px">hisoblagich kerak emas</div><div class="row" style="flex-wrap:wrap;gap:6px">${YQ.map(([, x]) => `<span class="tag tx">${esc(x[0])}</span>`).join("")}</div></div>`;
     return h;
   },
+  b2b() {
+    if (!exRuxsat()) return bosBlok("🏢 B2B mijozlar — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+    const d = b2Malumot();
+    if (d === null) return bosBlok(`<i class="spin">⟳</i> B2B ma'lumoti yuklanmoqda…`);
+    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : d.xato ? "Ma'lumot olinmadi: " + esc(d.xato) : "B2B fayli hali yuklanmagan (botda: 📥 Fayl yuklash → 🏢 B2B abonentlar)");
+    const R0 = b2Qatorlar(d), L = R0.filter((r) => !r.ketdi), TM = [...new Set(L.map((r) => r.tm))].sort((a, b) => L.filter((r) => r.tm === b).length - L.filter((r) => r.tm === a).length);
+    if (F.bbT && !TM.includes(F.bbT)) F.bbT = "";
+    const tur = (q) => q.filter((r) => !F.bbT || r.tm === F.bbT), A = tur(L), aab = (q) => q.filter((r) => r.a).length, sn = (s) => s ? s.split("-").reverse().join(".") : "—", kv = (v) => fmt(Math.round(v));
+    const T0 = (d.tarix || []).find((x) => x[0] === d.asos), farq = (t, i) => { if (!T0) return null; const N = t ? [t] : F.bbT ? [F.bbT] : TM; return N.reduce((a, n) => a + (i ? aab(L.filter((r) => r.tm === n)) : L.filter((r) => r.tm === n).length) - ((T0[1][n] || [0, 0])[i]), 0); };
+    const teg = (v) => v === null ? "" : v ? `<span style="color:${v > 0 ? "var(--green)" : "var(--red)"};font-weight:700">${v > 0 ? "▲ +" : "▼ −"}${fmt(Math.abs(v))}</span>` : `<span class="muted">o'zgarmadi</span>`;
+    const oy = String(d.kun || "").slice(0, 7), oyN = OYNOM[+oy.slice(5) - 1] || "", YO = A.filter((r) => r.reg.startsWith(oy)), Z = A.filter((r) => !r.a), TS = b2Tashkilot(A), MN = TS.filter((t) => t.mn < 0), mnS = MN.reduce((a, t) => a + t.mn, 0);
+    const spr = (d.tarix || []).map((x) => (F.bbT ? [F.bbT] : TM).reduce((a, n) => a + ((x[1][n] || [0, 0])[1]), 0));
+    let h = `<div class="xs muted" style="margin:-4px 0 2px">yuridik internet abonentlari${d.seg ? ` · segment: ${esc(d.seg)}` : ""} · fayl ${esc(sn(d.kun))} ${esc(String(d.vaqt).slice(11, 16))} da yuklangan${d.asos ? ` · solishtirish: ${esc(sn(d.asos))} dagi fayl bilan` : " · solishtirish keyingi kundagi fayldan boshlanadi"} · B2C sotuv rejasiga qo'shilmaydi</div>
+      <div class="g4">
+      ${kpi("🏢", `Loginlar${F.bbT ? ` · ${esc(F.bbT)}` : ""}`, A.length, `${fmt(TS.length)} ta tashkilot${T0 ? ` · ${teg(farq("", 0))}` : ""}`)}
+      ${kpi("✅", "AAB", `${vf(pct(aab(A), A.length))}%`, `${fmt(aab(A))} / ${fmt(A.length)} ta login${T0 ? ` · ${teg(farq("", 1))}` : ""}`, { rang: "var(--green)", spark: spark(spr, "#3EE08F") })}
+      ${kpi("🔴", "AAB emas", Z.length, "ro'yxati pastda, telefoni bilan", { rang: Z.length ? "var(--red)" : "var(--green)" })}
+      ${kpi("💳", "Manfiy balans, mln so'm", mnS ? `−${vf((-mnS / 1e6).toFixed(1))}` : "0", `${fmt(MN.length)} ta tashkilot · muddati o'tgan qarz emas, hozirgi balans`, { rang: mnS ? "var(--yellow)" : "", kichik: 1 })}</div>
+      <div class="g3">${TM.map((t) => { const B = L.filter((r) => r.tm === t), y = B.filter((r) => r.reg.startsWith(oy)).length; return `<div class="glass card" style="cursor:pointer;${F.bbT === t ? "border:2px solid var(--green)" : ""}" data-t="${esc(t)}" onclick="F.bbT=F.bbT===this.dataset.t?'':this.dataset.t;chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div>${T0 ? teg(farq(t, 0)) : ""}</div>
+        <div class="between" style="align-items:flex-end;margin-top:6px"><div style="font-size:26px;font-weight:800">${fmt(B.length)}</div><b style="color:var(--green)">AAB ${vf(pct(aab(B), B.length))}%</b></div><div class="trk" style="margin:8px 0"><i style="width:${pct(aab(B), B.length)}%;background:var(--green)"></i></div>
+        <div class="xs muted">AAB ${fmt(aab(B))} · <b style="color:var(--red)">AAB emas ${fmt(B.length - aab(B))}</b> · ${esc(oyN)}da yangi ${fmt(y)}</div></div>`; }).join("")}</div>`;
+    // oldingi fayldan beri
+    if (d.asos) { const G = [["➕", "Yangi login", "tg", A.filter((r) => !r.old)], ["🔴", "AAB'dan chiqdi", "tr", A.filter((r) => r.old === "ААБ" && !r.a)], ["🟢", "AAB'ga qaytdi", "tg", A.filter((r) => r.old && r.old !== "ААБ" && r.a)], ["➖", "Faylda yo'q", "ty", tur(R0.filter((r) => r.ketdi === d.kun))]];
+      h += `<div class="glass card"><div class="ttl">🔄 ${esc(sn(d.asos))} dan beri o'zgargan</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin-top:10px">${G.map(([e, n, c, q]) => `<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0"><div class="between sm"><b>${e} ${n}</b><span class="tag ${c}">${fmt(q.length)}</span></div><div style="max-height:190px;overflow:auto;margin-top:6px">${q.map((r) => `<div class="sm" style="padding:5px 0"><b>${esc(r.ab)}</b><div class="xs muted">${esc(r.l)} · ${esc(r.tm)} · ${esc(b2Hol(r))}</div></div>`).join("") || `<div class="xs muted">yo'q</div>`}</div></div>`).join("")}</div></div>`; }
+    // yangi ulanishlar: oxirgi 12 oy
+    const OY = Array.from({ length: 12 }, (_, i) => { const q = new Date(Date.UTC(+oy.slice(0, 4), +oy.slice(5) - 12 + i, 1)); return q.toISOString().slice(0, 7); }), ON = OY.map((o) => A.filter((r) => r.reg.startsWith(o)).length), mx = Math.max(1, ...ON), bo = OY.includes(F.bbO) ? F.bbO : oy, boN = `${OYNOM[+bo.slice(5) - 1]} ${bo.slice(0, 4)}`;
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🆕 Yangi ulanishlar — ${esc(boN)}</div><div class="xs muted">ro'yxatga olingan sanasi bo'yicha, hozir faylda bor loginlar · ustunni bosing — shu oy</div></div>${exBtn("bbY")}</div>
+      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-bottom:14px">${OY.map((o, i) => `<div style="cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%" onclick="F.bbO='${o}';chiz()"><b class="xs">${ON[i] ? fmt(ON[i]) : ""}</b><div style="height:${Math.max(3, Math.round(ON[i] * 85 / mx))}px;border-radius:6px 6px 0 0;background:${o === bo ? "var(--green)" : "rgba(255,255,255,.22)"}"></div><span class="xs ${o === bo ? "" : "muted"}" style="margin-top:4px">${OYNOM[+o.slice(5) - 1].slice(0, /^iy/.test(OYNOM[+o.slice(5) - 1]) ? 4 : 3)}</span></div>`).join("")}</div>
+      <div style="max-height:560px;overflow-y:auto">${jadval("bbY", { nom: `b2b_yangi_${bo}`, sort: { k: "reg", d: -1 }, rows: () => A.filter((r) => r.reg.startsWith(bo)), cols: b2Ust(["reg", "ab", "l", "tm", "tr", "hol", "tel"]) })}</div></div>`;
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📞 AAB emaslar — qo'ng'iroq uchun</div><div class="xs muted">telefonda raqamni bossangiz — qo'ng'iroq</div></div>${exBtn("bbZ")}</div>
+      <div class="tblbar">${qidiruv("bbZ", "Tashkilot, login yoki telefon...")}${tanlov("bbZh", "Barcha holatlar", [...new Set(Z.map((r) => r.hol))].sort())}</div>
+      <div style="max-height:560px;overflow-y:auto">${jadval("bbZ", { nom: "b2b_aab_emas", sort: { k: "hol", d: 1 }, rows: () => Z.filter((r) => !F.bbZh || r.hol === F.bbZh), cols: b2Ust(["ab", "tel", "hol", "tm", "tr", "bal", "l", "reg"]) })}</div></div>`;
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏛 Tashkilotlar</div><div class="xs muted">balans — tashkilot hisobiniki, bir marta sanaladi · nomini bosing — loginlari</div></div>${exBtn("bbM")}</div>
+      <div class="tblbar">${qidiruv("bbM", "Tashkilot yoki telefon...")}</div>
+      <div style="max-height:560px;overflow-y:auto">${jadval("bbM", { nom: "b2b_tashkilotlar", sort: { k: "bal", d: 1 }, rows: () => TS, cols: [
+        { k: "ab", n: "Tashkilot", f: (r) => `<b style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;display:inline-block;max-width:440px;white-space:normal" data-nom="${esc(r.ab)}" onclick="b2Tanla(this.dataset.nom)">${esc(r.ab)}</b>` }, { k: "n", n: "Login", r: 1 }, { k: "z", n: "AAB emas", r: 1, f: (r) => r.z ? `<b style="color:var(--red)">${fmt(r.z)}</b>` : "·" },
+        { k: "bal", n: "Balans, so'm", r: 1, f: (r) => b2Pul(r.bal), x: (r) => r.bal }, { k: "tms", n: "Tuman" }, { k: "tel", n: "Telefon", f: b2Tel }] })}</div></div>`;
+    h += `<div class="glass card" id="bbR"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📋 To'liq ro'yxat</div><div class="xs muted">balans ustuni — tashkilot hisobi, uning har loginida bir xil (qo'shib bo'lmaydi)</div></div>${exBtn("bbJ")}</div>
+      <div class="tblbar">${qidiruv("bbJ", "Tashkilot, login yoki telefon...")}${tanlov("bbTr", "Barcha tariflar", [...new Set(A.map((r) => r.tr))].sort())}${tanlov("bbH", "Barcha holatlar", [...new Set(A.map((r) => r.hol))].sort())}${F.bbM ? `<button class="ctl" style="max-width:100%;white-space:normal;text-align:left" onclick="F.bbM='';chiz()">✕ ${esc(F.bbM.slice(0, 60))}</button>` : ""}</div>
+      <div style="max-height:560px;overflow-y:auto">${jadval("bbJ", { nom: "b2b_abonentlar", sort: { k: "ab", d: 1 }, rows: () => A.filter((r) => (!F.bbTr || r.tr === F.bbTr) && (!F.bbH || r.hol === F.bbH) && (!F.bbM || r.ab === F.bbM)), cols: b2Ust(["ab", "l", "tm", "tr", "hol", "bal", "tel", "reg", "port"]) })}</div></div>`;
+    ASOSIY = "bbJ";   // tepadagi Excel tugmasi — to'liq ro'yxat
+    return h;
+  },
   nazorat() {
     if (!exRuxsat()) return bosBlok("🚶 Liniya nazorati faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = nzMalumot();
@@ -1819,6 +1863,40 @@ function oltMalumot() {
       OLT.d = r && r.ok ? r : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { OLT.d = { bor: false, xato: String(e) }; }
     OLT.yuk = false; if (BET === "olt" || BET === "aabolt") chiz(); else boshTxYangi(); })();
   return null;
+}
+// ---- 🏢 B2B (faqat admin): Apps Script b2bOqi_ — "_b2b" (SBMS «Отчет INET подключения в разрезе ТУС», bot yuklaydi); 5 daqiqada yangilanadi.
+// Qator: [login, tuman, abonent, telefon, tarif, port, ro'yxatga olingan, balans, holat, status, oldingi fayldagi status, faylda ko'rinmay qolgan kun]
+let BB = { d: null, t: 0, yuk: false };
+function b2Malumot() {
+  if (BB.yuk || (BB.d && Date.now() - BB.t < 300e3)) return BB.d;
+  BB.yuk = true;
+  (async () => { await 0; const eski = BB.d;
+    try { const r = DEMO ? b2Demo() : await api({ action: "sayt_b2b", token: TOKEN });
+      BB.d = r && r.ok ? r : eski && eski.bor ? eski : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { if (!eski) BB.d = { bor: false, xato: String(e) }; }
+    BB.t = Date.now(); BB.yuk = false; if (BET === "b2b") chiz(); })();
+  return BB.d;
+}
+const b2Qatorlar = (d) => d.rows.map((x) => ({ l: x[0], tm: x[1], ab: x[2] || "(nomsiz)", tel: x[3], tr: x[4] || "—", port: x[5], reg: x[6] || "", bal: x[7] === "" ? null : Number(x[7]), hol: x[8] || "—", st: x[9], a: x[9] === "ААБ", old: x[10] || "", ketdi: x[11] || "" }));
+const b2Hol = (r) => r.hol;
+const b2Pul = (v) => v === null ? "—" : `<b style="color:${v < 0 ? "var(--red)" : "inherit"}">${v < 0 ? "−" : ""}${fmt(Math.abs(Math.round(v)))}</b>`;
+const b2Tel = (r) => { let t = String(r.tel || "").replace(/\D/g, ""); if (t.length === 9) t = "998" + t; return t.length === 12 ? `<a href="tel:+${t}" style="color:inherit;white-space:nowrap">${esc(r.tel)}</a>` : esc(r.tel || "—"); };
+function b2Tashkilot(A) {   // bitta tashkilotning bir xil balansi — bitta hisob (har loginida takrorlanadi)
+  const m = {}; A.forEach((r) => { const o = m[r.ab] || (m[r.ab] = { ab: r.ab, n: 0, z: 0, B: new Set(), T: new Set(), tel: "" }); o.n++; if (!r.a) o.z++; if (r.bal !== null) o.B.add(r.bal); o.T.add(r.tm); o.tel = o.tel || r.tel; });
+  return Object.values(m).map((o) => ({ ...o, bal: [...o.B].reduce((a, v) => a + v, 0), mn: [...o.B].reduce((a, v) => a + Math.min(0, v), 0), tms: [...o.T].join(", ") }));
+}
+function b2Ust(L) {
+  const U = { ab: { k: "ab", n: "Tashkilot", f: (r) => `<b style="display:inline-block;min-width:190px;max-width:400px;white-space:normal">${esc(r.ab)}</b>` }, l: { k: "l", n: "Login" }, tm: { k: "tm", n: "Tuman" }, tr: { k: "tr", n: "Tarif" }, port: { k: "port", n: "Port" },
+    hol: { k: "hol", n: "Holat", f: (r) => `<span class="tag ${r.a ? "tg" : r.hol === "predeactivation" ? "tr" : "ty"}">${esc(r.hol)}</span>` }, bal: { k: "bal", n: "Balans, so'm", r: 1, s: (r) => r.bal ?? 0, f: (r) => b2Pul(r.bal), x: (r) => r.bal ?? "" },
+    tel: { k: "tel", n: "Telefon", f: b2Tel }, reg: { k: "reg", n: "Ro'yxatga olingan", f: (r) => esc(r.reg ? r.reg.split("-").reverse().join(".") : "—"), x: (r) => r.reg ? r.reg.split("-").reverse().join(".") : "" } };
+  return L.map((k) => U[k]);
+}
+function b2Tanla(n) { F.bbM = n; F.bbTr = F.bbH = ""; if (TBL.bbJ) TBL.bbJ.q = ""; chiz(); const e = $("bbR"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function b2Demo() {
+  const T = ["Qiziltepa", "Navbahor", "Konimex"], TR = ["Business A", "Business B", "Maktab 40", "Mahalla 10"], S = [["predeactivation", "Предотток"], ["suspend 1 month", "Блокированные 1 месяц"], ["suspend 2 month", "Блокированные 2 месяц"]];
+  const rows = Array.from({ length: 96 }, (_, i) => { const z = i % 13 === 4, o = Math.floor(i / 3), q = z ? S[i % 3] : ["active", "ААБ"], oy = i % 24;
+    return ["b1" + String(i).padStart(10, "0"), T[(i * 7) % 5 % 3], `"NAMUNA TASHKILOT ${o + 1}" MCHJ`, "9000000" + String(o).padStart(2, "0"), TR[o % 4], "PON/pppoe", oy < 12 ? `2026-${String(oy + 1).padStart(2, "0")}-${String(1 + i % 25).padStart(2, "0")}` : `2024-0${1 + i % 9}-15`, String(o % 3 ? -(o * 137000) : o * 52000), q[0], q[1], i === 11 ? "" : i === 4 ? "ААБ" : i === 20 ? "Блокированные 1 месяц" : q[1], i === 50 ? "2026-12-29" : ""]; });
+  const son = (k) => { const m = {}; rows.filter((r) => !r[11]).forEach((r) => { const t = m[r[1]] || (m[r[1]] = [0, 0]); t[0]++; if (r[9] === "ААБ") t[1]++; }); m[T[0]][0] -= k; m[T[0]][1] -= k; return m; };
+  return { ok: true, bor: true, vaqt: "2026-12-29 15:51", kun: "2026-12-29", asos: "2026-12-22", seg: "B2B, B2B SOHO, B2G, B2O", tarix: [["2026-12-15", son(3)], ["2026-12-22", son(1)], ["2026-12-29", son(0)]], rows };
 }
 // ---- ⚡ Elektr energiya (faqat admin): Apps Script elektrOqi_ — "_elektr" (bot yuklagan yillik fayl) + "_bs" dagi elektrsiz vaqt.
 // Qator: [ID, nomi, tuman, hisoblagich, rusumi, 12 oy ("" — kiritilmagan), belgilar JSON]. Belgilarni bot hisoblaydi (elektr_belgila).
