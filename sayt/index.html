@@ -173,6 +173,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{text-align:left;font-size:11.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none;position:sticky;top:0}
 th:hover{color:#CFE0FA}th .s{opacity:.45;margin-left:3px}th.on{color:#fff}th.on .s{opacity:1}
 td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:861px) and (max-width:1700px){th{padding-left:7px;padding-right:7px;letter-spacing:.02em}td{padding-left:7px;padding-right:7px}}
+:root{--km:180px}@media (min-width:1200px){:root{--km:160px}}   /* KPI kartalari: 6 tasi bir qatorga sig'sin */
 tr:hover td{background:rgba(255,255,255,.035)}
 .r{text-align:right}
 .yana{display:block;margin:12px auto 0;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--soft);border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
@@ -679,19 +681,20 @@ function spark(q, r) { q = (q || []).slice(-14); if (q.length < 2) return ""; co
 function ulushKarta(T) {   // 🎯 tepadagi kartalar: umumiy + tumanlar — AAB rejasi (reja yo'q bo'lsa AB ichidagi ulush), oy davomida / bugun sof o'sish, rejaga qoldi
   if (!T || !T.j) return "";
   const N = D.nf || {}, rT = N.rejaT || {}, OB = nfOyBosh(), tl = (N.tarix || []).filter((e) => !e.bosh);
-  const bug = bugunSanami(T.s);
+  const bug = bugunSanami(T.s), NB = nfBugun();   // "bugun" — kunning birinchi faylidan (bosh sahifadagi kabi)
   const L = Object.keys(T.t || {}).filter((t) => t !== "Boshqa").map((t) => { const q = T.t[t], b = OB.bosh && OB.bosh.t && OB.bosh.t[t];
-    return { nom: t, a: q[0] || 0, j: q[1] || 0, bu: (q[2] || 0) - (q[3] || 0), reja: rT[t] || 0,
+    return { nom: t, a: q[0] || 0, j: q[1] || 0, bu: NB ? NB.td[t] || 0 : (q[2] || 0) - (q[3] || 0), reja: rT[t] || 0,
       os: b ? (q[0] || 0) - (b[0] || 0) : tl.reduce((x, e) => { const w = (e.t || {})[t] || []; return x + (w[2] || 0) - (w[3] || 0); }, 0) }; }).filter((o) => o.j).sort((x, y) => y.a / y.j - x.a / x.j);
   const son = (v) => `${v < 0 ? "−" : "+"}${fmt(Math.abs(v))}`, rg = (v) => v >= 0 ? "var(--green)" : "var(--red)";
   const kar = (o, katta) => { const B = !!o.reja, asos = B ? o.reja : o.j, qol = o.reja - o.a;
+    const qs = (uz, qi) => katta ? uz : qi;   // tuman kartasi tor — yozuv qisqa
     const kt = (n, v, r, fon) => `<div style="flex:1 1 0;min-width:0;padding:9px 4px;border-radius:12px;text-align:center;background:${fon || "rgba(255,255,255,.06)"}"><div class="num" style="font-size:${katta ? 24 : 21}px;line-height:1.1;color:${r};white-space:nowrap">${v}</div><div class="xs muted" style="margin-top:3px;white-space:nowrap">${n}</div></div>`;
     return `<div class="glass card" ${katta ? "" : `data-nom="${esc(o.nom)}" onclick="betga('tm:'+this.dataset.nom)" style="cursor:pointer"`}>
       <div class="row" style="gap:14px;align-items:center">${halqa(pct(o.a, asos), katta ? 104 : 92, 10).replace("bajarildi", B ? "reja" : "AAB")}<div style="min-width:0">
         <div class="sm" style="font-weight:800">${katta ? (B ? "🎯 AAB rejasi · umumiy" : "🧮 AB ichida AAB · umumiy") : "📍 " + esc(o.nom)}</div>
         <div class="num" style="font-size:${katta ? 34 : 28}px;line-height:1.1;margin-top:4px">${fmt(o.a)}</div><div class="sm" style="color:var(--dim);font-weight:700">/ ${fmt(asos)}</div></div></div>
-      <div class="row" style="gap:8px;margin-top:14px">${kt("oy davomida", son(o.os), rg(o.os))}${kt(bug ? "bugun" : esc(String(T.s).slice(0, 5)), son(o.bu), rg(o.bu))}${!o.reja ? kt("reja yo'q", "—", "var(--dim)") : qol > 0 ? kt("rejaga qoldi", fmt(qol), "var(--yellow)", "rgba(255,201,74,.13)") : kt("reja bajarildi", "✓", "var(--green)", "rgba(62,224,143,.12)")}</div></div>`; };
-  const J = { nom: "", a: T.a, j: T.j, bu: (T.k || 0) - (T.c || 0), reja: N.reja || 0, os: OB.sof };
+      <div class="row" style="gap:8px;margin-top:14px">${kt(qs("oy davomida", "shu oy"), son(o.os), rg(o.os))}${kt(bug ? "bugun" : esc(String(T.s).slice(0, 5)), son(o.bu), rg(o.bu))}${!o.reja ? kt(qs("reja yo'q", "reja"), "—", "var(--dim)") : qol > 0 ? kt(qs("rejaga qoldi", "qoldi"), fmt(qol), "var(--yellow)", "rgba(255,201,74,.13)") : kt(qs("reja bajarildi", "reja"), "✓", "var(--green)", "rgba(62,224,143,.12)")}</div></div>`; };
+  const J = { nom: "", a: T.a, j: T.j, bu: NB ? NB.d : (T.k || 0) - (T.c || 0), reja: N.reja || 0, os: OB.sof };
   return `<div class="g4 rkg" style="--rk:${Math.max(1, L.length)}">${kar(J, true)}${L.map((o) => kar(o, false)).join("")}</div>`;
 }
 function ulushHalqa(T) {   // 🧮 AB'dagi hamma abonentning qancha qismi AAB — tumanlar halqalari (rejaga bog'liq emas)
@@ -1045,20 +1048,20 @@ const SAH = {
     const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {}, nrows = T ? nfQatorlar() : null;
     let h = ulushKarta(T);   // eng tepada — Sotuv umumiy dagi kabi
     if (T) { const vio = "#A78BFA", sof = (T.k || 0) - (T.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
-      const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null, nqk = Math.max(1, oyKunlari() - sanaQ().k + 1);
+      const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null;
       const oyO = tl.reduce((x, e) => x + (e.o || 0), 0), bugO = bugunSanami(T.s) ? T.o || 0 : 0;
-      h += `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-      ${kpi("🔁", "Kunlik kirdi / chiqdi", `<span style="color:var(--green)">+${fmt(T.k)}</span> <span style="color:var(--red)">−${fmt(T.c)}</span>`, `sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))} · ${esc(T.s)}${reja && T.a < reja ? ` · kerak +${fmt(Math.ceil((reja - T.a) / nqk))}` : ""}`, { spark: spark(tl.map((e) => (e.k || 0) - (e.c || 0)), vio) })}
+      h += `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
+      ${kpi("🔁", "Kunlik kirdi / chiqdi", `<span style="color:var(--green)">+${fmt(T.k)}</span> <span style="color:var(--red)">−${fmt(T.c)}</span>`, `${esc(T.s)} · oldingi kun oxirgi faylidan: sof ${sof >= 0 ? "+" : "−"}${fmt(Math.abs(sof))}`, { spark: spark(tl.map((e) => (e.k || 0) - (e.c || 0)), vio) })}
       ${kpi("🗑", "AB'dan o'chib ketgan", `<span style="color:var(--soft)">${fmt(oyO)}</span>`, `shu oy SBMS'dan yo'qolgan · bugun +${fmt(bugO)}`, { spark: spark(tl.map((e) => e.o || 0), "#8FA6CC") })}
       ${kpi("📋", "Xodimlarga berilgan → AAB", nrows === null ? `<i class="spin">⟳</i>` : nrows.length ? `${fmt(nab)}<span style="font-size:18px;color:var(--dim)"> / ${fmt(nrows.length)}</span>` : "—", nrows === null ? "yuklanmoqda…" : nrows.length ? `${vf(pct(nab, nrows.length))}% AAB'ga o'tdi · ${fmt(nrows.length - nab)} ta qoldi` : "ro'yxat yuklanmagan", { rang: vio, bos: "betga('nfab')" })}
-      ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlandi ${vf(pct(och.t || 0, otc))}% · o'chdi ${fmt(och.c || 0)}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}
+      ${kpi("🔌", "Bugun o'chadi", och && och.bugun ? och.bugun.n || 0 : "—", och ? `oy bo'yicha saqlab qolindi ${vf(pct((och.t || 0) + (och.q || 0), otc))}% · o'chib qolgan ${fmt(Math.max(0, (och.c || 0) - (och.q || 0)))}` : "ro'yxat yuklanmagan", { rang: "var(--yellow)", bos: "betga('och')" })}
       ${kpi("➕", "Bugun AAB'ga qo'shildi", kq ? `+${fmt(kq.n || 0)}` : "—", ki ? (ki.nach ? `oy uchun начисление: ${fmt(ki.nach.n)}` : `oy bo'yicha +${fmt(yig((ki.kunlar || []).map((x) => (x && x.n) || 0)))}`) : "ma'lumot hali yo'q", { rang: "var(--green)", bos: "betga('kirim')" })}</div>`; }
-    if (T) { const asos = reja || T.j, f = pct(T.a, asos), qk = Math.max(1, oyKunlari() - sanaQ().k + 1);
+    if (T) { const asos = reja || T.j, f = pct(T.a, asos);
       h += `<div class="g2"><div class="hero"><div class="between" style="align-items:flex-start;gap:20px"><div style="min-width:0"><div class="sm" style="font-weight:700;opacity:.85">Bog'lama AAB${reja ? " rejasi" : ""}</div>
         <div class="num" style="font-size:60px;line-height:1.05;margin:8px 0 4px">${fmt(T.a)} <span style="font-size:24px;opacity:.75">/ ${fmt(asos)}</span></div>
         <div class="sm" style="opacity:.92">AB'da ${fmt(T.j)} abonent · ${esc(T.s)} ${esc(T.v || "")}</div></div>${halqa(f)}</div>
         <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px"><span class="htag">➕ kirdi ${fmt(T.k)}</span><span class="htag">➖ chiqdi ${fmt(T.c)}</span>${T.o ? `<span class="htag">🗑 o'chdi ${fmt(T.o)}</span>` : ""}
-        ${reja && T.a < reja ? `<span class="htag">🎯 ${fmt(reja - T.a)} qoldi · kuniga ~${fmt(Math.ceil((reja - T.a) / qk))}</span>` : reja ? `<span class="htag">🏆 reja bajarildi</span>` : `<span class="htag">reja kiritilmagan</span>`}</div>${heroUstun((N.tarix || []).filter((e) => !e.bosh))}</div>
+        ${reja && T.a < reja ? `<span class="htag">🎯 ${fmt(reja - T.a)} qoldi · kuniga ~${fmt(nfKerak())}</span>` : reja ? `<span class="htag">🏆 reja bajarildi</span>` : `<span class="htag">reja kiritilmagan</span>`}</div>${heroUstun((N.tarix || []).filter((e) => !e.bosh))}</div>
         ${ulushHalqa(T)}</div>`;
       const OT = nfOchTuman(), otJ = OT.reduce((a, o) => a + o.oy, 0), otB = OT.reduce((a, o) => a + o.bugun, 0);
       if (OT.length) h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🗑 O'chib ketganlar — tumanlar bo'yicha</div><div class="xs muted">shu oy SBMS'dan yo'qolgan abonentlar · % — tumandagi AB'ga nisbatan</div></div>
@@ -1138,7 +1141,7 @@ const SAH = {
     let h = `<div class="row" style="flex-wrap:wrap;gap:10px;align-items:center"><select class="ctl" onchange="F.ocT=this.value;TBL.och&&(TBL.och.n=100);chiz()"><option value="">📍 Barcha tumanlar</option>${TL.map((t) => `<option value="${esc(t)}" ${T === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
       ${T ? `<span class="sm muted">${Z ? `Hamma raqamlar, ro'yxat va Excel — «${esc(T)}» bo'yicha` : `«${esc(T)}» — kun kartasi, ro'yxat va Excel shu tuman bo'yicha · oylik raqamlar butun filial bo'yicha`}</span>` : ""}</div>`;
     h += `<div class="glass card" style="padding:14px 18px"><div class="between" style="flex-wrap:wrap;gap:8px"><div class="ttl">📉 1–${K} ${oy}: shu kungacha${butun}</div><span class="xs muted">o'chadiganlar ro'yxati bo'yicha · % — natijasi ma'lum bo'lganlarga nisbatan</span></div>
-      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px">
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr));margin-top:10px">
       ${kpi("📅", "O'chishi kerak edi", kN, `1–${K} ${oy} muddati tugaganlar`, { spark: spark(KL.map((x) => x.n || 0), "#8DCBFF") })}
       ${kpi("✕", "O'chdi", `${fmt(kC)} <span style="font-size:16px;opacity:.8">${vf(pct(kC, kT + kC))}%</span>`, `to'lamay AAB'dan chiqdi · to'ladi ${fmt(kT)}`, { rang: "var(--red)", spark: spark(KL.map((x) => x.c || 0), "#FF6B7A") })}
       ${kpi("↩", "Keyin to'lab qaytdi", kQ, `o'chganlarning ${vf(pct(kQ, kC))}%`, { rang: "var(--green)", spark: spark(KL.map((x) => x.q || 0), "#3EE08F") })}
@@ -1223,7 +1226,7 @@ const SAH = {
     const bug = (A) => A.filter((r) => r.kun === K).length, ort = (A) => { const v = A.map((r) => r.soat).filter((x) => x >= 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
     const kech = L.filter((r) => r.kech).length, tak = N.filter((r) => r.takror).length, txq = txNorma(tak, N.length), kun = (A) => { const a = Array(n).fill(0); A.forEach((r) => { if (r.kun >= 1 && r.kun <= n) a[r.kun - 1]++; }); return a.slice(0, K); };
     const soat = (x) => x >= 48 ? `${vf(Math.round(x / 2.4) / 10)} kun` : `${vf(Math.round(x * 10) / 10)} soat`;
-    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
       ${kpi("🔌", "Ulash (oy)", U.length, `bugun +${fmt(bug(U))}`, { spark: spark(kun(U), "#2FA8FF"), bos: "F.txTur='u';chizJadvallar()" })}
       ${kpi("🛠", "Nosozlik (oy)", N.length, `bugun +${fmt(bug(N))}`, { spark: spark(kun(N), "#FFC94A"), rang: "var(--yellow)", bos: "F.txTur='n';chizJadvallar()" })}
       ${kpi("⏱", "Ulash o'rtacha", soat(ort(U)), "topshiriq ochilgandan yopilguncha")}
@@ -1329,7 +1332,7 @@ const SAH = {
     const L = tarifQatorlar(d), { k: K } = sanaQ(), YO = { u: ["⬆", "Qimmatroqqa", "var(--green)", "tg"], d: ["⬇", "Arzonroqqa", "var(--red)", "tr"], t: ["⇄", "Teng narx", "#8DCBFF", "tb"], x: ["❔", "Narxi noma'lum", "var(--dim)", "tx"] };
     const n = (y) => L.filter((r) => r.yo === y).length, kun = (A) => { const a = Array(K).fill(0); A.forEach((r) => { if (r.kun >= 1 && r.kun <= K) a[r.kun - 1]++; }); return a; }, bug = L.filter((r) => r.kun === K).length;
     const so = (v) => v === null ? "—" : fmt(v), fs = (v) => v === null ? "·" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
-    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
       ${kpi("💱", "Tarifi o'zgardi", L.length, `shu oy · bugun +${fmt(bug)}${d.boshi ? ` · yozuv ${esc(d.boshi)} dan` : ""}`, { spark: spark(kun(L), "#A78BFA") })}
       ${kpi("⬆", "Qimmatroq tarifga", n("u"), `${vf(pct(n("u"), L.length))}% · oyiga +${fmt(L.filter((r) => r.yo === "u").reduce((a, r) => a + r.farq, 0))} so'm`, { rang: "var(--green)", spark: spark(kun(L.filter((r) => r.yo === "u")), "#3EE08F"), bos: "F.trY='u';chizJadvallar()" })}
       ${kpi("⬇", "Arzonroq tarifga", n("d"), `${vf(pct(n("d"), L.length))}% · oyiga −${fmt(Math.abs(L.filter((r) => r.yo === "d").reduce((a, r) => a + r.farq, 0)))} so'm`, { rang: "var(--red)", spark: spark(kun(L.filter((r) => r.yo === "d")), "#FF6B7A"), bos: "F.trY='d';chizJadvallar()" })}
@@ -1372,7 +1375,7 @@ const SAH = {
     Object.values(SG).forEach((o) => Object.assign(o, oltSigim(o.A)));
     const sig = (t) => Object.values(SG).filter((o) => !t || o.tm === t).reduce((a, o) => ({ tol: a.tol + o.tol, un: a.un + o.un, bp: a.bp + o.bp, pon: a.pon + o.pon }), { tol: 0, un: 0, bp: 0, pon: 0 }), SJ = sig(""), fz = (a, b2) => vf(Math.round(a * 1000 / (b2 || 1)) / 10);
     let h = `<div class="xs muted" style="margin:-4px 0 2px">SBMS «2.3.1.6 Оборудование сетей ШПД» · ${esc(d.sana || "")} holati · yuklangan ${esc(d.vaqt || "")}${O ? ` · farq — ${esc(O.sana)} yuklashiga nisbatan (+ band ko'paydi)` : ""}</div>
-      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
       ${kpi("📡", "Montaj qilingan portlar", J.p, `${fmt(J.n)} ta splitter · ${new Set(L.map((r) => r.olt)).size} ta OLT/tarmoq`)}
       ${kpi("🔧", "Montaj qilinmagan", SJ.un, `to'liq sig'im ${fmt(SJ.tol)} (${fmt(SJ.pon)} PON × 32) · butunlay bo'sh PON ${fmt(SJ.bp)}`, { rang: "#8DCBFF" })}
       ${kpi("📶", "Band (to'liq sig'imdan)", `${fz(J.b, SJ.tol)}%`, `montajdan <b>${fz(J.b, J.p)}%</b> · ${fmt(J.b)} port band${oJ ? ` · ${df(J.b - oJ[1])}` : ""}`, { rang: rangF(J.b * 100 / (SJ.tol || 1)) })}
@@ -1432,21 +1435,21 @@ const SAH = {
     if (!d.bor) return bosBlok(d.xato && /action|noma.lum|unknown/i.test(d.xato) ? "Avariyalar uchun Apps Script hali yangilanmagan" : "Avariyalar hali kelmagan (serverda 📶 kuzatuvchi — bs_kuzat.py — ishga tushgach, «7-bog'lama» guruhidagi xabarlar shu yerda ko'rinadi)");
     const H = bsPayt(d), { k: K, o: O, y: Y } = sanaQ(), n = oyKunlari(), O2 = String(O).padStart(2, "0");
     const L = bsQatorlar(d.rows, H), oyP = `${Y}-${O2}-`, bugP = `${oyP}${String(K).padStart(2, "0")}`;
-    const T = (r) => (!F.bsTur || r.tur === F.bsTur) && (!F.bsT || r.tm === F.bsT) && (!F.bsG || r.g === F.bsG);
+    const T = (r) => (!F.bsTur || r.tur === F.bsTur) && (!F.bsT || r.tm === F.bsT) && (!F.bsG || r.g === F.bsG) && (!F.bsQ || (F.bsQ === "q") === r.qy);
     const OY = L.filter((r) => r.bs.startsWith(oyP) && T(r)), BUG = OY.filter((r) => r.bs.startsWith(bugP));
     const OCH = L.filter((r) => !r.t && T(r)).sort((a, b) => b.dv - a.dv), ochY = OCH.filter((r) => r.dv <= 3 * 86400), ochE = OCH.filter((r) => r.dv > 3 * 86400);
-    const tiklangan = OY.filter((r) => r.t), servisS = OY.filter((r) => r.g === "servis").reduce((a, r) => a + r.dvOy, 0), ort = tiklangan.length ? tiklangan.reduce((a, r) => a + r.dv, 0) / tiklangan.length : 0;
+    const tiklangan = OY.filter((r) => r.t), SV = OY.filter((r) => r.g === "servis"), SVq = SV.filter((r) => r.qy), SVa = F.bsQ === "q" ? SV : SV.filter((r) => !r.qy), dvS = (A) => A.reduce((a, r) => a + r.dvOy, 0), ort = tiklangan.length ? tiklangan.reduce((a, r) => a + r.dv, 0) / tiklangan.length : 0;
     const uzoq = OY.filter((r) => r.dv >= 3600), kun = Array(n).fill(0); OY.forEach((r) => { const k = +r.bs.slice(8, 10); if (k >= 1 && k <= n) kun[k - 1]++; });
     const turS = (A) => ["BS", "MSAN", "OLT"].map((t) => [t, A.filter((r) => r.tur === t).length]).filter((x) => x[1]).map(([t, v]) => `${BS_TUR[t][0]} ${t} ${fmt(v)}`).join(" · ") || "—";
     const TMs = [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Boshqa").sort();
     let h = `<div class="xs muted" style="margin:-4px 0 2px"><b style="color:var(--soft)">${esc(OYNOM[O - 1][0].toUpperCase() + OYNOM[O - 1].slice(1))} ${Y}, 1–${K}</b> · boshqa oyni ko'rish uchun tepadan sanani tanlang · «7-bog'lama» guruhidagi monitoring xabarlari · BS — mobil baza stansiyalari, MSAN va OLT — simli tarmoq qurilmalari · yangilandi ${esc(d.vaqt || "")}</div>
-      <div class="tblbar" style="margin:0">${[tanlov("bsTur", "Barcha turlar", [["BS", "🗼 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"], ["Q", "🔧 Boshqa qurilma (NR, PTN)"]]), tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]]), tanlov("bsT", "Barcha tumanlar", TMs)].join("").replaceAll("chizJadvallar()", "chiz()")}
-        ${F.bsTur || F.bsT || F.bsG ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';F.bsG='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
-      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="tblbar" style="margin:0">${[tanlov("bsTur", "Barcha turlar", [["BS", "🗼 BS (baza stansiya)"], ["MSAN", "☎️ MSAN"], ["OLT", "🔆 OLT"], ["Q", "🔧 Boshqa qurilma (NR, PTN)"]]), tanlov("bsG", "Avariya turi: hammasi", [["servis", "📵 Servis ketgan"], ["elektr", "⚡ Elektr o'chgan"], ["boshqa", "🔧 Boshqa"]]), tanlov("bsT", "Barcha tumanlar", TMs), tanlov("bsQ", "Elektr manbai: hammasi", [["q", "☀️ Quyosh panelli BS"], ["t", "Quyosh panellilarsiz"]])].join("").replaceAll("chizJadvallar()", "chiz()")}
+        ${F.bsTur || F.bsT || F.bsG || F.bsQ ? `<button class="ctl" onclick="F.bsTur='';F.bsT='';F.bsG='';F.bsQ='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
       ${["servis", "elektr"].map((g) => { const q = BS_G[g], hz = ochY.filter((r) => r.g === g), A = OY.filter((r) => r.g === g);
-        return kpi(q[0], `${q[1]} — hozir`, hz.length, `bugun ${fmt(BUG.filter((r) => r.g === g).length)} · oy ${fmt(A.length)} · jami ${bsDv(A.reduce((a, r) => a + r.dvOy, 0), 1)}`, { rang: hz.length ? q[2] : "var(--green)", bos: `F.bsG=F.bsG==='${g}'?'':'${g}';chiz()` }); }).join("")}
+        return kpi(q[0], `${q[1]} — hozir`, hz.length, `bugun ${fmt(BUG.filter((r) => r.g === g).length)} · oy ${fmt(A.length)}${g === "servis" ? "" : ` · jami ${bsDv(dvS(A), 1)}`}`, { rang: hz.length ? q[2] : "var(--green)", bos: `F.bsG=F.bsG==='${g}'?'':'${g}';chiz()` }); }).join("")}
       ${kpi("📅", "Oy avariyalari", OY.length, `bugun +${fmt(BUG.length)} · ${turS(OY)}`, { spark: spark(kun.slice(0, K), "#FF8E9B") })}
-      ${kpi("⏱", "Jami servis yo'q vaqt", `<span style="color:var(--red)">${bsDv(servisS, 1)}</span>`, `shu oy, 📵 servis ketgan ${fmt(OY.filter((r) => r.g === "servis").length)} ta avariya yig'indisi`, { kichik: 1 })}
+      ${kpi("⏱", F.bsQ === "q" ? "☀️ Servis yo'q vaqt" : "Jami servis yo'q vaqt", `<span style="color:var(--red)">${bsDv(dvS(SVa), 1)}</span>`, `shu oy, 📵 servis ketgan ${fmt(SVa.length)} ta avariya${!F.bsQ && SVq.length ? `<br>☀️ quyosh panelli ${fmt(new Set(SVq.map((r) => r.ob)).size)} ta BS alohida: ${bsDv(dvS(SVq), 1)} (${fmt(SVq.length)} ta)` : ""}`, { kichik: 1 })}
       ${kpi("⌛", "O'rtacha tiklanish", bsDv(ort, 1), `${fmt(tiklangan.length)} ta tiklangan avariya bo'yicha`, { kichik: 1 })}
       ${kpi("⚠️", "1 soatdan uzoq", uzoq.length, `oy avariyalarining ${vf(pct(uzoq.length, OY.length))}% · adminlarga xabar boradi`, { rang: uzoq.length ? "var(--yellow)" : "", bos: "F.bsU='1';chizJadvallar()" })}</div>`;
     // hozir o'chiqlar
@@ -1455,12 +1458,12 @@ const SAH = {
         <div style="display:flex;flex-direction:column;gap:8px">${A.map((r) => bsOchQator(r)).join("")}</div>` : ""; }).join("") : `<div class="bos" style="padding:18px">✅ Hozir o'chiq BS yoki qurilma yo'q</div>`}
       ${ochE.length ? `<div class="xs muted" style="margin-top:12px">❔ Yana ${fmt(ochE.length)} ta avariya 3 kundan ko'p ochiq turibdi — tiklangani haqida xabar kelmagan bo'lishi mumkin${exRuxsat() && ochE.some((r) => r.och) ? " (bosing — qo'lda tiklandi deb belgilash)" : ""}: ${ochE.slice(0, exRuxsat() ? 40 : 8).map((r) => exRuxsat() && r.och ? `<span style="cursor:pointer;color:var(--soft);text-decoration:underline dotted" data-id="${esc(r.id)}" onclick="bsTiklaOch(this.dataset.id)">${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})</span>` : `${esc(r.ob)} (${esc(bsVaqtM(r.b).slice(0, 5))})`).join(", ")}${ochE.length > (exRuxsat() ? 40 : 8) ? "…" : ""}</div>` : ""}</div>`;
     // tumanlar
-    h += `<div class="g3">${TMs.map((t) => { const A = L.filter((r) => r.bs.startsWith(oyP) && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)), q = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG)).length,
+    h += `<div class="g3">${TMs.map((t) => { const A = L.filter((r) => r.bs.startsWith(oyP) && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG) && (!F.bsQ || (F.bsQ === "q") === r.qy)), q = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && (!F.bsTur || r.tur === F.bsTur) && (!F.bsG || r.g === F.bsG) && (!F.bsQ || (F.bsQ === "q") === r.qy)).length,
       bu = A.filter((r) => r.bs.startsWith(bugP)).length;
       return `<div class="glass card" style="cursor:pointer" onclick="F.bsT=F.bsT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div>${q ? `<span class="tag tr">🔴 ${fmt(q)} o'chiq</span>` : `<span class="tag tg">✅ hammasi ishlayapti</span>`}</div>
         <div class="row" style="align-items:baseline;gap:8px;margin:8px 0 4px"><span class="num" style="font-size:34px">${fmt(A.length)}</span><span class="sm muted">avariya shu oy · bugun +${fmt(bu)}</span></div>
-        <div class="row sm" style="gap:14px;margin:4px 0 2px;flex-wrap:wrap">${["servis", "elektr"].map((g) => { const B = A.filter((r) => r.g === g), hz = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && r.g === g).length;
-          return `<span style="color:${BS_G[g][2]}">${BS_G[g][0]} <b>${fmt(B.length)}</b> <span class="xs muted">${bsDv(B.reduce((a, r) => a + r.dvOy, 0), 1)}${hz ? ` · hozir ${fmt(hz)}` : ""}</span></span>`; }).join("")}</div>
+        <div class="row sm" style="gap:14px;margin:4px 0 2px;flex-wrap:wrap">${["servis", "elektr"].map((g) => { const B = A.filter((r) => r.g === g), Bq = g === "servis" && !F.bsQ ? B.filter((r) => r.qy) : [], hz = L.filter((r) => !r.t && r.dv <= 3 * 86400 && r.tm === t && r.g === g && (!F.bsQ || (F.bsQ === "q") === r.qy)).length;
+          return `<span style="color:${BS_G[g][2]}">${BS_G[g][0]} <b>${fmt(B.length)}</b> <span class="xs muted">${bsDv(dvS(B) - dvS(Bq), 1)}${Bq.length ? ` + ☀️ ${bsDv(dvS(Bq), 1)}` : ""}${hz ? ` · hozir ${fmt(hz)}` : ""}</span></span>`; }).join("")}</div>
         <div class="xs muted">${turS(A)}</div><div class="row xs" style="gap:12px;margin-top:8px;flex-wrap:wrap"><span>⚠️ 1 soatdan uzoq <b>${fmt(A.filter((r) => r.dv >= 3600).length)}</b></span></div></div>`; }).join("")}</div>`;
     // kunlik grafik + sabablar
     const SB = {}; OY.forEach((r) => { const s = r.sabab || (r.tur === "BS" ? "Sabab ko'rsatilmagan" : "Javob bermadi (so'rovlarga)"); SB[s] = (SB[s] || 0) + 1; });
@@ -1469,11 +1472,11 @@ const SAH = {
       <div class="glass card"><div class="ttl">Avariya sabablari</div><div class="xs muted" style="margin-bottom:10px">shu oy · <span style="color:var(--red)">■</span> servis ketgan · <span style="color:var(--yellow)">■</span> elektr o'chgan</div>
       ${SBL.map(([s, v]) => `<div style="margin-bottom:10px"><div class="between sm"><span>${esc(s)}</span><b>${fmt(v)}</b></div><div class="trk" style="margin-top:4px"><i style="width:${v * 100 / sbMx}%;background:${(({ servis: "var(--red)", elektr: "var(--yellow)" })[/сервис|javob bermadi/i.test(s) ? "servis" : /электропит/i.test(s) ? "elektr" : ""]) || "#8FA6CC"}"></i></div></div>`).join("") || `<div class="muted sm">—</div>`}</div></div>`;
     // eng ko'p o'chadiganlar
-    const og = {}; OY.forEach((r) => { const o = og[r.ob] || (og[r.ob] = { ob: r.ob, izoh: r.izoh, tur: r.tur, tm: r.tm, n: 0, s: 0, ox: "", ss: 0, es: 0 }); o.n++; if (r.g === "servis") o.ss += r.dvOy; else if (r.g === "elektr") o.es += r.dvOy; o[r.g] = (o[r.g] || 0) + 1; if (r.bs > o.ox) o.ox = r.bs; });
+    const og = {}; OY.forEach((r) => { const o = og[r.ob] || (og[r.ob] = { ob: r.ob, izoh: r.izoh, tur: r.tur, tm: r.tm, qy: r.qy, n: 0, s: 0, ox: "", ss: 0, es: 0 }); o.n++; if (r.g === "servis") o.ss += r.dvOy; else if (r.g === "elektr") o.es += r.dvOy; o[r.g] = (o[r.g] || 0) + 1; if (r.bs > o.ox) o.ox = r.bs; });
     const OG = Object.values(og);
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏚 Eng ko'p o'chadiganlar</div><div class="xs muted">shu oy · nomini bosing — uning avariyalari · 📵 va ⚡ vaqt alohida: elektr o'chsa ham akkumulyatorda servis ishlab turadi</div></div>${exBtn("bsO")}</div>
       ${jadval("bsO", { nom: "eng_kop_ochadigan", sort: { k: "ss", d: -1 }, rows: () => OG, cols: [
-        { k: "ob", n: "BS / qurilma", f: (o) => `<b style="cursor:pointer" onclick="TBL.bsA&&(TBL.bsA.q=${esc(JSON.stringify(o.ob))});chizJadvallar()">${esc(o.ob)}</b>${o.izoh ? ` <span class="xs muted">${esc(o.izoh)}</span>` : ""}` },
+        { k: "ob", n: "BS / qurilma", f: (o) => `<b style="cursor:pointer" onclick="TBL.bsA&&(TBL.bsA.q=${esc(JSON.stringify(o.ob))});chizJadvallar()">${esc(o.ob)}</b>${o.qy ? ` <span title="Quyosh paneli bilan ishlaydi">☀️</span>` : ""}${o.izoh ? ` <span class="xs muted">${esc(o.izoh)}</span>` : ""}` },
         { k: "tur", n: "Tur", f: (o) => bsTeg(o.tur), x: (o) => o.tur }, { k: "tm", n: "Tuman" }, { k: "n", n: "Avariya", r: 1, f: (o) => `<b>${fmt(o.n)}</b>` },
         { k: "servis", n: "📵 Servis", r: 1, s: (o) => o.servis || 0, f: (o) => o.servis ? `<b style="color:var(--red)">${fmt(o.servis)}</b>` : "·", x: (o) => o.servis || 0 },
         { k: "elektr", n: "⚡ Elektr", r: 1, s: (o) => o.elektr || 0, f: (o) => o.elektr ? `<b style="color:var(--yellow)">${fmt(o.elektr)}</b>` : "·", x: (o) => o.elektr || 0 },
@@ -1502,13 +1505,13 @@ const SAH = {
     const TM = [...new Set(L.map((r) => r.tm))].sort(), yig = (A) => { const q = {}; ["n", "a", "nf", "s1", "s2", "s3", "p", "i", "b", "k", "c", "sof", "port", "bosh"].forEach((k) => (q[k] = A.reduce((a, r) => a + (r[k] || 0), 0))); q.f = q.n ? q.a * 100 / q.n : 0; return q; };
     const J = yig(L), bil = L.filter((r) => r.olt && r.n >= 100), past = bil.slice().sort((a, b) => a.f - b.f)[0], kop = bil.slice().sort((a, b) => b.nf - a.nf)[0], nom = L.filter((r) => !r.olt).reduce((a, r) => a + r.n, 0);
     const fz = (f) => `${vf(Math.round(f * 10) / 10)}%`, rg = (f) => f >= 70 ? "var(--green)" : f >= 50 ? "var(--yellow)" : "var(--red)", son = (v, r) => v ? `<span style="color:${r}">${fmt(v)}</span>` : "·";
-    let h = `<div class="xs muted" style="margin:-4px 0 2px">holatlar — oxirgi tekshirish fayli${d.tekshiruv ? ` (${esc(d.tekshiruv)})` : ""}, har yuklashda o'zi yangilanadi · qurilma — klik ma'lumoti${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
+    let h = `<div class="xs muted" style="margin:-4px 0 2px">holatlar — oxirgi tekshirish fayli${d.tekshiruv ? ` (${esc(sanaKor(d.tekshiruv))})` : ""}, har yuklashda o'zi yangilanadi · qurilma — klik ma'lumoti${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
       ${kpi("📡", "AAB ulushi", fz(J.f), `${fmt(J.a)} / ${fmt(J.n)} · ${fmt(new Set(L.filter((r) => r.olt).map((r) => r.olt)).size)} ta qurilma`, { rang: rg(J.f) })}
       ${kpi("💤", "Nofaol", J.nf, `1 oy ${fmt(J.s1)} · 2 oy ${fmt(J.s2)} · 3 oy ${fmt(J.s3)} · predeaktiv ${fmt(J.p)}`, { rang: "var(--yellow)" })}
       ${past ? kpi("🔻", "Eng past AAB", fz(past.f), `${esc(past.nom)} · ${esc(past.tm)} · nofaol ${fmt(past.nf)}`, { rang: "var(--red)", bos: `aoTanla(${esc(JSON.stringify(past.olt))})` }) : ""}
       ${kop ? kpi("📵", "Eng ko'p nofaol", kop.nf, `${esc(kop.nom)} · ${esc(kop.tm)} · AAB ${fz(kop.f)}`, { bos: `aoTanla(${esc(JSON.stringify(kop.olt))})` }) : ""}</div>
-      <div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)); return `<div class="glass card" style="cursor:pointer;${F.aoT === t ? "border:2px solid var(--green)" : ""}" onclick="F.aoT=F.aoT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><b style="color:${rg(q.f)}">${fz(q.f)}</b></div>
+      <div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), NB = D.otmish ? null : nfBugun(); if (NB && NB.td[t] !== undefined) q.sof = NB.td[t]; return `<div class="glass card" style="cursor:pointer;${F.aoT === t ? "border:2px solid var(--green)" : ""}" onclick="F.aoT=F.aoT==='${esc(t)}'?'':'${esc(t)}';chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><b style="color:${rg(q.f)}">${fz(q.f)}</b></div>
         <div class="trk" style="height:10px;margin:8px 0"><i style="width:${q.f}%;background:${rg(q.f)}"></i></div><div class="between xs"><span>AAB <b>${fmt(q.a)}</b></span><span>nofaol <b>${fmt(q.nf)}</b></span>${d.kun ? `<span>bugun <b style="color:${q.sof >= 0 ? "var(--green)" : "var(--red)"}">${q.sof >= 0 ? "+" : "−"}${fmt(Math.abs(q.sof))}</b></span>` : ""}</div></div>`; }).join("")}</div>`;
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🗄 Qurilmalar bo'yicha</div><div class="xs muted">nomini bosing — shu qurilmadagi nofaollar ro'yxati · bo'sh port — SBMS OLT hisobotidan (yo'q bo'lsa «—»)${nom ? ` · ${fmt(nom)} ta abonentning qurilmasi noma'lum (yangi ulanganlar)` : ""}</div></div>
       <div class="row" style="flex-wrap:wrap">${tanlov("aoT", "Barcha tumanlar", TM)}${tanlov("aoF", "AAB ulushi: hammasi", [["p", "🔴 50% dan past"], ["o", "🟡 50–70%"], ["y", "🟢 70% dan yuqori"]])}${exBtn("aoO")}</div></div>
@@ -1547,7 +1550,7 @@ const SAH = {
     const joy = F.drT ? ` · ${esc(F.drT)}` : "", pul = (k) => ({ r: 1, f: (r) => fmt(Math.round(r[k])), x: (r) => Math.round(r[k]) });
     const ust = [{ k: "n", n: "To'lagan", r: 1, f: (r) => fmt(r.n) }, { k: "s", n: "Daromad, so'm", ...pul("s"), f: (r) => `<b style="color:var(--green)">${fmt(Math.round(r.s))}</b>` }, { k: "ul", n: "Ulushi", r: 1, s: (r) => r.s, f: (r) => `${vf(ul(r).toFixed(1))}%`, x: (r) => Math.round(ul(r) * 10) / 10 },
       { k: "k", n: "Kutilmoqda", r: 1, f: (r) => r.k ? fmt(r.k) : "·", x: (r) => r.k }, { k: "ks", n: "Kutilayotgan, so'm", ...pul("ks"), f: (r) => r.ks ? `<span style="color:var(--yellow)">${fmt(Math.round(r.ks))}</span>` : "·" }];
-    return `<div class="xs muted" style="margin:-4px 0 2px">${FY ? `SBMS'da haqiqatan hisoblangan summa, faqat B2C · fayl: ${esc(FY.fayl)} (hisoblash odatda oldingi kun oxirigacha) · shu faylda kelgan to'lov: ${fmt(FY.tolov)} so'm · «kutilmoqda» — active va puli bor idle abonentlar × tarif narxi` : `⚠️ taxminiy: active abonentlar × tarif narxi, faqat B2C — shu oy hisoblash fayli yuklanmagan (botda: 📥 Fayl yuklash → 💵 Daromad) · o'chib, qayta yonmaganlar hisoblanmaydi`}${d.tekshiruv ? ` · holat: ${esc(d.tekshiruv)}` : ""}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
+    return `<div class="xs muted" style="margin:-4px 0 2px">${FY ? `SBMS'da haqiqatan hisoblangan summa, faqat B2C · fayl: ${esc(FY.fayl)} (hisoblash odatda oldingi kun oxirigacha) · shu faylda kelgan to'lov: ${fmt(FY.tolov)} so'm · «kutilmoqda» — active va puli bor idle abonentlar × tarif narxi` : `⚠️ taxminiy: active abonentlar × tarif narxi, faqat B2C — shu oy hisoblash fayli yuklanmagan (botda: 📥 Fayl yuklash → 💵 Daromad) · o'chib, qayta yonmaganlar hisoblanmaydi`}${d.tekshiruv ? ` · holat: ${esc(sanaKor(d.tekshiruv))}` : ""}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
       ${d.ochBor ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ Shu oyning «O'chadiganlar» ro'yxati yuklanmagan — kim hali to'lamagani noma'lum${FY ? ", «kutilmoqda» 0 ko'rinadi" : ", hamma active abonent «to'lagan» deb sanalgan"}.</div>`}
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(min(205px,45%),1fr))">${kpi("💵", `Shu oy daromadi, so'm${joy}`, mln(J.s), `${fmt(J.n)} ta abonent`, { rang: "var(--green)" })}
       ${kpi("🆕", "Shu oyda kelgan daromad, so'm", mln(J.ys), `${fmt(J.y)} ta yangi ulangan · jamining ${vf((J.s ? J.ys * 100 / J.s : 0).toFixed(1))}% (jamiga kiradi)`, { rang: "var(--green)" })}
@@ -1679,7 +1682,7 @@ const SAH = {
     let h = `<div class="xs muted" style="margin:-4px 0 2px"><b style="color:var(--soft)">${esc(D.sana)}</b> · me'yor: har ish soatida bitta hisobot — <b>rasm + lokatsiya</b> · Du–Ju 09–17, Sh 09–15, tushlik 13–14 hisobga kirmaydi, Yakshanba dam · «7-Боғлама линия назоратчилари» guruhi · yangilandi ${esc(d.vaqt || "")}</div>
       <div class="tblbar" style="margin:0">${tanlov("nzT", "Barcha tumanlar", TMs).replaceAll("chizJadvallar()", "chiz()")}${tanlov("nzK", "Xaritada: hamma", X.nz.filter((n) => !F.nzT || n.tm === F.nzT).map((n) => n.ism)).replaceAll("chizJadvallar()", "chiz()")}
         ${F.nzT || F.nzK ? `<button class="ctl" onclick="F.nzT='';F.nzK='';chiz()">✕ Filtrni olib tashlash</button>` : ""}</div>
-      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">
       ${kpi("✅", S.length ? "Bugungi me'yor" : "Bugun dam olish kuni", S.length ? (jami ? `${vf(pct(ok, jami))}%` : "—") : "—", S.length ? (jami ? `${fmt(ok)} / ${fmt(jami)} soat bajarildi · 🟡 ${fmt(qi)} · 🔴 ${fmt(yo)}` : "birinchi soat hali tugamagan") : "hisobot talab qilinmaydi",
         { rang: !jami ? "" : ok / jami >= .9 ? "var(--green)" : ok / jami >= .6 ? "var(--yellow)" : "var(--red)" })}
       ${kpi("🔇", "Hozir jim", ishda ? jim.length : "—", D.otmish ? "o'tgan kun" : !S.length ? "ish kuni emas" : !ishda ? "hozir ish vaqti emas" : jim.length ? "1 soatdan beri hisobot yo'q: " + jim.slice(0, 4).map((n) => esc(n.ism.split(" ")[0])).join(", ") + (jim.length > 4 ? "…" : "") : "hamma oxirgi soatda yozgan",
@@ -1744,7 +1747,7 @@ const SAH = {
     const t = (D.tumanlar || []).find((x) => x.nom === nom) || {}, r = ((D.reja && D.reja.tumanlar) || []).find((x) => x.nom === nom), A = D.adm || {};
     const T = nfOxirgi(), q = T && T.t && T.t[nom], rT = (D.nf && D.nf.rejaT || {})[nom], kun = (A.tumanKunlik || {})[nom] || [];
     const aL = ((A.activelar) || []).filter((a) => a.tuman === nom), aH = r ? actHisob(aL, r.reja) : null;
-    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${kpi("🎯", "Sotuv rejasi", r ? `${vf(r.foiz)}%` : "—", r ? `${fmt(r.son)} / ${fmt(r.reja)}${r.son < r.reja ? ` · ${fmt(r.reja - r.son)} qoldi` : " · bajarildi ✓"}${rejaYoqQator(nom, r.son || 0, r.reja)}` : "reja kiritilmagan", { kichik: 1 })}
+    let h = `<div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(var(--km),1fr))">${kpi("🎯", "Sotuv rejasi", r ? `${vf(r.foiz)}%` : "—", r ? `${fmt(r.son)} / ${fmt(r.reja)}${r.son < r.reja ? ` · ${fmt(r.reja - r.son)} qoldi` : " · bajarildi ✓"}${rejaYoqQator(nom, r.son || 0, r.reja)}` : "reja kiritilmagan", { kichik: 1 })}
       ${kpi("🔗", "Active rejasi", aH ? `${vf(aH.f)}%` : "—", aH ? `${fmt(aH.son)} / ${fmt(r.reja)} · bugun +${fmt(aH.bu)} · kuniga ${fmt(aH.ker)} kerak · prognoz ~${fmt(aH.prog)}` : "reja kiritilmagan", { kichik: 1, rang: "var(--green)", bos: `F.acT='${esc(nom)}';betga('active')` })}
       ${kpi("📈", "Sotuv", t.jami || 0, `active ${fmt(t.active)} · idle ${fmt(t.idle)}`)}${kpi("📶", "AAB", q ? q[0] : 0, q ? `${rT ? `reja ${fmt(rT)} · ${vf(pct(q[0], rT))}%` : `AB'da ${fmt(q[1])}`} · AB'ning <b>${vf(pct(q[0], q[1]))}%</b> · +${q[2]} / −${q[3]}` : "tekshiruv yo'q", { rang: "#C4B5FD" })}
       ${kpi("⚡", "Bugun", kun[kun.length - 1] || 0, `kecha: ${kun[kun.length - 2] || 0}`, { spark: spark(kun, "#2FA8FF") })}
@@ -2075,17 +2078,20 @@ function bsPayt(d) {   // qaysi paytdagi holat: bugun — hozir, o'tgan sana —
   if (D && D.otmish) { const [k, o, y] = String(D.sana).split(".").map(Number); return new Date(y, o - 1, k, 23, 59, 59); }
   return bsVaqt(d && d.hozir) || new Date();
 }
+function sanaKor(s) { return String(s || "").replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3.$2.$1"); }   // "2026-12-29 19:32" → "29.12.2026 19:32"
 function bsVaqt(s) { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : null; }
 function bsVaqtM(d) { if (!d) return ""; const p = (x) => String(x).padStart(2, "0"); return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function bsDv(s, qisqa) { s = Math.max(0, Math.round(s || 0)); const k = Math.floor(s / 86400), so = Math.floor(s % 86400 / 3600), d = Math.floor(s % 3600 / 60);
   if (qisqa && s >= 3600) return k ? `${k} kun ${so} soat` : `${vf(Math.round(s / 360) / 10)} soat`;
   return k ? `${k} kun ${so} soat` : so ? `${so} soat ${d} daq` : `${d} daq`; }
 function bsTeg(t) { const q = BS_TUR[t] || BS_TUR.Q; return `<span class="tag ${q[2]}">${q[0]} ${q[1]}</span>`; }
+const BS_QUYOSH = ["56739", "56740", "56741", "56742", "56743", "56744", "5882"];   // quyosh paneli bilan ishlaydi (claude/bs_hisoblagichlar.md): kechasi o'chishi umumiy servissiz vaqtga qo'shilmaydi
+function bsQuyosh(ob) { const m = String(ob || "").match(/^NV[A-Z]{2}_(\d+)(?:_|$)/); return !!m && BS_QUYOSH.includes(m[1]); }
 function bsQatorlar(rows, H) {   // H — holat payti: undan keyin boshlanganlar chiqmaydi, keyin tiklanganlar o'sha paytda o'chiq
   return (rows || []).map((x) => { const b = bsVaqt(x[7]), t0 = bsVaqt(x[8]), t = t0 && t0 <= H ? t0 : null, tur = BS_TUR[x[1]] ? String(x[1]) : "Q";
     const dv = t && b ? Math.max(0, (t - b) / 1000) : b ? Math.max(0, (H - b) / 1000) : 0;
     return { id: String(x[0]), tur, tm: x[2] && x[2] !== "Boshqa" ? String(x[2]) : /^NVNB/.test(String(x[3])) ? "Navbahor" : "Boshqa", ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), muhim: String(x[6] || ""),
-      b, t, bs: String(x[7] || ""), ts: t ? String(x[8] || "") : "", dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]), och: !x[8], ql: bsQol(x) }; }).filter((r) => r.b && r.b <= H);
+      b, t, bs: String(x[7] || ""), ts: t ? String(x[8] || "") : "", dv, dvOy: dv, ats: String(x[10] || ""), g: bsGuruh(tur, x[5]), och: !x[8], ql: bsQol(x), qy: x[1] === "BS" && bsQuyosh(x[3]) }; }).filter((r) => r.b && r.b <= H);
 }
 function bsQol(x) {   // 12-ustun: saytda qo'lda tiklangan — monitoring keyin haqiqiy vaqtni yuborsa, tugadi mos kelmaydi va belgi chiqmaydi
   const q = String(x[11] || "").split("|"); return q[0] && q[0] === String(x[8] || "") ? { kim: q[1] || "", qachon: q[2] || "", izoh: q[3] || "" } : null;
@@ -2503,6 +2509,10 @@ function aabDinamika(tarix, reja) {   // TV'dagi kabi: chiziq — kuniga oxirgi 
     if (b.c) g += `<rect x="${cx}" y="${o2}" width="${bw}" height="${yb(b.c)}" rx="3" fill="${QI}"/>${yoz(b.c) ? `<text x="${x(d)}" y="${o2 + yb(b.c) + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${QI}">−${fmt(b.c)}</text>` : ""}`; });
   for (let d = 1; d <= oxir; d++) g += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="${d === K ? 800 : 500}" fill="${d === K ? "#fff" : new Date(Y, O - 1, d).getDay() === 0 ? QI : XR}">${d}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">${g}</svg>`;
+}
+function nfKerak() {   // rejaga kuniga kerak: kun boshidagi AAB dan (bosh sahifa va kunlik hisobotdagi kabi)
+  const T = nfOxirgi(), nr = D.nf && D.nf.reja; if (!T || !nr || T.a >= nr) return 0;
+  const NB = nfBugun(); return Math.max(1, Math.ceil((nr - (NB ? NB.b.a : T.a)) / Math.max(1, oyKunlari() - sanaQ().k + 1)));
 }
 function nfBugun() {   // bugungi yuklashlar: ertalabki (birinchi) yuklashga nisbatan o'sish
   const L = nfTekshiruvlar().filter((e) => bugunSanami(e.s)); if (!L.length) return null;
