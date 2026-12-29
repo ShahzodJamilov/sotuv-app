@@ -1584,7 +1584,7 @@ const SAH = {
       ${kpi("🏢", `Loginlar${F.bbT ? ` · ${esc(F.bbT)}` : ""}`, A.length, `${fmt(TS.length)} ta tashkilot${T0 ? ` · ${teg(farq("", 0))}` : ""}`)}
       ${kpi("✅", "AAB", `${vf(pct(aab(A), A.length))}%`, `${fmt(aab(A))} / ${fmt(A.length)} ta login${T0 ? ` · ${teg(farq("", 1))}` : ""}`, { rang: "var(--green)", spark: spark(spr, "#3EE08F") })}
       ${kpi("🔴", "AAB emas", Z.length, "ro'yxati pastda, telefoni bilan", { rang: Z.length ? "var(--red)" : "var(--green)" })}
-      ${kpi("💳", "Manfiy balans, mln so'm", mnS ? `−${vf((-mnS / 1e6).toFixed(1))}` : "0", `${fmt(MN.length)} ta tashkilot · muddati o'tgan qarz emas, hozirgi balans`, { rang: mnS ? "var(--yellow)" : "", kichik: 1 })}</div>
+      ${kpi("💳", "Qarz, mln so'm", mnS ? vf((-mnS / 1e6).toFixed(1)) : "0", `${fmt(MN.length)} ta tashkilot qarzdor · hozirgi balans bo'yicha`, { rang: mnS ? "var(--red)" : "var(--green)", kichik: 1 })}</div>
       <div class="g3">${TM.map((t) => { const B = L.filter((r) => r.tm === t), y = B.filter((r) => r.reg.startsWith(oy)).length; return `<div class="glass card" style="cursor:pointer;${F.bbT === t ? "border:2px solid var(--green)" : ""}" data-t="${esc(t)}" onclick="F.bbT=F.bbT===this.dataset.t?'':this.dataset.t;chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div>${T0 ? teg(farq(t, 0)) : ""}</div>
         <div class="between" style="align-items:flex-end;margin-top:6px"><div style="font-size:26px;font-weight:800">${fmt(B.length)}</div><b style="color:var(--green)">AAB ${vf(pct(aab(B), B.length))}%</b></div><div class="trk" style="margin:8px 0"><i style="width:${pct(aab(B), B.length)}%;background:var(--green)"></i></div>
         <div class="xs muted">AAB ${fmt(aab(B))} · <b style="color:var(--red)">AAB emas ${fmt(B.length - aab(B))}</b> · ${esc(oyN)}da yangi ${fmt(y)}</div></div>`; }).join("")}</div>`;
@@ -1599,12 +1599,12 @@ const SAH = {
     h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📞 AAB emaslar — qo'ng'iroq uchun</div><div class="xs muted">telefonda raqamni bossangiz — qo'ng'iroq</div></div>${exBtn("bbZ")}</div>
       <div class="tblbar">${qidiruv("bbZ", "Tashkilot, login yoki telefon...")}${tanlov("bbZh", "Barcha holatlar", [...new Set(Z.map((r) => r.hol))].sort())}</div>
       <div style="max-height:560px;overflow-y:auto">${jadval("bbZ", { nom: "b2b_aab_emas", sort: { k: "hol", d: 1 }, rows: () => Z.filter((r) => !F.bbZh || r.hol === F.bbZh), cols: b2Ust(["ab", "tel", "hol", "tm", "tr", "bal", "l", "reg"]) })}</div></div>`;
-    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏛 Tashkilotlar</div><div class="xs muted">balans — tashkilot hisobiniki, bir marta sanaladi · nomini bosing — loginlari</div></div>${exBtn("bbM")}</div>
+    h += `<div class="glass card"><div class="between" style="margin-bottom:8px"><div><div class="ttl">🏛 Tashkilotlar</div><div class="xs muted">qizil minus — qarz, plyus — oldindan to'langan · balans tashkilotniki, bir marta sanaladi · nomini bosing — loginlari</div></div>${exBtn("bbM")}</div>
       <div class="tblbar">${qidiruv("bbM", "Tashkilot yoki telefon...")}</div>
       <div style="max-height:560px;overflow-y:auto">${jadval("bbM", { nom: "b2b_tashkilotlar", sort: { k: "bal", d: 1 }, rows: () => TS, cols: [
         { k: "ab", n: "Tashkilot", f: (r) => `<b style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;display:inline-block;max-width:440px;white-space:normal" data-nom="${esc(r.ab)}" onclick="b2Tanla(this.dataset.nom)">${esc(r.ab)}</b>` }, { k: "n", n: "Login", r: 1 }, { k: "z", n: "AAB emas", r: 1, f: (r) => r.z ? `<b style="color:var(--red)">${fmt(r.z)}</b>` : "·" },
         { k: "bal", n: "Balans, so'm", r: 1, f: (r) => b2Pul(r.bal), x: (r) => r.bal }, { k: "tms", n: "Tuman" }, { k: "tel", n: "Telefon", f: b2Tel }] })}</div></div>`;
-    h += `<div class="glass card" id="bbR"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📋 To'liq ro'yxat</div><div class="xs muted">balans ustuni — tashkilot hisobi, uning har loginida bir xil (qo'shib bo'lmaydi)</div></div>${exBtn("bbJ")}</div>
+    h += `<div class="glass card" id="bbR"><div class="between" style="margin-bottom:8px"><div><div class="ttl">📋 To'liq ro'yxat</div><div class="xs muted">balans: qizil minus — qarz, plyus — oldindan to'langan (SBMS faylida ishora teskari) · tashkilotning har loginida bir xil, qo'shib bo'lmaydi</div></div>${exBtn("bbJ")}</div>
       <div class="tblbar">${qidiruv("bbJ", "Tashkilot, login yoki telefon...")}${tanlov("bbTr", "Barcha tariflar", [...new Set(A.map((r) => r.tr))].sort())}${tanlov("bbH", "Barcha holatlar", [...new Set(A.map((r) => r.hol))].sort())}${F.bbM ? `<button class="ctl" style="max-width:100%;white-space:normal;text-align:left" onclick="F.bbM='';chiz()">✕ ${esc(F.bbM.slice(0, 60))}</button>` : ""}</div>
       <div style="max-height:560px;overflow-y:auto">${jadval("bbJ", { nom: "b2b_abonentlar", sort: { k: "ab", d: 1 }, rows: () => A.filter((r) => (!F.bbTr || r.tr === F.bbTr) && (!F.bbH || r.hol === F.bbH) && (!F.bbM || r.ab === F.bbM)), cols: b2Ust(["ab", "l", "tm", "tr", "hol", "bal", "tel", "reg", "port"]) })}</div></div>`;
     ASOSIY = "bbJ";   // tepadagi Excel tugmasi — to'liq ro'yxat
@@ -1876,7 +1876,8 @@ function b2Malumot() {
     BB.t = Date.now(); BB.yuk = false; if (BET === "b2b") chiz(); })();
   return BB.d;
 }
-const b2Qatorlar = (d) => d.rows.map((x) => ({ l: x[0], tm: x[1], ab: x[2] || "(nomsiz)", tel: x[3], tr: x[4] || "—", port: x[5], reg: x[6] || "", bal: x[7] === "" ? null : Number(x[7]), hol: x[8] || "—", st: x[9], a: x[9] === "ААБ", old: x[10] || "", ketdi: x[11] || "" }));
+// DIQQAT: SBMS'ning shu hisobotida ishora teskari (plyus — qarz, minus — oldindan to'langan). "_b2b" da SBMS'dagidek turadi, bu yerda almashtiriladi: minus — qarz.
+const b2Qatorlar = (d) => d.rows.map((x) => ({ l: x[0], tm: x[1], ab: x[2] || "(nomsiz)", tel: x[3], tr: x[4] || "—", port: x[5], reg: x[6] || "", bal: x[7] === "" ? null : 0 - Number(x[7]), hol: x[8] || "—", st: x[9], a: x[9] === "ААБ", old: x[10] || "", ketdi: x[11] || "" }));
 const b2Hol = (r) => r.hol;
 const b2Pul = (v) => v === null ? "—" : `<b style="color:${v < 0 ? "var(--red)" : "inherit"}">${v < 0 ? "−" : ""}${fmt(Math.abs(Math.round(v)))}</b>`;
 const b2Tel = (r) => { let t = String(r.tel || "").replace(/\D/g, ""); if (t.length === 9) t = "998" + t; return t.length === 12 ? `<a href="tel:+${t}" style="color:inherit;white-space:nowrap">${esc(r.tel)}</a>` : esc(r.tel || "—"); };
@@ -1894,7 +1895,7 @@ function b2Tanla(n) { F.bbM = n; F.bbTr = F.bbH = ""; if (TBL.bbJ) TBL.bbJ.q = "
 function b2Demo() {
   const T = ["Qiziltepa", "Navbahor", "Konimex"], TR = ["Business A", "Business B", "Maktab 40", "Mahalla 10"], S = [["predeactivation", "Предотток"], ["suspend 1 month", "Блокированные 1 месяц"], ["suspend 2 month", "Блокированные 2 месяц"]];
   const rows = Array.from({ length: 96 }, (_, i) => { const z = i % 13 === 4, o = Math.floor(i / 3), q = z ? S[i % 3] : ["active", "ААБ"], oy = i % 24;
-    return ["b1" + String(i).padStart(10, "0"), T[(i * 7) % 5 % 3], `"NAMUNA TASHKILOT ${o + 1}" MCHJ`, "9000000" + String(o).padStart(2, "0"), TR[o % 4], "PON/pppoe", oy < 12 ? `2026-${String(oy + 1).padStart(2, "0")}-${String(1 + i % 25).padStart(2, "0")}` : `2024-0${1 + i % 9}-15`, String(o % 3 ? -(o * 137000) : o * 52000), q[0], q[1], i === 11 ? "" : i === 4 ? "ААБ" : i === 20 ? "Блокированные 1 месяц" : q[1], i === 50 ? "2026-12-29" : ""]; });
+    return ["b1" + String(i).padStart(10, "0"), T[(i * 7) % 5 % 3], `"NAMUNA TASHKILOT ${o + 1}" MCHJ`, "9000000" + String(o).padStart(2, "0"), TR[o % 4], "PON/pppoe", oy < 12 ? `2026-${String(oy + 1).padStart(2, "0")}-${String(1 + i % 25).padStart(2, "0")}` : `2024-0${1 + i % 9}-15`, String(o % 3 ? o * 37000 : -o * 52000), q[0], q[1], i === 11 ? "" : i === 4 ? "ААБ" : i === 20 ? "Блокированные 1 месяц" : q[1], i === 50 ? "2026-12-29" : ""]; });
   const son = (k) => { const m = {}; rows.filter((r) => !r[11]).forEach((r) => { const t = m[r[1]] || (m[r[1]] = [0, 0]); t[0]++; if (r[9] === "ААБ") t[1]++; }); m[T[0]][0] -= k; m[T[0]][1] -= k; return m; };
   return { ok: true, bor: true, vaqt: "2026-12-29 15:51", kun: "2026-12-29", asos: "2026-12-22", seg: "B2B, B2B SOHO, B2G, B2O", tarix: [["2026-12-15", son(3)], ["2026-12-22", son(1)], ["2026-12-29", son(0)]], rows };
 }
