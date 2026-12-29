@@ -536,7 +536,7 @@ const MENYU = [
       return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1], ["elektr", "⚡", "Elektr energiya", null, "", 1]]],
   ["B2B", [["b2b", "🏢", "B2B mijozlar", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
-  ["Hisobot", [["daromad", "💵", "Daromad", null, "", 1], ["hisobot", "📊", "Rahbariyat hisoboti", null, "", 1]]],
+  ["Hisobot", [["daromad", "💵", "Daromad", null, "", 1], ["hisobot", "📊", "Rahbariyatga hisobot", null, "", 1]]],
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
@@ -1534,14 +1534,9 @@ const SAH = {
     const d = drMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> Daromad hisoblanmoqda…`);
     if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
-    const FY = d.fayl && d.fayl.rows && d.fayl.rows.length ? d.fayl : null;   // SBMS hisoblash fayli (botdan) bo'lsa — summa shundan, tarif narxi faqat «kutilmoqda» uchun
-    const L = d.rows.map(([tm, olt, tr0, n0, k, reg, y0]) => { const n = FY ? 0 : n0, y = FY ? 0 : y0; const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), y: y || 0, ys: (y || 0) * (p || 0), yn: p === null ? n + k : 0 }; }).concat(FY ? FY.rows.map(([tm, olt, tr0, n, s, , reg, y, ys]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0);
-      return { tm, olt, tr: tr0 ? (ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0) : "❔ tarifi aniqlanmadi", n, k: 0, p, s, ks: 0, y, ys, yn: 0 }; }) : []);
-    const IDH = (D.adm && D.adm.idlelar) || [], IDL = IDH.filter((a) => !a.pulisiz).map((a) => { const tr0 = String(a.tarif || "").trim(), ak = tarifAksiya(tr0, d.oy, d.oy), p = ak ? ak.narx : tarifNarx(tr0), nomi = (x) => { const q = L.find((r) => tarifKalit(r.tr) === tarifKalit(x)); return q ? q.tr : x; };   // ⏳ idle: hali ulanmagan sotuv, faqat PULI BORLAR (foydalanuvchi qarori) — ulansa shu oy daromadiga qo'shiladi
-      return { tm: String(a.tuman || "").trim(), olt: "⏳ Idle — hali ulanmagan", tr: ak ? nomi(`ONLINE Home · yangi, dastlabki ${ak.oy} oy`) : nomi(tr0 || "—"), n: 0, k: 1, p, s: 0, ks: p || 0, y: 0, ys: 0, yn: p === null ? 1 : 0, i: 1, is: p || 0 }; });
-    L.push(...IDL);
+    const { FY, L, IDH } = drHisob(d);
     const TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.drT && !TM.includes(F.drT)) F.drT = "";
-    const yig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0, y: 0, ys: 0, i: 0, is: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x] || 0; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
+    const yig = drYig;
     const A = L.filter((r) => !F.drT || r.tm === F.drT), J = yig(A), B_ = (x) => `<span style="font-size:max(.6em,11px);font-weight:700;opacity:.85"> ${x}</span>`,
       mln = (v) => { const m = Math.round(v / 1e6); return `<span style="white-space:nowrap${m >= 1000 ? ";font-size:min(1em,5.8vw)" : ";font-size:min(1em,7.2vw)"}">${m >= 1000 ? `${fmt(Math.floor(m / 1000))}${B_("mlrd")} ${m % 1000}${B_("mln")}` : `${vf((v / 1e6).toFixed(1))}${B_("mln")}`}</span>`; }, ul = (r) => J.s ? r.s * 100 / J.s : 0, NX = [...new Set(A.filter((r) => r.yn).map((r) => r.tr))];
     const guruh = (k) => { const m = {}; A.forEach((r) => { const x = k === "olt" ? r.tm + "|" + r.olt : r.tr; (m[x] = m[x] || []).push(r); }); return Object.values(m).map((B) => ({ ...yig(B), tr: B[0].tr, olt: B[0].olt || "❔ OLT noma'lum", tm: B[0].tm, p: B[0].p })); };
@@ -2022,6 +2017,16 @@ function drMalumot() {
     DR.t = Date.now(); DR.yuk = false; if (BET === "daromad") chiz(); })();
   return DR.d;
 }
+function drHisob(d) {   // Daromad sahifasi va rahbariyatga hisobot uchun bitta hisob
+  const FY = d.fayl && d.fayl.rows && d.fayl.rows.length ? d.fayl : null;   // SBMS hisoblash fayli (botdan) bo'lsa — summa shundan, tarif narxi faqat «kutilmoqda» uchun
+  const L = d.rows.map(([tm, olt, tr0, n0, k, reg, y0]) => { const n = FY ? 0 : n0, y = FY ? 0 : y0; const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), y: y || 0, ys: (y || 0) * (p || 0), yn: p === null ? n + k : 0 }; }).concat(FY ? FY.rows.map(([tm, olt, tr0, n, s, , reg, y, ys]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0);
+    return { tm, olt, tr: tr0 ? (ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0) : "❔ tarifi aniqlanmadi", n, k: 0, p, s, ks: 0, y, ys, yn: 0 }; }) : []);
+  const IDH = (D.adm && D.adm.idlelar) || [], IDL = IDH.filter((a) => !a.pulisiz).map((a) => { const tr0 = String(a.tarif || "").trim(), ak = tarifAksiya(tr0, d.oy, d.oy), p = ak ? ak.narx : tarifNarx(tr0), nomi = (x) => { const q = L.find((r) => tarifKalit(r.tr) === tarifKalit(x)); return q ? q.tr : x; };   // ⏳ idle: hali ulanmagan sotuv, faqat PULI BORLAR (foydalanuvchi qarori) — ulansa shu oy daromadiga qo'shiladi
+    return { tm: String(a.tuman || "").trim(), olt: "⏳ Idle — hali ulanmagan", tr: ak ? nomi(`ONLINE Home · yangi, dastlabki ${ak.oy} oy`) : nomi(tr0 || "—"), n: 0, k: 1, p, s: 0, ks: p || 0, y: 0, ys: 0, yn: p === null ? 1 : 0, i: 1, is: p || 0 }; });
+  L.push(...IDL);
+  return { FY, L, IDH };
+}
+const drYig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0, y: 0, ys: 0, i: 0, is: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x] || 0; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
 function drDemo() {
   const O = [["Qiziltepa", "555-OLT-64"], ["Qiziltepa", "555.6 (Ванғози 48)"], ["Navbahor", "562-Бешработ-OLT-112"], ["Konimex", "507-OLT-64"], ["Konimex", ""]], T = [["HAMMASI BIRGA 1", 90], ["YANGI 1", 40], ["Maxsus Internet x2", 35], ["ONLINE Home", 15], ["IJTIMOIY", 1]];
   return { ok: true, bor: true, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8), "", i > 3 ? 0 : Math.round(n / 6)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
@@ -2165,12 +2170,16 @@ function bsOchQator(r) {
     <div style="text-align:right"><b class="num" style="font-size:20px;color:${rang}">${bsDv(r.dv)}</b>${r.dv >= 3600 ? `<div class="xs" style="color:var(--red)">1 soatdan oshdi</div>` : ""}</div>${bsTkBtn(r)}</div>`;
 }
 // 🔋 Akkumulyator (Apps Script bsAkk_, butun tarix): elektr o'chgandan servis ketguncha. bs: [obyekt, tuman, {oy: elektr o'chishlari}, servis ketmagan eng uzoq (s), [[boshlandi, s]]]
-function akkKarta(A, oy) {
-  if (!A || !A.bs) return "";
+function akkBS(A, oy) {
   const B = A.bs.map((x) => { const q = x[4].map((e) => e[1]).sort((a, b) => a - b), n = q.length, m = n >> 1;
     return { ob: x[0], tm: x[1] || "Boshqa", el: Object.values(x[2]).reduce((a, b) => a + b, 0), eo: x[2][oy] || 0, chid: x[3], n, no: x[4].filter((e) => e[0].startsWith(oy)).length, ev: x[4],
       ort: n ? q.reduce((a, b) => a + b, 0) / n : 0, med: n ? (n % 2 ? q[m] : (q[m - 1] + q[m]) / 2) : 0, min: n ? q[0] : 0, tez: q.filter((e) => e < 300).length }; });
   B.forEach((o) => (o.zaif = o.n >= 3 && o.med < 1800));
+  return B;
+}
+function akkKarta(A, oy) {
+  if (!A || !A.bs) return "";
+  const B = akkBS(A, oy);
   const yig = (L) => { const e = L.flatMap((o) => o.ev), s = e.filter((x) => x[0].startsWith(oy)), r = (q) => q.length ? q.reduce((a, x) => a + x[1], 0) / q.length : 0;
     return { ort: r(e), n: e.length, el: L.reduce((a, o) => a + o.el, 0), oo: r(s), on: s.length, oe: L.reduce((a, o) => a + o.eo, 0) }; };
   const X = B.filter((o) => !F.bsT || o.tm === F.bsT), J = yig(X), tm = [...new Set(X.map((o) => o.tm))].filter((t) => t !== "Boshqa").sort(), Z = X.filter((o) => o.zaif).sort((a, b) => a.med - b.med), [yy, oo, kk] = String(A.bosh || "").split("-");
@@ -2727,9 +2736,9 @@ async function kirKun(d, maj) {
 }
 
 // ======================================================================= CHIZISH
-// ======================================================================= 📊 RAHBARIYAT HISOBOTI (faqat admin)
-// Tanlangan sana (tepadagi kalendar) bo'yicha hamma bo'limdan yig'ma: 🖼 PNG — bitta yaxlit slayd (1920×1080), 📑 PowerPoint — 10 slayd.
-// Ma'lumot saytdagi mavjud manbalardan olinadi (sayt, debitor, texnik, avariyalar, OLT, liniya nazorati, tarif) — Apps Script o'zgarmaydi.
+// ======================================================================= 📊 RAHBARIYATGA HISOBOT (faqat admin)
+// Tanlangan sana (tepadagi kalendar) bo'yicha hamma bo'limdan yig'ma: 🖼 PNG — bitta yaxlit slayd (1920×1080), 📑 PowerPoint — hsSlaydSoni() ta slayd.
+// Ma'lumot saytdagi mavjud manbalardan olinadi (sayt, debitor, daromad, B2B, AAB · OLT, texnik, avariyalar, OLT, elektr, liniya nazorati, tarif) — Apps Script o'zgarmaydi.
 const HSR = { bg: "000E24", card: "002052", card2: "00183F", line: "0A3270", jami: "0A2A63", blue: "2FA8FF", green: "4ADE80", red: "F87171", yel: "FBBF24", nof: "6F9BFF", muted: "9DB4D8", sub: "C5D6F0", white: "FFFFFF" };
 const HS_LIB = {};
 let HSX = null, HS_ISH = "";
@@ -2739,7 +2748,7 @@ function hsLib(nom, urls) {   // birinchi manba ochilmasa — keyingisi
 }
 const hsI = (v) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v))}`;
 const hsF = (v) => `${vf(Math.round((v || 0) * 10) / 10)}%`;
-const hsMln = (x) => vf(Math.round((x || 0) / 1e5) / 10);
+const hsMln = (x) => { const v = Math.round((x || 0) / 1e5) / 10, b = Math.trunc(v), q = Math.round(Math.abs(v - b) * 10); return Math.abs(v) >= 1000 ? fmt(b) + (q ? "," + q : "") : vf(v); };
 const hsQisqa = (x) => String(x || "").replace(/\s*\([^)]*\)?\s*$/, "").split(/\s+/).slice(0, 2).join(" ");
 function hsEng(L, k, teskari) {   // eng yaxshi / eng past tuman: {nom: "g"|"r"}
   const A = L.filter((t) => t[k] !== null && t[k] !== undefined); if (A.length < 2) return {};
@@ -2755,7 +2764,7 @@ function hsTop() {   // xodimlar: shu oy rejaga kirgan sotuvi (active + puli bor
 }
 function hsYig() {
   const U = D.umumiy || {}, R = D.reja && D.reja.jami ? D.reja : null, { k: K, o: O, y: Y } = sanaQ(), qk = qolganIsh(), ish = ishKunSoni(), kut = [], bug = D.otmish ? "shu kuni" : "bugun";
-  const HS = { sana: D.sana, vaqt: D.otmish ? "kun oxiri holati" : `holat: ${D.vaqt || ""}`, davr: `1–${K} ${OYNOM[O - 1]} ${Y}`, ish, qk, bug, otmish: !!D.otmish };
+  const HS = { sana: D.sana, vaqt: D.otmish ? "kun oxiri holati" : `holat: ${D.vaqt || ""}`, davr: `1–${K} ${OYNOM[O - 1]} ${Y}`, ish, qk, bug, otmish: !!D.otmish, hoz: String(D.sana).slice(3) === String(D.bugunSana || D.sana).slice(3) };   // hoz — joriy oy: daromad, B2B va AAB · OLT faqat hozirgi holat bo'lib keladi
   // --- 🛒 Sotuv
   if (R) { const bt = R.bugun || 0, prog = Math.round((R.bajarildi || 0) / ish[0] * ish[1]);
     HS.sot = { fakt: R.bajarildi || 0, reja: R.jami, f: pct(R.bajarildi || 0, R.jami), bugun: bt, kecha: U.kecha || 0, uBugun: U.bugun || 0, jami: U.jami || 0, prog, progF: pct(prog, R.jami),
@@ -2771,11 +2780,13 @@ function hsYig() {
     const och = nfOchTuman(), ochM = {}; och.forEach((o) => (ochM[o.nom] = o));
     const tm = Object.keys(NT.t || {}).filter((n) => n !== "Boshqa").map((n) => { const q = NT.t[n], b = OB.bosh && OB.bosh.t && OB.bosh.t[n];
       return { nom: n, aab: q[0] || 0, j: q[1] || 0, reja: rT[n] || 0, f: rT[n] ? pct(q[0] || 0, rT[n]) : null, os: b ? (q[0] || 0) - (b[0] || 0) : tl.reduce((a, e) => a + (((e.t || {})[n] || [])[2] || 0) - (((e.t || {})[n] || [])[3] || 0), 0),
-        och: ochM[n] ? ochM[n].oy : 0, ochF: q[1] ? pct(ochM[n] ? ochM[n].oy : 0, q[1]) : 0 }; });
+        och: ochM[n] ? ochM[n].oy : 0, ochF: q[1] ? pct(ochM[n] ? ochM[n].oy : 0, q[1]) : 0, bugun: NB ? NB.td[n] || 0 : null }; });
+    const NR = nfQatorlar(); if (NR === null) kut.push("xodimlarga berilgan ro'yxat");
     const oc = D.och && D.och.bor ? D.och : null;
-    HS.nf = { a: NT.a || 0, j: NT.j || 0, reja: N.reja || 0, f: pct(NT.a || 0, N.reja || NT.j), sof: OB.sof, k: OB.k, c: OB.c, bugun: NB ? NB.d : null, kuniga: N.reja && NT.a < N.reja ? Math.ceil((N.reja - NT.a) / Math.max(1, oyKunlari() - K + 1)) : 0,
+    HS.nf = { a: NT.a || 0, j: NT.j || 0, reja: N.reja || 0, f: pct(NT.a || 0, N.reja || NT.j), sof: OB.sof, k: OB.k, c: OB.c, bugun: NB ? NB.d : null, kuniga: !D.otmish ? nfKerak() : N.reja && NT.a < N.reja ? Math.ceil((N.reja - NT.a) / Math.max(1, oyKunlari() - K + 1)) : 0,
       och: och.reduce((a, o) => a + o.oy, 0), ochBug: och.reduce((a, o) => a + o.bugun, 0), tm, tarix: tl.map((e) => ({ kun: +String(e.s).slice(0, 2) || 0, a: e.a || 0 })),
-      ochd: oc ? { n: oc.n || 0, t: oc.t || 0, c: oc.c || 0, q: oc.q || 0, bugun: oc.bugun ? oc.bugun.n || 0 : 0 } : null }; }
+      ochd: oc ? { n: oc.n || 0, t: oc.t || 0, c: oc.c || 0, q: oc.q || 0, bugun: oc.bugun ? oc.bugun.n || 0 : 0, f: pct((oc.t || 0) + (oc.q || 0), (oc.t || 0) + (oc.c || 0)), qol: Math.max(0, (oc.c || 0) - (oc.q || 0)) } : null,
+      ber: NR && NR.length ? { n: NR.length, a: NR.filter((r) => r.aab).length } : null }; }
   // --- 💰 Debitor
   const Q = debQ();
   if (Q === null) kut.push("debitor");
@@ -2800,20 +2811,23 @@ function hsYig() {
   if (bd === null) kut.push("avariyalar");
   else if (bd.bor) { const H = bsPayt(bd), oyP = `${Y}-${String(O).padStart(2, "0")}-`, L = bsQatorlar(bd.rows, H), OY = L.filter((r) => r.bs.startsWith(oyP));
     const OCHQ = L.filter((r) => !r.t && r.dv <= 3 * 86400), tik = OY.filter((r) => r.t && r.g === "elektr"), m = {}, ob = {};
-    OY.forEach((r) => { if (r.tm !== "Boshqa") { const o = m[r.tm] || (m[r.tm] = { nom: r.tm, servis: 0, elektr: 0, s: 0, sBS: 0, sOlt: 0 });
-        if (r.g === "servis") { o.servis++; o.s += r.dvOy; if (r.tur === "BS") o.sBS += r.dvOy; else o.sOlt += r.dvOy; } else if (r.g === "elektr") o.elektr++; }
-      if (r.g === "servis") { const q = ob[r.ob] || (ob[r.ob] = { nom: r.ob, tm: r.tm, n: 0, s: 0 }); q.n++; q.s += r.dvOy; } });
-    HS.bs = { servisN: OY.filter((r) => r.g === "servis").length, elektrN: OY.filter((r) => r.g === "elektr").length, jami: OY.length, servisS: OY.filter((r) => r.g === "servis").reduce((a, r) => a + r.dvOy, 0),
+    OY.forEach((r) => { if (r.tm !== "Boshqa") { const o = m[r.tm] || (m[r.tm] = { nom: r.tm, servis: 0, elektr: 0, s: 0, sBS: 0, sOlt: 0, qyS: 0 });
+        if (r.g === "servis" && r.qy) o.qyS += r.dvOy; else if (r.g === "servis") { o.servis++; o.s += r.dvOy; if (r.tur === "BS") o.sBS += r.dvOy; else o.sOlt += r.dvOy; } else if (r.g === "elektr") o.elektr++; }
+      if (r.g === "servis" && !r.qy) { const q = ob[r.ob] || (ob[r.ob] = { nom: r.ob, tm: r.tm, n: 0, s: 0 }); q.n++; q.s += r.dvOy; } });
+    HS.bs = { servisN: OY.filter((r) => r.g === "servis" && !r.qy).length, elektrN: OY.filter((r) => r.g === "elektr").length, jami: OY.length, servisS: OY.filter((r) => r.g === "servis" && !r.qy).reduce((a, r) => a + r.dvOy, 0),   // ☀️ quyosh panelli BS alohida (Avariyalar sahifasidagi kabi)
+      qyS: OY.filter((r) => r.g === "servis" && r.qy).reduce((a, r) => a + r.dvOy, 0), qyN: new Set(OY.filter((r) => r.g === "servis" && r.qy).map((r) => r.ob)).size, ochQy: OCHQ.filter((r) => r.qy).length, akk: hsAkk(bd.akk, oyP.slice(0, 7)),
       elektrOrt: tik.length ? tik.reduce((a, r) => a + r.dv, 0) / tik.length : 0, och: OCHQ.length, ochBS: OCHQ.filter((r) => r.tur === "BS").length, ochUz: OCHQ.reduce((a, r) => Math.max(a, r.dv), 0),
       tm: Object.values(m).sort((a, b) => a.nom.localeCompare(b.nom)), ob: Object.values(ob).sort((a, b) => b.n - a.n || b.s - a.s).slice(0, 4) }; }
   else HS.bs = null;
   // --- 📡 OLT (oxirgi yuklangan fayl holati — sanaga bog'liq emas)
   const od = oltMalumot();
   if (od === null) kut.push("OLT");
-  else if (od.bor) { const L = (od.rows || []).map((x) => { const p = +x[7] || 0, bo = +x[9] || 0, r = { tm: String(x[0]), p, bo, b: Math.max(0, p - bo) }; r.h = oltHolat(r); return r; }), m = {};
-    L.forEach((r) => { const o = m[r.tm] || (m[r.tm] = { nom: r.tm, p: 0, b: 0 }); o.p += r.p; o.b += r.b; });
+  else if (od.bor) { const L = (od.rows || []).map((x) => { const p = +x[7] || 0, bo = +x[9] || 0, r = { tm: String(x[0]), olt: String(x[1]), spl: String(x[2]), ahp: String(x[4] || "—"), p, bo, b: Math.max(0, p - bo) }; r.h = oltHolat(r); return r; }), m = {}, SG = {};
+    L.forEach((r) => { const k = r.tm + "|" + r.olt; (SG[k] = SG[k] || []).push(r); });
+    L.forEach((r) => { const o = m[r.tm] || (m[r.tm] = { nom: r.tm, p: 0, b: 0, bo: 0, r: 0, tol: 0, un: 0 }); o.p += r.p; o.b += r.b; o.bo += r.bo; if (r.h === "r") o.r++; });
+    let tol = 0, un = 0; Object.values(SG).forEach((A) => { const z = oltSigim(A), o = m[A[0].tm]; tol += z.tol; un += z.un; o.tol += z.tol; o.un += z.un; });
     const p = L.reduce((a, r) => a + r.p, 0), b = L.reduce((a, r) => a + r.b, 0);
-    HS.olt = { sana: od.sana || "", p, b, f: p ? b * 100 / p : 0, r: L.filter((r) => r.h === "r").length, y: L.filter((r) => r.h === "y").length, n: L.length, tm: Object.values(m).filter((o) => o.nom !== "Boshqa").map((o) => ({ ...o, f: o.p ? o.b * 100 / o.p : 0 })) }; }
+    HS.olt = { sana: od.sana || "", p, b, tol, un, bo: L.reduce((a, r) => a + r.bo, 0), f: tol ? b * 100 / tol : 0, fm: p ? b * 100 / p : 0, r: L.filter((r) => r.h === "r").length, y: L.filter((r) => r.h === "y").length, n: L.length, tm: Object.values(m).filter((o) => o.nom !== "Boshqa").map((o) => ({ ...o, f: o.tol ? o.b * 100 / o.tol : 0 })) }; }
   else HS.olt = null;
   // --- 🚶 Liniya nazorati
   const nd = nzMalumot();
@@ -2839,9 +2853,51 @@ function hsYig() {
     HS.trf = { n: L.length, u: U2.length, d: D2.length, t: L.filter((r) => r.yo === "t").length, x: L.filter((r) => r.yo === "x").length, uS: U2.reduce((a, r) => a + r.farq, 0), dS: D2.reduce((a, r) => a + r.farq, 0),
       top: Object.values(m).sort((a, b) => b.n - a.n).slice(0, 5) }; }
   else HS.trf = null;
+  // --- 💵 Daromad, 🏢 B2B, 📡 AAB · OLT — faqat hozirgi holat bor: o'tgan oy tanlansa hisobotga kirmaydi
+  if (HS.hoz) {
+    const dd = drMalumot();
+    if (dd === null) kut.push("daromad");
+    else if (dd.bor) { const { FY, L } = drHisob(dd), J = drYig(L), m = {}; L.forEach((r) => { if (r.s) { const o = m[r.tr] || (m[r.tr] = { nom: r.tr, n: 0, s: 0 }); o.n += r.n; o.s += r.s; } });
+      HS.dr = { ...J, fayl: FY ? String(FY.fayl || "") : "", sana: sanaKor(dd.tekshiruv || ""), top: Object.values(m).sort((a, b) => b.s - a.s).slice(0, 5),
+        tm: [...new Set(L.map((r) => r.tm))].filter((t) => t && t !== "Boshqa").map((t) => ({ nom: t, ...drYig(L.filter((r) => r.tm === t)) })) }; }
+    else HS.dr = null;
+    const bb = b2Malumot();
+    if (bb === null) kut.push("B2B");
+    else if (bb.bor) { const L = b2Qatorlar(bb).filter((r) => !r.ketdi), oy = String(bb.kun || "").slice(0, 7), T = b2Tashkilot(L), Q = T.filter((t) => t.mn < 0).sort((a, b) => a.mn - b.mn), aab = (A) => A.filter((r) => r.a).length;
+      HS.b2 = { n: L.length, a: aab(L), f: pct(aab(L), L.length), tash: T.length, qarz: -Q.reduce((a, t) => a + t.mn, 0), qn: Q.length, yangi: L.filter((r) => r.reg.startsWith(oy)).length, sana: sanaKor(bb.kun || ""), top: Q.slice(0, 5).map((t) => ({ nom: t.ab, tm: t.tms, s: -t.mn })),
+        tm: [...new Set(L.map((r) => r.tm))].map((t) => { const A = L.filter((r) => r.tm === t); return { nom: t, n: A.length, a: aab(A), f: pct(aab(A), A.length), yangi: A.filter((r) => r.reg.startsWith(oy)).length }; }) }; }
+    else HS.b2 = null;
+    const ad = aoMalumot();
+    if (ad === null) kut.push("AAB · OLT");
+    else if (ad.bor) { const L = ad.rows.map((r) => ({ nom: r.olt || "OLT noma'lum", olt: r.olt, tm: r.tm, n: r.n, a: r.a, nf: r.n - r.a, f: r.n ? pct(r.a, r.n) : 0, s1: r.s1, s2: r.s2, s3: r.s3, p: r.p })), sm = (A, k) => A.reduce((a, r) => a + (r[k] || 0), 0), bil = L.filter((r) => r.olt && r.n >= 100);
+      HS.ao = { n: sm(L, "n"), a: sm(L, "a"), nf: sm(L, "nf"), s1: sm(L, "s1"), s2: sm(L, "s2"), s3: sm(L, "s3"), p: sm(L, "p"), sana: sanaKor(ad.tekshiruv || ""), past: bil.slice().sort((a, b) => a.f - b.f)[0] || null, kop: bil.slice().sort((a, b) => b.nf - a.nf).slice(0, 8), n50: bil.filter((r) => r.f < 50).length,
+        tm: [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Boshqa").map((t) => { const A = L.filter((r) => r.tm === t); return { nom: t, a: sm(A, "a"), nf: sm(A, "nf"), f: pct(sm(A, "a"), sm(A, "n")) }; }) }; }
+    else HS.ao = null;
+  }
+  // --- ⚡ Elektr energiya: tanlangan oy, u yuklanmagan bo'lsa — undan oldingi eng yaqin oy
+  const ed = elMalumot();
+  if (ed === null) kut.push("elektr");
+  else HS.el = hsElektr(ed, Y, O);
   HS.xul = hsXulosa(HS);
   return { HS, kut };
 }
+function hsAkk(A, oy) {   // 🔋 akkumulyator: shu oy elektr o'chgandan servis ketguncha o'rtacha
+  if (!A || !A.bs) return null;
+  const B = akkBS(A, oy), qiy = (L) => { const e = L.flatMap((o) => o.ev).filter((x) => x[0].startsWith(oy)); return { n: e.length, s: e.length ? e.reduce((a, x) => a + x[1], 0) / e.length : 0, el: L.reduce((a, o) => a + o.eo, 0) }; }, t = {};
+  B.forEach((o) => (t[o.tm] = t[o.tm] || []).push(o)); for (const k in t) t[k] = qiy(t[k]);
+  return { ...qiy(B), zaif: B.filter((o) => o.zaif).length, t };
+}
+function hsElektr(d, Y, O) {
+  if (!d.bor || +d.yil > Y) return null;
+  const L = elQatorlar(d), bor = OYNOM.map((_, i) => L.some((r) => r.s[i])), oxir = +d.yil < Y ? 11 : O - 1, m = bor.slice(0, oxir + 1).lastIndexOf(true); if (m < 0) return null;
+  const H = elQosh(d).h, sum = (A, i) => A.reduce((a, r) => a + (r.s[i] || 0), 0), pul = (t) => H.filter((x) => +String(x.d).slice(5, 7) === m + 1 && (!t || x.tm === t)).reduce((a, x) => a + (x.p || 0), 0),
+    farq = (A) => { const Q = A.filter((r) => r.s[m] !== null && elOld(r, m) !== null), b = Q.reduce((a, r) => a + elOld(r, m), 0); return b ? (sum(Q, m) - b) * 100 / b : null; }, T = L.map((r) => ({ r, B: elBelgi(r, m) }));
+  return { oy: OYNOM[m], yil: String(d.yil), shu: +d.yil === Y && m === O - 1, kvt: sum(L, m), farq: farq(L), pul: pul(""), hn: H.filter((x) => +String(x.d).slice(5, 7) === m + 1).length, n: L.length, yoq: L.filter((r) => r.s[m] === null).length,
+    shub: T.filter((x) => x.B.some((b) => b[0] !== "yoq")).length, osh: T.map((x) => ({ x, b: x.B.find((b) => b[0] === "osh") })).filter((q) => q.b).map(({ x, b }) => ({ nom: x.r.nom, s: x.r.s[m], od: +b[1] || 0 })).sort((a, b) => (b.s - b.od) - (a.s - a.od)).slice(0, 5),
+    oylar: OYNOM.slice(0, m + 1).map((n, i) => ({ nom: n.slice(0, /^iy/.test(n) ? 4 : 3), v: sum(L, i) })),
+    tm: [...new Set(L.map((r) => r.tm))].filter((t) => t !== "Tuman yo'q").map((t) => { const A = L.filter((r) => r.tm === t); return { nom: t, kvt: sum(A, m), farq: farq(A), pul: pul(t), n: A.length }; }) };
+}
+const hsSlaydSoni = (HS) => HS.hoz ? 15 : 12;
 function hsXulosa(HS) {   // [tur, matn] — ok ✅ / og ⚠️ / xa 🔴
   const L = [], S = HS.sot;
   if (S) { L.push(S.prog >= S.reja ? ["ok", `Sur'at saqlansa, sotuv rejasi oy oxirida ${hsF(S.progF)} bajariladi (~${fmt(S.prog)}).`] : ["og", `Joriy sur'atda sotuv ~${fmt(S.prog)} (${hsF(S.progF)}) — rejaga ${fmt(S.reja - S.prog)} ta yetmaydi; kuniga ${fmt(S.kuniga)} ta kerak.`]);
@@ -2850,6 +2906,9 @@ function hsXulosa(HS) {   // [tur, matn] — ok ✅ / og ⚠️ / xa 🔴
     if (HS.nf.kuniga) L.push(["og", `AAB rejasiga ${fmt(HS.nf.reja - HS.nf.a)} qoldi — kuniga +${fmt(HS.nf.kuniga)} kerak.`]); }
   if (HS.act && HS.act.puliYoq) L.push(["xa", `${fmt(HS.act.puliYoq)} abonentning puli yo'q, ${fmt(HS.act.puliBor)} tasi puli bor, lekin ishlatmayapti (idle).`]);
   if (HS.deb) { const w = HS.deb.tm.filter((t) => t.f !== null).sort((a, b) => a.f - b.f)[0]; L.push([HS.deb.f >= 60 ? "ok" : "og", `Debitor: muddati o'tgan qarzning ${hsF(HS.deb.f)} undirildi${w && HS.deb.tm.length > 1 ? `; eng past — ${w.nom} (${hsF(w.f)})` : ""}.`]); }
+  if (HS.dr && HS.dr.ks) L.push(["og", `Daromad ${hsMln(HS.dr.s)} mln so'm; yana ${hsMln(HS.dr.ks)} mln to'lov kutilmoqda (${fmt(HS.dr.k)} abonent).`]);
+  if (HS.el && HS.el.shub) L.push(["og", `Elektr (${HS.el.oy}): ${fmt(HS.el.shub)} ta obyektni tekshirish kerak.`]);
+  if (HS.b2 && HS.b2.n - HS.b2.a) L.push(["og", `B2B: ${fmt(HS.b2.n - HS.b2.a)} ta login AAB emas, qarz ${hsMln(HS.b2.qarz)} mln so'm.`]);
   if (HS.bs && HS.bs.servisS >= 3600) { const w = HS.bs.tm.slice().sort((a, b) => b.s - a.s)[0]; L.push(["xa", `Servissiz ${vf(Math.round(HS.bs.servisS / 360) / 10)} soat${w ? `, eng ko'p — ${w.nom} (${vf(Math.round(w.s / 360) / 10)} soat)` : ""}.`]); }
   if (HS.nz && HS.nz.kishi.length) { const w = HS.nz.kishi[HS.nz.kishi.length - 1]; if (w.f < 85) L.push(["og", `Liniya nazorati: ${w.ism} — ${hsF(w.f)}, eng past.`]); }
   if (HS.frod && HS.frod.kut) L.push(["og", `FROD: ${fmt(HS.frod.kut)} ta shubha qaror kutmoqda.`]);
@@ -2865,29 +2924,32 @@ function hsSlaydHtml(HS) {
   const yo = `<span style="color:${c(HSR.muted)}">ma'lumot yo'q</span>`;
   const tmN = [...new Set([...(S ? S.tm.map((t) => t.nom) : []), ...(N ? N.tm.map((t) => t.nom) : []), ...(A ? A.tm.map((t) => t.nom) : [])])].sort();
   const Q = tmN.map((nom) => { const s = S && S.tm.find((t) => t.nom === nom), a = A && A.tm.find((t) => t.nom === nom), n = N && N.tm.find((t) => t.nom === nom), d = B && B.tm.find((t) => t.nom === nom), x = HS.tx && HS.tx.tm.find((t) => t.nom === nom);
-    return { nom, sf: s ? s.f : null, af: a ? a.f : null, os: n ? n.os : null, och: n ? n.och : null, df: d ? d.f : null, tb: x ? x.b : null }; });
+    return { nom, sf: s ? s.f : null, af: a ? a.f : null, os: n ? n.os : null, och: n ? n.och : null, df: d ? d.f : null, dm: (HS.dr && HS.dr.tm.find((t) => t.nom === nom) || {}).s ?? null, tb: x ? x.b : null }; });
   const E = { sf: hsEng(Q, "sf"), af: hsEng(Q, "af"), os: hsEng(Q, "os"), och: hsEng(Q, "och", 1), df: hsEng(Q, "df"), tb: hsEng(Q, "tb") };
   const td = (r, k, v) => `<td class="${(E[k] || {})[r.nom] ? "hz" + E[k][r.nom] : ""}">${r[k] === null || r[k] === undefined ? "—" : v}</td>`;
   const jm = (k, f) => { const v = Q.map((r) => r[k]).filter((x) => x !== null && x !== undefined); return v.length ? f(v) : "—"; };
   const tex = [
     ["🔌 Ulanish / 🛠 nosozlik", HS.tx ? `${fmt(HS.tx.u)} <small>/ ${fmt(HS.tx.n)}</small>` : yo, HS.tx ? `takroriy <b class="${txNorma(HS.tx.tak, HS.tx.n).ok ? "hzg" : "hzr"}">${hsF(HS.tx.takF)}</b> · kech <b class="hzy">${fmt(HS.tx.kech)}</b>` : ""],
-    ["📶 Servissiz vaqt", HS.bs ? `<span class="hzr">${vf(Math.round(HS.bs.servisS / 360) / 10)}</span> <small>soat</small>` : yo, HS.bs ? `hozir o'chiq <b class="hzr">${fmt(HS.bs.och)}</b> · ⚡ ${fmt(HS.bs.elektrN)}` : ""],
-    ["📡 OLT bandligi", HS.olt ? hsF(HS.olt.f) : yo, HS.olt ? `to'lgan <b class="hzr">${fmt(HS.olt.r)}</b> · &gt;80% <b class="hzy">${fmt(HS.olt.y)}</b>` : ""],
+    ["📶 Servissiz vaqt", HS.bs ? `<span class="hzr">${vf(Math.round(HS.bs.servisS / 360) / 10)}</span> <small>soat</small>` : yo, HS.bs ? `hozir o'chiq <b class="hzr">${fmt(HS.bs.och)}</b> · ☀️ ${fmt(Math.round(HS.bs.qyS / 3600))} soat` : ""],
+    ["📡 OLT bandligi", HS.olt ? hsF(HS.olt.f) : yo, HS.olt ? `to'lgan splitter <b class="hzr">${fmt(HS.olt.r)}</b>` : ""],
+    ["🔋 Akkumulyatorda", HS.bs && HS.bs.akk && HS.bs.akk.n ? bsDv(HS.bs.akk.s, HS.bs.akk.s >= 36e3) : yo, HS.bs && HS.bs.akk ? `⚡ o'chish ${fmt(HS.bs.elektrN)} · zaif BS <b class="hzr">${fmt(HS.bs.akk.zaif)}</b>` : ""],
+    ["⚡ Elektr sarfi", HS.el ? `${fmt(Math.round(HS.el.kvt / 1000))} <small>ming kVt·soat</small>` : yo, HS.el ? `${esc(HS.el.oy)}${HS.el.pul ? ` · <b class="hzy">${hsMln(HS.el.pul)}</b> mln so'm` : ""}` : ""],
     ["🚶 Liniya nazorati", HS.nz ? `<span class="${HS.nz.f >= 90 ? "hzg" : HS.nz.f >= 75 ? "hzy" : "hzr"}">${hsF(HS.nz.f)}</span>` : yo, HS.nz ? `${HS.bug} ${fmt(HS.nz.bo)}/${fmt(HS.nz.bj)} · shubhali <b class="hzy">${fmt(HS.nz.shub)}</b>` : ""],
     ["⚠️ FROD", `<span class="${HS.frod.n ? "hzr" : "hzg"}">${fmt(HS.frod.n)}</span>`, `qaror kutmoqda <b class="hzy">${fmt(HS.frod.kut)}</b>`],
     ["💱 Tarif o'zgarishi", HS.trf ? fmt(HS.trf.n) : yo, HS.trf ? `⬆ ${fmt(HS.trf.u)} · ⬇ <b class="hzr">${fmt(HS.trf.d)}</b> · ⇄ ${fmt(HS.trf.t)}` : ""]];
+  if (HS.hoz) tex.splice(6, 0, ["🏢 B2B · AAB", HS.b2 ? `${hsF(HS.b2.f)} <small>${fmt(HS.b2.n)} login</small>` : yo, HS.b2 ? `AAB emas <b class="hzr">${fmt(HS.b2.n - HS.b2.a)}</b> · qarz ${hsMln(HS.b2.qarz)} mln` : ""]);
   const top = S ? S.top.slice(0, 3) : [], xul = HS.xul.slice(0, 4), bel = { ok: "✅", og: "⚠️", xa: "🔴" };
   return `<div class="hsS"><style>
-.hsS{width:1920px;height:1080px;padding:40px 48px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;color:#EAF2FF;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;
+.hsS{width:1920px;height:1080px;padding:30px 48px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;color:#EAF2FF;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;
   background:radial-gradient(1200px 600px at 85% -10%,#0B3A85 0%,transparent 60%),#000E24;line-height:1.25;text-align:left}
 .hsS *{box-sizing:border-box;margin:0;padding:0}
-.hsS .hzht{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0A3270;padding-bottom:16px}
+.hsS .hzht{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0A3270;padding-bottom:12px}
 .hsS h1{font-size:42px;font-weight:800}.hsS h1 span{color:#2FA8FF}
 .hsS .hzhiz{font-size:22px;color:#9DB4D8;margin-top:6px}.hsS .hzhsa{text-align:right;font-size:22px;color:#C5D6F0}.hsS .hzhsa b{display:block;font-size:34px;color:#EAF2FF}
-.hsS .hzhb{background:#002052;border:1px solid #0A3270;border-radius:18px;padding:20px 24px}
-.hsS .hzhkr{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.hsS .hzhl{font-size:21px;color:#9DB4D8;font-weight:600}.hsS .hzhn{font-size:62px;font-weight:800;line-height:1.1;margin-top:4px;white-space:nowrap}
-.hsS .hzhn small,.hsS .hztv small{font-size:26px;color:#9DB4D8;font-weight:600}.hsS .hzhs{font-size:19px;color:#C5D6F0;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsS .hzhb{background:#002052;border:1px solid #0A3270;border-radius:18px;padding:16px 22px}
+.hsS .hzhkr{display:grid;grid-template-columns:repeat(${HS.hoz ? 5 : 4},minmax(0,1fr));gap:16px}
+.hsS .hzhl{font-size:21px;color:#9DB4D8;font-weight:600}.hsS .hzhn{font-size:${HS.hoz ? 52 : 62}px;font-weight:800;line-height:1.1;margin-top:4px;white-space:nowrap}
+.hsS .hzhn small,.hsS .hztv small{font-size:${HS.hoz ? 23 : 26}px;color:#9DB4D8;font-weight:600}.hsS .hzhs{font-size:${HS.hoz ? 17 : 19}px;color:#C5D6F0;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsS .hzhbar{height:12px;background:#0A3270;border-radius:6px;margin-top:12px;overflow:hidden}.hsS .hzhbar>div{height:100%;border-radius:6px}
 .hsS .hzho{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;flex:1;min-height:0}
 .hsS .hzhsr{font-size:24px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}.hsS .hzhsr i{font-style:normal;font-size:18px;color:#9DB4D8;font-weight:500}
@@ -2896,26 +2958,27 @@ function hsSlaydHtml(HS) {
 .hsS th:first-child,.hsS td:first-child{text-align:left}.hsS td{padding:15px 10px;text-align:right;border-bottom:1px solid #0A3270}
 .hsS tr.hzj td{border-bottom:none;font-weight:800;background:#0A2A63}
 .hsS .hzg{color:#4ADE80}.hsS .hzr{color:#F87171}.hsS .hzy{color:#FBBF24}
-.hsS .hztx{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.hsS .hztk{background:#00183F;border:1px solid #0A3270;border-radius:14px;padding:14px 16px;min-width:0}
-.hsS .hztk .hzhl{font-size:18px}.hsS .hztv{font-size:38px;font-weight:800;margin-top:2px;white-space:nowrap}.hsS .hztv small{font-size:20px}.hsS .hztk .hzhs{font-size:17px}
+.hsS .hztx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.hsS .hztk{background:#00183F;border:1px solid #0A3270;border-radius:14px;padding:9px 14px;min-width:0}
+.hsS .hztk .hzhl{font-size:17px;white-space:nowrap}.hsS .hztv{font-size:32px;line-height:1.2;font-weight:800;margin-top:1px;white-space:nowrap}.hsS .hztv small{font-size:20px}.hsS .hztk .hzhs{font-size:16px;margin-top:2px}
 .hsS .hzhp{display:grid;grid-template-columns:1fr 1.6fr;gap:20px}
 .hsS .hztop li{list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:22px;padding:7px 0;border-bottom:1px solid #0A3270;white-space:nowrap}.hsS .hztop li:last-child{border:none}.hsS .hztop li b{color:#2FA8FF}
 .hsS .hzxu li{list-style:none;font-size:20px;padding:5px 0 5px 38px;position:relative;line-height:1.3}.hsS .hzxu li span{position:absolute;left:0;top:5px}
 .hsS .hzhf{display:flex;justify-content:space-between;font-size:16px;color:#6F87AE}
 </style>
-<div class="hzht"><div><h1>7-bog'lama <span>Nazorat</span> — rahbariyat hisoboti</h1><div class="hzhiz">Qiziltepa · Navbahor · Konimex &nbsp;|&nbsp; davr: ${esc(HS.davr)} (oy boshidan)</div></div>
+<div class="hzht"><div><h1>7-bog'lama <span>Nazorat</span> — rahbariyatga hisobot</h1><div class="hzhiz">Qiziltepa · Navbahor · Konimex &nbsp;|&nbsp; davr: ${esc(HS.davr)} (oy boshidan)</div></div>
   <div class="hzhsa"><b>${esc(HS.sana)}</b>${esc(HS.vaqt)} · ish kuni ${HS.ish[0]} / ${HS.ish[1]}</div></div>
 <div class="hzhkr">
   ${S ? kp("🛒 Sotuv (rejaga kirgan)", fmt(S.fakt), "/ " + fmt(S.reja), S.f, c(HSR.blue), `<span class="hzg">${hsF(S.f)}</span> · ${HS.bug} <span class="hzg">+${fmt(S.bugun)}</span> · prognoz <span class="hzy">${hsF(S.progF)}</span>`) : kp("🛒 Sotuv", "—", "", null, "", "reja kiritilmagan")}
   ${A ? kp("✅ Active", fmt(A.son), "/ " + fmt(A.reja), A.f, c(HSR.green), `<span class="hzg">${hsF(A.f)}</span> · puli yo'q <span class="hzr">${fmt(A.puliYoq)}</span> · idle <span class="hzy">${fmt(A.idle)}</span>`) : kp("✅ Active", "—", "", null, "", "")}
-  ${N ? kp("📵 Bog'lama AAB", fmt(N.a), "/ " + fmt(N.reja || N.j), N.f, c(HSR.nof), `<span class="hzy">${hsF(N.f)}</span> · oy boshidan <span class="${N.sof >= 0 ? "hzg" : "hzr"}">${hsI(N.sof)}</span>${N.bugun !== null ? ` · bugun ${hsI(N.bugun)}` : ""}`) : kp("📵 Bog'lama AAB", "—", "", null, "", "tekshirish fayli yuklanmagan")}
+  ${N ? kp("📵 Bog'lama AAB", fmt(N.a), "/ " + fmt(N.reja || N.j), N.f, c(HSR.nof), `<span class="hzy">${hsF(N.f)}</span> · oyda <span class="${N.sof >= 0 ? "hzg" : "hzr"}">${hsI(N.sof)}</span>${N.bugun !== null ? ` · bugun ${hsI(N.bugun)}` : ""}`) : kp("📵 Bog'lama AAB", "—", "", null, "", "tekshirish fayli yuklanmagan")}
   ${B ? kp("💰 Debitor undirildi", hsMln(B.und), "/ " + hsMln(B.reja) + " mln", B.f, c(HSR.yel), `<span class="hzy">${hsF(B.f)}</span> · qarzdor ${fmt(B.n)} ta`) : kp("💰 Debitor", "—", "", null, "", HS.deb === undefined ? "yuklanmoqda…" : "fayl yuklanmagan")}
+  ${!HS.hoz ? "" : HS.dr ? kp("💵 Shu oy daromadi", hsMln(HS.dr.s), "mln", HS.dr.j ? HS.dr.s * 100 / HS.dr.j : null, c(HSR.green), `kutilmoqda <span class="hzy">${hsMln(HS.dr.ks)} mln</span> so'm${HS.dr.fayl ? "" : " · taxminiy"}`) : kp("💵 Shu oy daromadi", "—", "", null, "", HS.dr === undefined ? "yuklanmoqda…" : "ma'lumot yo'q")}
 </div>
 <div class="hzho">
   <div class="hzhb"><div class="hzhsr">🏁 Tumanlar kesimida <i>yashil — eng yaxshi, qizil — eng past</i></div>
-    <table><tr><th>Tuman</th><th>Sotuv %</th><th>Active %</th><th>AAB +</th><th>O'chdi</th><th>Debitor %</th><th>Texnik ball</th></tr>
-    ${Q.map((r) => `<tr><td>${esc(r.nom)}</td>${td(r, "sf", hsF(r.sf))}${td(r, "af", hsF(r.af))}${td(r, "os", hsI(r.os || 0))}${td(r, "och", fmt(r.och))}${td(r, "df", hsF(r.df))}${td(r, "tb", fmt(r.tb))}</tr>`).join("")}
-    <tr class="hzj"><td>Jami</td><td>${S ? hsF(S.f) : "—"}</td><td>${A ? hsF(A.f) : "—"}</td><td>${N ? hsI(N.sof) : "—"}</td><td>${N ? fmt(N.och) : "—"}</td><td>${B ? hsF(B.f) : "—"}</td><td>${HS.tx ? fmt(HS.tx.b) : jm("tb", (v) => fmt(yig(v)))}</td></tr></table></div>
+    <table><tr><th>Tuman</th><th>Sotuv %</th><th>Active %</th><th>AAB +</th><th>O'chdi</th><th>Debitor %</th>${HS.dr ? "<th>Daromad, mln</th>" : ""}<th>Texnik ball</th></tr>
+    ${Q.map((r) => `<tr><td>${esc(r.nom)}</td>${td(r, "sf", hsF(r.sf))}${td(r, "af", hsF(r.af))}${td(r, "os", hsI(r.os || 0))}${td(r, "och", fmt(r.och))}${td(r, "df", hsF(r.df))}${HS.dr ? td(r, "dm", hsMln(r.dm)) : ""}${td(r, "tb", fmt(r.tb))}</tr>`).join("")}
+    <tr class="hzj"><td>Jami</td><td>${S ? hsF(S.f) : "—"}</td><td>${A ? hsF(A.f) : "—"}</td><td>${N ? hsI(N.sof) : "—"}</td><td>${N ? fmt(N.och) : "—"}</td><td>${B ? hsF(B.f) : "—"}</td>${HS.dr ? `<td>${hsMln(HS.dr.s)}</td>` : ""}<td>${HS.tx ? fmt(HS.tx.b) : jm("tb", (v) => fmt(yig(v)))}</td></tr></table></div>
   <div class="hzhb"><div class="hzhsr">🔧 Texnik holat <i>oy boshidan</i></div><div class="hztx">${tex.map(([l, v, s]) => `<div class="hztk"><div class="hzhl">${l}</div><div class="hztv">${v}</div><div class="hzhs">${s}</div></div>`).join("")}</div></div>
 </div>
 <div class="hzhp">
@@ -2927,7 +2990,7 @@ function hsSlaydHtml(HS) {
 function hsMasshtab() { const w = $("hsOld"), s = w && w.firstElementChild; if (!s) return; const k = w.clientWidth / 1920; s.style.transform = `scale(${k})`; w.style.height = Math.round(1080 * k) + "px"; }
 window.addEventListener("resize", () => { if (BET === "hisobot") hsMasshtab(); });
 function hsYukla(blob, nom) { const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4e3); }
-function hsNom(ext) { return `Rahbariyat hisoboti ${String(HSX ? HSX.sana : D.sana)}.${ext}`; }
+function hsNom(ext) { return `Rahbariyatga hisobot ${String(HSX ? HSX.sana : D.sana)}.${ext}`; }
 async function hsPng() {
   if (!HSX || HS_ISH) return; HS_ISH = "png"; chiz();
   const box = document.createElement("div"); box.style.cssText = "position:fixed;left:-30000px;top:0;width:1920px;height:1080px;z-index:-1";
@@ -2946,26 +3009,26 @@ async function hsPptx() {
   HS_ISH = ""; if (BET === "hisobot") chiz();
 }
 SAH.hisobot = function () {
-  if (!exRuxsat()) return bosBlok("📊 Rahbariyat hisoboti faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+  if (!exRuxsat()) return bosBlok("📊 Rahbariyatga hisobot faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
   const { HS, kut } = hsYig(); HSX = HS;
   if (kut.length) setTimeout(() => { if (BET === "hisobot" && !HS_ISH) chiz(); }, 900);
   requestAnimationFrame(hsMasshtab);
   const tb = (f, ic, nom, iz) => `<button class="ctl" style="padding:10px 16px;font-weight:700" onclick="${f}()" ${HS_ISH ? "disabled" : ""}>${HS_ISH === iz ? `<i class="spin">⟳</i>` : ic} ${nom}</button>`;
-  return `<div class="glass card"><div class="between" style="gap:14px;flex-wrap:wrap"><div style="min-width:0"><div class="ttl">📊 Rahbariyat hisoboti · ${esc(HS.sana)}</div>
+  return `<div class="glass card"><div class="between" style="gap:14px;flex-wrap:wrap"><div style="min-width:0"><div class="ttl">📊 Rahbariyatga hisobot · ${esc(HS.sana)}</div>
       <div class="xs muted" style="margin-top:4px">Boshqa kun uchun — tepadagi kalendardan sanani tanlang. ${HS.otmish ? "O'tgan sana: o'sha kun oxiridagi holat." : "Bugungi holat — hozirgi ma'lumot."} OLT — oxirgi yuklangan fayl (${esc(HS.olt ? HS.olt.sana : "—")}).
       ${kut.length ? `<br><i class="spin">⟳</i> yuklanmoqda: ${esc(kut.join(", "))}…` : ""}</div></div>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${tb("hsPng", "🖼", "PNG — bitta slayd", "png")}${tb("hsPptx", "📑", "PowerPoint — 10 slayd", "pptx")}</div></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${tb("hsPng", "🖼", "PNG — bitta slayd", "png")}${tb("hsPptx", "📑", `PowerPoint — ${hsSlaydSoni(HS)} slayd`, "pptx")}</div></div></div>
     <div class="glass card" style="padding:12px"><div id="hsOld" style="position:relative;width:100%;overflow:hidden;border-radius:12px;height:0"><div style="position:absolute;left:0;top:0;transform-origin:0 0">${hsSlaydHtml(HS)}</div></div></div>`;
 };
 
 // ---------------- 📑 PowerPoint (PptxGenJS, brauzerda)
 function hsDeck(HS) {
   const P = new window.PptxGenJS(), R = HSR, TUMX = ["Qiziltepa", "Navbahor", "Konimex"];
-  P.layout = "LAYOUT_WIDE"; P.theme = { headFontFace: "Calibri", bodyFontFace: "Calibri" }; P.title = `Rahbariyat hisoboti ${HS.sana}`; P.author = "7-bog'lama Nazorat sayti";
+  P.layout = "LAYOUT_WIDE"; P.theme = { headFontFace: "Calibri", bodyFontFace: "Calibri" }; P.title = `Rahbariyatga hisobot ${HS.sana}`; P.author = "7-bog'lama Nazorat sayti";
   P.defineSlideMaster({ title: "Sarlavha", background: { color: R.bg },
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.3, w: 9.2, h: 0.7, fontSize: 28, bold: true, color: R.white, align: "left", valign: "middle", margin: 0 }, text: "" } },
       { placeholder: { options: { name: "davr", type: "body", x: 9.8, y: 0.3, w: 3.03, h: 0.7, fontSize: 13, color: R.sub, align: "right", valign: "middle", margin: 0 }, text: "" } },
-      { text: { text: `7-bog'lama Nazorat · rahbariyat hisoboti · ${HS.sana}`, options: { x: 0.5, y: 7.08, w: 9, h: 0.3, fontSize: 10, color: R.muted, margin: 0 } } }],
+      { text: { text: `7-bog'lama Nazorat · rahbariyatga hisobot · ${HS.sana}`, options: { x: 0.5, y: 7.08, w: 9, h: 0.3, fontSize: 10, color: R.muted, margin: 0 } } }],
     slideNumber: { x: 12.33, y: 7.08, w: 0.5, h: 0.3, fontSize: 10, color: R.muted, align: "right" } });
   let sek = "";
   const bolim = (t) => { sek = t; P.addSection({ title: t }); };
@@ -2975,11 +3038,11 @@ function hsDeck(HS) {
   const sarl = (s, x, y, w, t, iz) => { matn(s, t, { x, y, w, h: 0.38, fontSize: 16, bold: true, color: R.white }); if (iz) matn(s, iz, { x, y, w, h: 0.38, fontSize: 11, color: R.muted, align: "right" }); };
   const kpi = (s, x, y, w, h, o) => { karta(s, x, y, w, h); const p = 0.2;
     matn(s, o.lbl, { x: x + p, y: y + 0.14, w: w - 2 * p, h: 0.3, fontSize: 13, bold: true, color: R.muted });
-    const r = [{ text: String(o.v), options: { fontSize: 32, bold: true, color: o.vc || R.white } }]; if (o.of) r.push({ text: "  " + o.of, options: { fontSize: 14, color: R.muted } });
-    matn(s, r, { x: x + p, y: y + 0.42, w: w - 2 * p, h: 0.6, valign: "middle" }); let yy = y + 1.06;
+    const r = [{ text: String(o.v), options: { fontSize: o.vs || 32, bold: true, color: o.vc || R.white } }]; if (o.of) r.push({ text: "  " + o.of, options: { fontSize: o.vs ? 11 : 14, color: R.muted } });
+    matn(s, r, { x: x + p, y: y + 0.42, w: w - 2 * p, h: 0.6, valign: "middle" }); let yy = y + 1.02;
     if (o.f !== undefined && o.f !== null) { s.addShape(P.shapes.ROUNDED_RECTANGLE, { x: x + p, y: yy, w: w - 2 * p, h: 0.09, rectRadius: 0.04, fill: { color: R.line }, line: { type: "none" } });
       s.addShape(P.shapes.ROUNDED_RECTANGLE, { x: x + p, y: yy, w: Math.max(0.08, (w - 2 * p) * Math.min(1, o.f / 100)), h: 0.09, rectRadius: 0.04, fill: { color: o.bar || R.blue }, line: { type: "none" } }); yy += 0.16; }
-    if (o.sub) matn(s, o.sub, { x: x + p, y: yy, w: w - 2 * p, h: y + h - yy - 0.06, valign: "top" }); };
+    if (o.sub) matn(s, o.sub, { x: x + p, y: yy, w: w - 2 * p, h: y + h - yy - 0.04, valign: "top", fontSize: o.sub.length > 38 && !o.vs ? 11 : 12 }); };
   const KX = (i) => 0.5 + i * 3.12, KW = 2.95;
   const jad = (s, x, y, w, sar, qat, o = {}) => { const fs = o.fs || 12.5;
     const rows = [sar.map((t, i) => ({ text: t, options: { bold: true, color: R.muted, fontSize: fs - 1.5, align: i ? "right" : "left", fill: { color: R.card } } }))];
@@ -2997,28 +3060,30 @@ function hsDeck(HS) {
   const kichik = (ser) => { const n = Math.max(0, ...ser.map((q) => q.values.length)), jm = Array.from({ length: n }, (_, i) => ser.reduce((a, q) => a + (q.values[i] || 0), 0)), c = Math.max(0, ...jm) * 0.07;
     return c > 0 ? `[>=${c.toFixed(2)}]0.0;""` : "0.0"; };   // ustma-ust grafikda kichik bo'laklar yozuvi bir-birini bosmasin
 
-  // 1. Umumiy
+  // Umumiy
   bolim("Umumiy");
   { const s = yangi("Umumiy holat — bir qarashda");
-    kpi(s, KX(0), 1.2, KW, 1.62, S ? { lbl: "🛒 Sotuv (rejaga kirgan)", v: fmt(S.fakt), of: "/ " + fmt(S.reja), f: S.f, sub: `${hsF(S.f)} · ${HS.bug} +${fmt(S.bugun)} · prognoz ${hsF(S.progF)}` } : { lbl: "🛒 Sotuv", v: "—", sub: "reja kiritilmagan" });
-    kpi(s, KX(1), 1.2, KW, 1.62, A ? { lbl: "✅ Active", v: fmt(A.son), of: "/ " + fmt(A.reja), f: A.f, bar: R.green, sub: `${hsF(A.f)} · puli yo'q ${fmt(A.puliYoq)} · idle ${fmt(A.idle)}` } : { lbl: "✅ Active", v: "—" });
-    kpi(s, KX(2), 1.2, KW, 1.62, N ? { lbl: "📵 Bog'lama AAB", v: fmt(N.a), of: "/ " + fmt(N.reja || N.j), f: N.f, bar: R.nof, sub: `${hsF(N.f)} · oy boshidan ${hsI(N.sof)}` } : { lbl: "📵 Bog'lama AAB", v: "—", sub: "fayl yuklanmagan" });
-    kpi(s, KX(3), 1.2, KW, 1.62, B ? { lbl: "💰 Debitor undirildi", v: hsMln(B.und), of: "/ " + hsMln(B.reja) + " mln so'm", f: B.f, bar: R.yel, sub: `${hsF(B.f)} · qarzdor ${fmt(B.n)} ta` } : { lbl: "💰 Debitor", v: "—", sub: "fayl yuklanmagan" });
+    const Z5 = HS.hoz ? 5 : 4, ZW = Z5 === 5 ? 2.33 : KW, ZF = Z5 === 5 ? 25 : 32, ZX = (i) => 0.5 + i * (ZW + 0.17);
+    kpi(s, ZX(0), 1.2, ZW, 1.68, S ? { vs: ZF, lbl: "🛒 Sotuv (rejaga kirgan)", v: fmt(S.fakt), of: "/ " + fmt(S.reja), f: S.f, sub: `${hsF(S.f)} · ${HS.bug} +${fmt(S.bugun)} · prognoz ${hsF(S.progF)}` } : { vs: ZF, lbl: "🛒 Sotuv", v: "—", sub: "reja kiritilmagan" });
+    kpi(s, ZX(1), 1.2, ZW, 1.68, A ? { vs: ZF, lbl: "✅ Active", v: fmt(A.son), of: "/ " + fmt(A.reja), f: A.f, bar: R.green, sub: `${hsF(A.f)} · puli yo'q ${fmt(A.puliYoq)} · idle ${fmt(A.idle)}` } : { vs: ZF, lbl: "✅ Active", v: "—" });
+    kpi(s, ZX(2), 1.2, ZW, 1.68, N ? { vs: ZF, lbl: "📵 Bog'lama AAB", v: fmt(N.a), of: "/ " + fmt(N.reja || N.j), f: N.f, bar: R.nof, sub: `${hsF(N.f)} · oy boshidan ${hsI(N.sof)}` } : { vs: ZF, lbl: "📵 Bog'lama AAB", v: "—", sub: "fayl yuklanmagan" });
+    kpi(s, ZX(3), 1.2, ZW, 1.68, B ? { vs: ZF, lbl: "💰 Debitor undirildi", v: hsMln(B.und), of: "/ " + hsMln(B.reja) + " mln so'm", f: B.f, bar: R.yel, sub: `${hsF(B.f)} · qarzdor ${fmt(B.n)} ta` } : { vs: ZF, lbl: "💰 Debitor", v: "—", sub: "fayl yuklanmagan" });
+    if (HS.hoz) kpi(s, ZX(4), 1.2, ZW, 1.68, HS.dr ? { vs: ZF, lbl: "💵 Shu oy daromadi", v: hsMln(HS.dr.s), of: "mln so'm", f: HS.dr.j ? HS.dr.s * 100 / HS.dr.j : null, bar: R.green, sub: `kutilmoqda ${hsMln(HS.dr.ks)} mln${HS.dr.fayl ? "" : " · taxminiy"}` } : { vs: ZF, lbl: "💵 Shu oy daromadi", v: "—", sub: "ma'lumot yo'q" });
     karta(s, 0.5, 3.0, 7.3, 3.95); sarl(s, 0.72, 3.14, 6.86, "🏁 Tumanlar kesimida", "yashil — eng yaxshi, qizil — eng past");
     const nomlar = tmT([...new Set([...(S ? S.tm : []), ...(N ? N.tm : []), ...(A ? A.tm : [])].map((t) => t.nom))].map((nom) => ({ nom })));
     const Q = nomlar.map(({ nom }) => { const f = (L) => L && L.find((t) => t.nom === nom); const s1 = f(S && S.tm), a1 = f(A && A.tm), n1 = f(N && N.tm), d1 = f(B && B.tm), x1 = f(X && X.tm);
-      return { nom, sf: s1 ? s1.f : null, af: a1 ? a1.f : null, os: n1 ? n1.os : null, och: n1 ? n1.och : null, df: d1 ? d1.f : null, tb: x1 ? x1.b : null }; });
+      return { nom, sf: s1 ? s1.f : null, af: a1 ? a1.f : null, os: n1 ? n1.os : null, och: n1 ? n1.och : null, df: d1 ? d1.f : null, dm: (HS.dr && HS.dr.tm.find((t) => t.nom === nom) || {}).s ?? null, tb: x1 ? x1.b : null }; });
     const E = { sf: hsEng(Q, "sf"), af: hsEng(Q, "af"), os: hsEng(Q, "os"), och: hsEng(Q, "och", 1), df: hsEng(Q, "df"), tb: hsEng(Q, "tb") };
-    const cel = (r, k, f) => ({ t: r[k] === null ? null : f(r[k]), c: rg(E[k], r.nom) });
-    jad(s, 0.72, 3.6, 6.86, ["Tuman", "Sotuv %", "Active %", "AAB +", "O'chdi", "Debitor %", "Texnik ball"],
-      [...Q.map((r) => [r.nom, cel(r, "sf", hsF), cel(r, "af", hsF), cel(r, "os", hsI), cel(r, "och", fmt), cel(r, "df", hsF), cel(r, "tb", fmt)]),
-        ["Jami", S ? hsF(S.f) : null, A ? hsF(A.f) : null, N ? hsI(N.sof) : null, N ? fmt(N.och) : null, B ? hsF(B.f) : null, X ? fmt(X.b) : null]],
-      { jami: true, colW: [1.36, 0.9, 0.9, 0.85, 0.85, 1.0, 1.0], rowH: Q.length > 4 ? 0.36 : 0.5, fs: 13.5 });
-    matn(s, [X ? `ulanish ${fmt(X.u)} · nosozlik ${fmt(X.n)}` : "", BS ? `servissiz ${soat(BS.servisS)} soat` : "", OL ? `OLT ${hsF(OL.f)}` : "", NZ ? `liniya nazorati ${hsF(NZ.f)}` : "", `FROD ${fmt(FR.n)}`].filter(Boolean).join(" · "),
+    const cel = (r, k, f) => ({ t: r[k] === null ? null : f(r[k]), c: rg(E[k] || {}, r.nom) });
+    jad(s, 0.72, 3.6, 6.86, ["Tuman", "Sotuv %", "Active %", "AAB +", "O'chdi", "Debitor %", ...(HS.dr ? ["Daromad, mln"] : []), "Texnik ball"],
+      [...Q.map((r) => [r.nom, cel(r, "sf", hsF), cel(r, "af", hsF), cel(r, "os", hsI), cel(r, "och", fmt), cel(r, "df", hsF), ...(HS.dr ? [cel(r, "dm", hsMln)] : []), cel(r, "tb", fmt)]),
+        ["Jami", S ? hsF(S.f) : null, A ? hsF(A.f) : null, N ? hsI(N.sof) : null, N ? fmt(N.och) : null, B ? hsF(B.f) : null, ...(HS.dr ? [hsMln(HS.dr.s)] : []), X ? fmt(X.b) : null]],
+      { jami: true, colW: HS.dr ? [1.16, 0.8, 0.8, 0.76, 0.76, 0.86, 0.9, 0.82] : [1.36, 0.9, 0.9, 0.85, 0.85, 1.0, 1.0], rowH: Q.length > 4 ? 0.36 : 0.5, fs: HS.dr ? 12.5 : 13.5 });
+    matn(s, [X ? `ulanish ${fmt(X.u)} · nosozlik ${fmt(X.n)}` : "", BS ? `servissiz ${soat(BS.servisS)} soat` : "", OL ? `OLT ${hsF(OL.f)}` : "", NZ ? `liniya nazorati ${hsF(NZ.f)}` : "", `FROD ${fmt(FR.n)}`, HS.el ? `elektr ${fmt(Math.round(HS.el.kvt / 1000))} ming kVt·soat` : "", HS.b2 ? `B2B AAB ${hsF(HS.b2.f)}` : ""].filter(Boolean).join(" · "),
       { x: 0.72, y: 6.4, w: 6.86, h: 0.4, fontSize: 12, color: R.muted });
     xulosa(s, 7.97, 3.0, 4.86, 3.95, HS.xul.slice(0, 6), "🧭 Asosiy xulosalar"); }
 
-  // 2. Sotuv
+  // Sotuv
   bolim("Sotuv");
   { const s = yangi("🛒 Sotuv — reja bajarilishi");
     if (!S) bos(s, "Bu oy uchun sotuv rejasi kiritilmagan (botda: 📊 Hisobotlar → 🎯 Oylik reja)");
@@ -3035,7 +3100,7 @@ function hsDeck(HS) {
       const ty = 3.4 + 0.33 * (S.tm.length + 1) + 0.22; sarl(s, 8.19, ty, 4.42, "🏆 Top-5 xodim");
       if (S.top.length) jad(s, 8.19, ty + 0.4, 4.42, ["Xodim", "Tuman", "Sotuv"], S.top.map((o, i) => [`${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${o.nom}`, o.tuman, fmt(o.son)]), { colW: [2.32, 1.3, 0.8], rowH: 0.26, fs: 11 }); } }
 
-  // 3. Active
+  // Active
   { const s = yangi("✅ Active abonentlar — sifat");
     if (!A) bos(s, "Active rejasi kiritilmagan");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Active", v: fmt(A.son), of: "/ " + fmt(A.reja), f: A.f, bar: R.green, sub: `${hsF(A.f)} · ${HS.bug} +${fmt(A.bu)}` });
@@ -3052,14 +3117,14 @@ function hsDeck(HS) {
         ["Jami", fmt(A.son), fmt(A.reja), hsF(A.f), fmt(A.idle), fmt(yig(T.map((t) => t.jami)))]], { jami: true, colW: [1.3, 0.8, 0.8, 0.75, 0.8, 0.87] });
       xulosa(s, 7.29, 3.4 + 0.36 * (T.length + 2) + 0.2, 5.32, Math.max(1.0, 6.85 - (3.4 + 0.36 * (T.length + 2) + 0.2)), [["og", `Idle ${fmt(A.idle)}: puli yo'q ${fmt(A.puliYoq)}, puli bor ${fmt(A.puliBor)} — qo'ng'iroq kerak.`]], "Izoh"); } }
 
-  // 4. Nofaol / AAB
+  // Nofaol / AAB
   bolim("Nofaol va AAB");
   { const s = yangi("📵 Nofaol / AAB — o'sish va o'chishlar");
     if (!N) bos(s, "Nofaol: tekshirish fayli yuklanmagan (botda: 📥 Fayl yuklash → 📵 → 🔍 Tekshirish fayli)");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Bog'lama AAB", v: fmt(N.a), of: "/ " + fmt(N.reja || N.j), f: N.f, bar: R.nof, sub: N.kuniga ? `kuniga +${fmt(N.kuniga)} kerak` : N.reja ? "reja bajarildi" : `AB'da ${fmt(N.j)}` });
       kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "Oy boshidan sof o'sish", v: hsI(N.sof), vc: N.sof >= 0 ? R.green : R.red, sub: `kirdi +${fmt(N.k)} · chiqdi −${fmt(N.c)}${N.bugun !== null ? ` · bugun ${hsI(N.bugun)}` : ""}` });
       kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🗑 O'chib ketganlar", v: fmt(N.och), vc: R.red, sub: `AB'ga nisbatan ${hsF(pct(N.och, N.j))}${N.ochBug ? ` · ${HS.bug} +${fmt(N.ochBug)}` : ""}` });
-      kpi(s, KX(3), 1.2, KW, 1.45, N.ochd ? { lbl: "🔌 O'chadiganlar (oy)", v: fmt(N.ochd.n), sub: `to'ladi ${fmt(N.ochd.t)} · o'chdi ${fmt(N.ochd.c)}${N.ochd.q ? ` · qaytdi ${fmt(N.ochd.q)}` : ""}` } : { lbl: "🔌 O'chadiganlar", v: "—", sub: "ro'yxat yuklanmagan" });
+      kpi(s, KX(3), 1.2, KW, 1.45, N.ochd ? { lbl: "🔌 O'chadiganlar (oy)", v: fmt(N.ochd.n), sub: `saqlab qolindi ${hsF(N.ochd.f)} · o'chib qolgan ${fmt(N.ochd.qol)}` } : { lbl: "🔌 O'chadiganlar", v: "—", sub: "ro'yxat yuklanmagan" });
       karta(s, 0.5, 2.83, 7.3, 4.12);
       if (N.tarix.length > 1) { const lb = N.tarix.map((e) => String(e.kun)), ser = [{ name: "AAB", labels: lb, values: N.tarix.map((e) => e.a) }];
         if (N.reja) ser.push({ name: "Reja", labels: lb, values: lb.map(() => N.reja) });
@@ -3072,8 +3137,35 @@ function hsDeck(HS) {
       const yy = 3.4 + 0.36 * (T.length + 2) + 0.2, w = T.slice().sort((a, b) => b.ochF - a.ochF)[0];
       xulosa(s, 8.19, yy, 4.42, Math.max(1.0, 6.85 - yy), [w && w.och ? ["xa", `${w.nom}: o'chish eng yuqori (${hsF(w.ochF)}).`] : ["ok", "O'chib ketganlar kam."], N.kuniga ? ["og", `Rejaga kuniga +${fmt(N.kuniga)} kerak.`] : ["ok", "AAB rejasi bajarilgan."]], "Izoh"); } }
 
-  // 5. Debitor
-  bolim("Debitor");
+  // AAB · OLT kesimida
+  if (HS.hoz) { const s = yangi("📡 AAB — OLT kesimida va xodimlarga berilgan ro'yxat"), Q = HS.ao;
+    if (!Q) bos(s, "AAB · OLT ma'lumoti olinmadi");
+    else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "AAB ulushi", v: hsF(pct(Q.a, Q.n)), f: pct(Q.a, Q.n), bar: R.nof, sub: `${fmt(Q.a)} / ${fmt(Q.n)} abonent` });
+      kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "💤 Nofaol", v: fmt(Q.nf), vc: R.yel, sub: `1 oy ${fmt(Q.s1)} · 2 oy ${fmt(Q.s2)} · 3 oy ${fmt(Q.s3)} · predeaktiv ${fmt(Q.p)}` });
+      kpi(s, KX(2), 1.2, KW, 1.45, N && N.ber ? { lbl: "📋 Xodimlarga berilgan → AAB", v: fmt(N.ber.a), of: "/ " + fmt(N.ber.n), f: pct(N.ber.a, N.ber.n), bar: R.green, sub: `${hsF(pct(N.ber.a, N.ber.n))} · qoldi ${fmt(N.ber.n - N.ber.a)}` } : { lbl: "📋 Xodimlarga berilgan", v: "—", sub: "ro'yxat yuklanmagan" });
+      kpi(s, KX(3), 1.2, KW, 1.45, Q.past ? { lbl: "🔻 Eng past OLT", v: hsF(Q.past.f), vc: R.red, sub: `${Q.past.nom} · ${Q.past.tm} · 50% dan past ${fmt(Q.n50)} ta OLT` } : { lbl: "🔻 Eng past OLT", v: "—" });
+      const T = tmT(Q.tm); karta(s, 0.5, 2.83, 5.2, 4.12);
+      if (T.length) s.addChart(P.charts.BAR, [{ name: "AAB", labels: T.map((t) => t.nom), values: T.map((t) => t.a) }, { name: "Nofaol", labels: T.map((t) => t.nom), values: T.map((t) => t.nf) }],
+        AX({ x: 0.65, y: 2.95, w: 4.9, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.nof, R.yel], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: "#,##0", title: "Tumanlar: AAB / nofaol", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
+      karta(s, 5.87, 2.83, 6.96, 4.12); sarl(s, 6.09, 2.97, 6.52, "Nofaol eng ko'p OLT'lar", `holat: ${Q.sana || HS.sana}`);
+      jad(s, 6.09, 3.4, 6.52, ["OLT", "Tuman", "Jami", "AAB %", "Nofaol"], Q.kop.map((r) => [String(r.nom).slice(0, 32), r.tm, fmt(r.n), { t: hsF(r.f), c: r.f < 50 ? R.red : r.f < 70 ? R.yel : R.green }, fmt(r.nf)]), { colW: [2.72, 1.2, 0.85, 0.85, 0.9], rowH: 0.36, fs: 12 }); } }
+
+  // Daromad va debitor
+  bolim("Daromad va debitor");
+  if (HS.hoz) { const s = yangi("💵 Daromad — shu oy (B2C)"), Q = HS.dr;
+    if (!Q) bos(s, "Daromad ma'lumoti olinmadi");
+    else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Shu oy daromadi", v: hsMln(Q.s), vc: R.green, of: "mln so'm", sub: `${fmt(Q.n)} abonent · yangi ulanganlar ${hsMln(Q.ys)} mln (${fmt(Q.y)} ta)` });
+      kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "⏳ Kutilmoqda", v: hsMln(Q.ks), vc: R.yel, of: "mln so'm", sub: `${fmt(Q.k)} abonent${Q.i ? ` · shundan idle ${fmt(Q.i)}` : ""}` });
+      kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🎯 Hammasi to'lasa", v: hsMln(Q.j), of: "mln so'm", f: Q.j ? Q.s * 100 / Q.j : null, bar: R.green, sub: `${fmt(Q.n + Q.k)} abonent` });
+      kpi(s, KX(3), 1.2, KW, 1.45, { lbl: "🧾 O'rtacha chek", v: fmt(Math.round(Q.o)), of: "so'm", sub: "bitta abonentga, oyiga" });
+      const T = tmT(Q.tm), dS = [{ name: "Daromad", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.s / 1e5) / 10) }, { name: "Kutilmoqda", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.ks / 1e5) / 10) }]; karta(s, 0.5, 2.83, 5.7, 4.12);
+      if (T.length) s.addChart(P.charts.BAR, dS, AX({ x: 0.65, y: 2.95, w: 5.4, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.green, R.yel], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(dS), title: "Tumanlar: daromad / kutilmoqda (mln so'm)", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
+      karta(s, 6.37, 2.83, 6.46, 4.12); sarl(s, 6.59, 2.97, 6.02, "Tumanlar kesimida", "mln so'm");
+      jad(s, 6.59, 3.4, 6.02, ["Tuman", "Abonent", "Daromad", "Kutilmoqda", "Chek, so'm"], [...T.map((t) => [t.nom, fmt(t.n), hsMln(t.s), hsMln(t.ks), fmt(Math.round(t.o))]), ["Jami", fmt(Q.n), hsMln(Q.s), hsMln(Q.ks), fmt(Math.round(Q.o))]], { jami: true, colW: [1.35, 1.05, 1.15, 1.2, 1.27], rowH: 0.31, fs: 12 });
+      const yy = 3.4 + 0.31 * (T.length + 2) + 0.12; sarl(s, 6.59, yy, 6.02, "Eng ko'p daromad keltirgan tariflar");
+      jad(s, 6.59, yy + 0.38, 6.02, ["Tarif", "Abonent", "Mln so'm"], Q.top.slice(0, Math.max(1, Math.floor((6.6 - yy - 0.38) / 0.25) - 1)).map((o) => [o.nom.slice(0, 48), fmt(o.n), hsMln(o.s)]), { colW: [3.9, 1.0, 1.12], rowH: 0.25, fs: 10.5 });
+      matn(s, Q.fayl ? `SBMS'da hisoblangan summa · fayl: ${Q.fayl} · kutilmoqda — tarif narxi bo'yicha` : "Taxminiy: active abonentlar × tarif narxi (hisoblash fayli yuklanmagan)", { x: 6.59, y: 6.65, w: 6.02, h: 0.24, fontSize: 9.5, color: Q.fayl ? R.muted : R.yel }); } }
+
   { const s = yangi("💰 Debitor — muddati o'tgan qarz undirilishi");
     if (!B) bos(s, "Bu oy uchun debitor fayli hali yuklanmagan (botda: 📥 Fayl yuklash → 💰 Debitor fayli)");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Reja (oy boshidagi qarz)", v: hsMln(B.reja), of: "mln so'm", sub: `30 kundan oshgan · ${fmt(B.asosN)} qarzdor` });
@@ -3090,7 +3182,22 @@ function hsDeck(HS) {
       const yy = 3.4 + 0.36 * (T.length + 2) + 0.15;
       if (B.or.length && yy < 5.9) { sarl(s, 7.29, yy, 5.32, "Muddati o'tgan qarz miqdori bo'yicha"); jad(s, 7.29, yy + 0.4, 5.32, ["Oraliq", "Qarzdor", "Summa"], B.or.map((o) => [o.nom, fmt(o.n), hsMln(o.s) + " mln"]), { colW: [2.2, 1.4, 1.72], rowH: 0.26, fs: 11 }); } } }
 
-  // 6. Texnik ishlar
+  // B2B
+  if (HS.hoz) { bolim("B2B"); const s = yangi("🏢 B2B mijozlar — yuridik abonentlar"), Q = HS.b2;
+    if (!Q) bos(s, "B2B fayli yuklanmagan (botda: 📥 Fayl yuklash → 🏢 B2B abonentlar)");
+    else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Loginlar", v: fmt(Q.n), sub: `${fmt(Q.tash)} ta tashkilot · shu oy yangi ${fmt(Q.yangi)}` });
+      kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "✅ AAB", v: hsF(Q.f), vc: R.green, f: Q.f, bar: R.green, sub: `${fmt(Q.a)} / ${fmt(Q.n)} login` });
+      kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🔴 AAB emas", v: fmt(Q.n - Q.a), vc: Q.n > Q.a ? R.red : R.green, sub: "bog'lanish kerak" });
+      kpi(s, KX(3), 1.2, KW, 1.45, { lbl: "💳 Qarz", v: hsMln(Q.qarz), vc: Q.qarz ? R.red : R.green, of: "mln so'm", sub: `${fmt(Q.qn)} ta tashkilot qarzdor` });
+      const T = tmT(Q.tm), dS = [{ name: "AAB", labels: T.map((t) => t.nom), values: T.map((t) => t.a) }, { name: "AAB emas", labels: T.map((t) => t.nom), values: T.map((t) => t.n - t.a) }], E = hsEng(T, "f"); karta(s, 0.5, 2.83, 5.7, 4.12);
+      if (T.length) s.addChart(P.charts.BAR, dS, AX({ x: 0.65, y: 2.95, w: 5.4, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.green, R.red], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(dS).replace("0.0", "0"), title: "Tumanlar: AAB / AAB emas", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
+      karta(s, 6.37, 2.83, 6.46, 4.12); sarl(s, 6.59, 2.97, 6.02, "Tumanlar kesimida", `fayl: ${Q.sana}`);
+      jad(s, 6.59, 3.4, 6.02, ["Tuman", "Login", "AAB", "AAB emas", "AAB %", "Yangi"], [...T.map((t) => [t.nom, fmt(t.n), fmt(t.a), fmt(t.n - t.a), { t: hsF(t.f), c: rg(E, t.nom) }, fmt(t.yangi)]), ["Jami", fmt(Q.n), fmt(Q.a), fmt(Q.n - Q.a), hsF(Q.f), fmt(Q.yangi)]], { jami: true, colW: [1.4, 0.85, 0.85, 1.12, 0.95, 0.85], rowH: 0.31, fs: 12 });
+      const yy = 3.4 + 0.31 * (T.length + 2) + 0.14; sarl(s, 6.59, yy, 6.02, "Eng katta qarzdorlar");
+      if (Q.top.length) jad(s, 6.59, yy + 0.38, 6.02, ["Tashkilot", "Tuman", "Mln so'm"], Q.top.slice(0, Math.max(1, Math.floor((6.85 - yy - 0.38) / 0.27) - 1)).map((o) => [o.nom.length > 44 ? o.nom.slice(0, 43) + "…" : o.nom, o.tm, { t: hsMln(o.s), c: R.red }]), { colW: [3.7, 1.32, 1.0], rowH: 0.27, fs: 10.5 });
+      else matn(s, "✅ Qarzdor tashkilot yo'q", { x: 6.59, y: yy + 0.45, w: 6.02, h: 0.4, color: R.green }); } }
+
+  // Texnik ishlar
   bolim("Texnik");
   { const s = yangi("🔧 Texnik ishlar — ulanish va nosozliklar");
     if (!X) bos(s, "Bu oy texnik ishlar yuklanmagan (botda: 📥 Fayl yuklash → 🔧)");
@@ -3106,26 +3213,52 @@ function hsDeck(HS) {
       const yy = 3.4 + 0.36 * (T.length + 1) + 0.2; sarl(s, 7.29, yy, 5.32, "🏆 Eng yaxshi texnik xodimlar");
       if (X.top.length) jad(s, 7.29, yy + 0.4, 5.32, ["Xodim", "Tuman", "Ishlar", "Ball"], X.top.slice(0, Math.max(1, Math.floor((6.85 - yy - 0.4) / 0.27) - 1)).map((o, i) => [`${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${o.nom}`, o.tuman, fmt(o.j), fmt(o.b)]), { colW: [2.3, 1.3, 0.85, 0.87], rowH: 0.27, fs: 11 }); } }
 
-  // 7. Avariyalar va OLT
-  { const s = yangi("📶 Avariyalar va 📡 OLT bandligi");
-    kpi(s, KX(0), 1.2, KW, 1.45, BS ? { lbl: "📵 Servissiz vaqt", v: soat(BS.servisS), vc: R.red, of: "soat", sub: `servis avariyasi ${fmt(BS.servisN)} marta` } : { lbl: "📵 Servissiz vaqt", v: "—", sub: "ma'lumot yo'q" });
-    kpi(s, KX(1), 1.2, KW, 1.45, BS ? { lbl: "⚡ Elektr avariyasi", v: fmt(BS.elektrN), sub: BS.elektrOrt ? `o'rtacha ${bsDv(BS.elektrOrt)}` : "" } : { lbl: "⚡ Elektr avariyasi", v: "—" });
-    kpi(s, KX(2), 1.2, KW, 1.45, BS ? { lbl: HS.otmish ? "🔴 Kun oxirida o'chiq" : "🔴 Hozir o'chiq", v: fmt(BS.och), vc: BS.och ? R.red : R.green, sub: BS.och ? `BS ${fmt(BS.ochBS)} · eng uzun ${bsDv(BS.ochUz, 1)}` : "hammasi ishlayapti" } : { lbl: "🔴 O'chiq", v: "—" });
-    kpi(s, KX(3), 1.2, KW, 1.45, OL ? { lbl: "📡 OLT bandligi", v: hsF(OL.f), f: OL.f, bar: OL.f > 80 ? R.red : R.yel, sub: `to'lgan ${fmt(OL.r)} · >80% ${fmt(OL.y)}${OL.sana ? ` · ${OL.sana}` : ""}` } : { lbl: "📡 OLT bandligi", v: "—", sub: "fayl yuklanmagan" });
-    karta(s, 0.5, 2.83, 6.4, 4.12);
-    if (BS && BS.tm.length) { const T = tmT(BS.tm), bS = [{ name: "BS", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sBS / 360) / 10) }, { name: "OLT/MSAN", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sOlt / 360) / 10) }];
-      s.addChart(P.charts.BAR, bS,
-      AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "bar", barGrouping: "stacked", chartColors: [R.red, R.nof], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(bS), title: "Servissiz vaqt, soat (BS / OLT-MSAN)", showLegend: true, legendPos: "b", valAxisHidden: true })); }
-    else matn(s, "Avariyalar ma'lumoti yo'q", { x: 0.7, y: 4.5, w: 6.0, h: 0.6, align: "center", color: R.muted, fontSize: 14 });
-    karta(s, 7.07, 2.83, 5.76, 4.12); sarl(s, 7.29, 2.97, 5.32, "Tumanlar kesimida");
-    const nom = tmT([...new Set([...(BS ? BS.tm : []), ...(OL ? OL.tm : [])].map((t) => t.nom))].map((n) => ({ nom: n }))).map((t) => t.nom);
-    const Q = nom.map((n) => { const b = BS && BS.tm.find((t) => t.nom === n), o = OL && OL.tm.find((t) => t.nom === n); return { nom: n, sv: b ? b.servis : null, el: b ? b.elektr : null, s: b ? b.s : null, of: o ? o.f : null }; });
-    const E = hsEng(Q, "s", 1), E2 = hsEng(Q, "of", 1);
-    jad(s, 7.29, 3.4, 5.32, ["Tuman", "Servis", "Elektr", "Soat", "OLT %"], Q.map((r) => [r.nom, r.sv === null ? null : fmt(r.sv), r.el === null ? null : fmt(r.el), { t: r.s === null ? null : soat(r.s), c: rg(E, r.nom) }, { t: r.of === null ? null : hsF(r.of), c: rg(E2, r.nom) }]), { colW: [1.4, 0.95, 0.95, 1.0, 1.02] });
-    const yy = 3.4 + 0.36 * (Q.length + 1) + 0.2;
-    if (BS && BS.ob.length && yy < 5.8) { sarl(s, 7.29, yy, 5.32, "Ko'p o'chgan obyektlar (servis)"); jad(s, 7.29, yy + 0.4, 5.32, ["Obyekt", "Marta", "Soat"], BS.ob.slice(0, Math.max(1, Math.floor((6.85 - yy - 0.4) / 0.27) - 1)).map((o) => [o.nom.slice(0, 34), fmt(o.n), soat(o.s)]), { colW: [3.0, 1.0, 1.32], rowH: 0.27, fs: 11 }); } }
+  // Avariyalar
+  { const s = yangi("📶 Avariyalar va akkumulyatorlar"), K = BS && BS.akk;
+    if (!BS) bos(s, "Avariyalar ma'lumoti yo'q");
+    else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "📵 Servissiz vaqt", v: soat(BS.servisS), vc: R.red, of: "soat", sub: `${fmt(BS.servisN)} avariya${BS.qyS ? ` · ☀️ ${fmt(BS.qyN)} ta quyosh panelli BS alohida: ${soat(BS.qyS)} soat` : ""}` });
+      kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "⚡ Elektr avariyasi", v: fmt(BS.elektrN), sub: BS.elektrOrt ? `o'rtacha ${bsDv(BS.elektrOrt)}` : "" });
+      kpi(s, KX(2), 1.2, KW, 1.45, { lbl: HS.otmish ? "🔴 Kun oxirida o'chiq" : "🔴 Hozir o'chiq", v: fmt(BS.och), vc: BS.och ? R.red : R.green, sub: BS.och ? `BS ${fmt(BS.ochBS)}${BS.ochQy ? ` (☀️ ${fmt(BS.ochQy)})` : ""} · eng uzun ${bsDv(BS.ochUz, 1)}` : "hammasi ishlayapti" });
+      kpi(s, KX(3), 1.2, KW, 1.45, K && K.n ? { lbl: "🔋 Akkumulyatorda ishlashi", v: bsDv(K.s), vs: 26, sub: `${fmt(K.el)} o'chishdan ${fmt(K.n)} tasida servis ketgan · zaif ${fmt(K.zaif)} BS` } : { lbl: "🔋 Akkumulyatorda ishlashi", v: "—", sub: "shu oy servis ketgan holat yo'q" });
+      const T = tmT(BS.tm), bS = [{ name: "BS", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sBS / 360) / 10) }, { name: "OLT/MSAN", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.sOlt / 360) / 10) }, { name: "☀️ Quyosh panelli BS", labels: T.map((t) => t.nom), values: T.map((t) => Math.round(t.qyS / 360) / 10) }];
+      karta(s, 0.5, 2.83, 6.4, 4.12);
+      if (T.length) s.addChart(P.charts.BAR, bS, AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "bar", barGrouping: "stacked", chartColors: [R.red, R.nof, R.yel], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(bS), title: "Servissiz vaqt, soat", showLegend: true, legendPos: "b", valAxisHidden: true }));
+      karta(s, 7.07, 2.83, 5.76, 4.12); sarl(s, 7.29, 2.97, 5.32, "Tumanlar kesimida", "☀️ quyosh panellilarsiz"); const E = hsEng(T, "s", 1);
+      jad(s, 7.29, 3.4, 5.32, ["Tuman", "Servis", "Elektr", "Soat", "🔋 Akkum."], T.map((r) => [r.nom, fmt(r.servis), fmt(r.elektr), { t: soat(r.s), c: rg(E, r.nom) }, K && K.t[r.nom] && K.t[r.nom].n ? bsDv(K.t[r.nom].s) : null]), { colW: [1.25, 0.82, 0.85, 0.9, 1.5] });
+      const yy = 3.4 + 0.36 * (T.length + 1) + 0.2;
+      if (BS.ob.length && yy < 5.8) { sarl(s, 7.29, yy, 5.32, "Ko'p o'chgan obyektlar (servis)"); jad(s, 7.29, yy + 0.4, 5.32, ["Obyekt", "Marta", "Soat"], BS.ob.slice(0, Math.max(1, Math.floor((6.85 - yy - 0.4) / 0.27) - 1)).map((o) => [o.nom.slice(0, 34), fmt(o.n), soat(o.s)]), { colW: [3.0, 1.0, 1.32], rowH: 0.27, fs: 11 }); } } }
 
-  // 8. Liniya nazorati
+  // OLT bandligi
+  { const s = yangi("📡 OLT bandligi va sig'im");
+    if (!OL) bos(s, "OLT bandligi fayli yuklanmagan (botda: 📥 Fayl yuklash → 📡 OLT bandligi)");
+    else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Band (to'liq sig'imdan)", v: hsF(OL.f), f: OL.f, bar: OL.f > 80 ? R.red : R.yel, sub: `montaj qilinganidan ${hsF(OL.fm)} · ${fmt(OL.b)} port` });
+      kpi(s, KX(1), 1.2, KW, 1.45, { lbl: "🔧 Montaj qilinmagan", v: fmt(OL.un), of: "port", sub: `to'liq sig'im ${fmt(OL.tol)}` });
+      kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "🟢 Bo'sh portlar", v: fmt(OL.bo), vc: R.green, sub: "sotuv uchun ochiq" });
+      kpi(s, KX(3), 1.2, KW, 1.45, { lbl: "🔴 To'lgan splitterlar", v: fmt(OL.r), vc: OL.r ? R.red : R.green, sub: `80% dan yuqori yana ${fmt(OL.y)}` });
+      const T = tmT(OL.tm), dS = [["Band", "b"], ["Bo'sh", "bo"], ["Montaj qilinmagan", "un"]].map(([n, k]) => ({ name: n, labels: T.map((t) => t.nom), values: T.map((t) => t[k]) })); karta(s, 0.5, 2.83, 5.7, 4.12);
+      if (T.length) s.addChart(P.charts.BAR, dS, AX({ x: 0.65, y: 2.95, w: 5.4, h: 3.9, barDir: "col", barGrouping: "stacked", chartColors: [R.yel, R.green, R.nof], showValue: true, dataLabelPosition: "ctr", dataLabelColor: R.bg, dataLabelFormatCode: kichik(dS).replace("0.0", "#,##0"), title: "Portlar: band / bo'sh / montaj qilinmagan", showLegend: true, legendPos: "b", valAxisHidden: true, barGapWidthPct: 60 }));
+      karta(s, 6.37, 2.83, 6.46, 4.12); sarl(s, 6.59, 2.97, 6.02, "Tumanlar kesimida", OL.sana ? `fayl: ${OL.sana}` : ""); const E = hsEng(T, "f", 1);
+      jad(s, 6.59, 3.4, 6.02, ["Tuman", "Sig'im", "Band %", "Bo'sh", "Montajsiz", "To'lgan"], [...T.map((t) => [t.nom, fmt(t.tol), { t: hsF(t.f), c: rg(E, t.nom) }, fmt(t.bo), fmt(t.un), fmt(t.r)]), ["Jami", fmt(OL.tol), hsF(OL.f), fmt(OL.bo), fmt(OL.un), fmt(OL.r)]], { jami: true, colW: [1.3, 0.95, 0.95, 0.9, 1.02, 0.9], fs: 12 });
+      const yy = 3.4 + 0.36 * (T.length + 2) + 0.2;
+      xulosa(s, 6.59, yy, 6.02, Math.max(1.0, 6.8 - yy), [OL.r ? ["og", `${fmt(OL.r)} splitterda bo'sh port yo'q — kengaytirish kerak.`] : ["ok", "To'lgan splitter yo'q."], ["i", `Splitter qo'yilsa, yana ${fmt(OL.un)} port ochiladi.`]], "Izoh"); } }
+
+  // Elektr energiya
+  { const s = yangi("⚡ Elektr energiya — sarf va to'lov"), Q = HS.el;
+    if (!Q) bos(s, "Bu davr uchun elektr sarfi yuklanmagan (botda: 📥 Fayl yuklash → ⚡ Elektr hisoblagichlar)");
+    else { const NM = `${Q.oy[0].toUpperCase()}${Q.oy.slice(1)} ${Q.yil}`, fq = (v) => v === null ? null : { t: `${v > 0 ? "+" : v < 0 ? "−" : ""}${hsF(Math.abs(v))}`, c: v > 0 ? R.red : R.green };
+      kpi(s, KX(0), 1.2, KW, 1.45, { lbl: `${NM} sarfi`, v: fmt(Math.round(Q.kvt)), vs: 28, of: "kVt·soat", sub: Q.farq === null ? "" : `oldingi oyga nisbatan ${fq(Q.farq).t}` });
+      kpi(s, KX(1), 1.2, KW, 1.45, Q.pul ? { lbl: "💵 To'lov (QQS bilan)", v: hsMln(Q.pul), vc: R.yel, of: "mln so'm", sub: `${fmt(Q.hn)} ta tarmoq hisobi bo'yicha` } : { lbl: "💵 To'lov", v: "—", sub: "tarmoq hisobi yuklanmagan" });
+      kpi(s, KX(2), 1.2, KW, 1.45, { lbl: "❔ Kiritilmagan", v: fmt(Q.yoq), vc: Q.yoq ? R.yel : R.green, sub: `${fmt(Q.n)} ta obyektdan` });
+      kpi(s, KX(3), 1.2, KW, 1.45, { lbl: "🔎 Tekshirish kerak", v: fmt(Q.shub), vc: Q.shub ? R.red : R.green, sub: "sarfi yoki hisoblagichi shubhali" });
+      karta(s, 0.5, 2.83, 6.4, 4.12);
+      s.addChart(P.charts.BAR, [{ name: "Sarf", labels: Q.oylar.map((o) => o.nom), values: Q.oylar.map((o) => Math.round(o.v / 100) / 10) }], AX({ x: 0.65, y: 2.95, w: 6.1, h: 3.9, barDir: "col", chartColors: [R.blue], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, dataLabelFormatCode: "0.0", title: "Oylar bo'yicha sarf, ming kVt·soat (kiritilgan obyektlar)", showLegend: false, valAxisHidden: true, barGapWidthPct: 40 }));
+      const T = tmT(Q.tm); karta(s, 7.07, 2.83, 5.76, 4.12); sarl(s, 7.29, 2.97, 5.32, "Tumanlar kesimida", NM);
+      jad(s, 7.29, 3.4, 5.32, ["Tuman", "Obyekt", "kVt·soat", "Farq", "Mln so'm"], [...T.map((t) => [t.nom, fmt(t.n), fmt(Math.round(t.kvt)), fq(t.farq), t.pul ? hsMln(t.pul) : null]), ["Jami", fmt(Q.n), fmt(Math.round(Q.kvt)), fq(Q.farq), Q.pul ? hsMln(Q.pul) : null]], { jami: true, colW: [1.3, 0.85, 1.12, 0.95, 1.1], rowH: 0.31, fs: 12 });
+      const yy = 3.4 + 0.31 * (T.length + 2) + 0.14; sarl(s, 7.29, yy, 5.32, "🔴 Sarfi keskin oshgan obyektlar");
+      if (Q.osh.length) jad(s, 7.29, yy + 0.38, 5.32, ["Obyekt", "Odatda", NM.split(" ")[0]], Q.osh.slice(0, Math.max(1, Math.floor((6.85 - yy - 0.38) / 0.27) - 1)).map((o) => [o.nom.slice(0, 34), fmt(Math.round(o.od)), { t: fmt(Math.round(o.s)), c: R.red }]), { colW: [3.1, 1.1, 1.12], rowH: 0.27, fs: 11 });
+      else matn(s, "✅ Keskin oshgan obyekt yo'q", { x: 7.29, y: yy + 0.45, w: 5.32, h: 0.4, color: R.green }); } }
+
+  // Liniya nazorati
   { const s = yangi("🚶 Liniya nazorati — soatlik hisobotlar");
     if (!NZ) bos(s, "Liniya nazorati ma'lumoti yo'q");
     else { kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "Bajarilish (oy)", v: hsF(NZ.f), vc: NZ.f >= 90 ? R.green : NZ.f >= 75 ? R.yel : R.red, f: NZ.f, bar: R.green, sub: `${fmt(NZ.ok)} / ${fmt(NZ.j)} soat` });
@@ -3140,7 +3273,7 @@ function hsDeck(HS) {
       const yy = 3.4 + 0.36 * (T.length + 2) + 0.2, w = NZ.kishi[NZ.kishi.length - 1];
       xulosa(s, 8.19, yy, 4.42, Math.max(1.0, 6.85 - yy), [w ? [w.f < 85 ? "og" : "ok", `Eng past: ${w.ism} — ${hsF(w.f)}.`] : ["i", "—"], ["i", "Me'yor: har ish soatida rasm + lokatsiya (Du–Ju 7 soat, Sh 5 soat)."]], "Izoh"); } }
 
-  // 9. FROD va tarif
+  // FROD va tarif
   bolim("FROD va tariflar");
   { const s = yangi("⚠️ FROD va 💱 tarif o'zgarishlari");
     kpi(s, KX(0), 1.2, KW, 1.45, { lbl: "⚠️ FROD shubhasi (oy)", v: fmt(FR.n), vc: FR.n ? R.red : R.green, sub: FR.f !== null ? `shartnomalarning ${hsF(FR.f)}` : "" });
@@ -3157,7 +3290,7 @@ function hsDeck(HS) {
     karta(s, 8.89, 2.83, 3.94, 4.12); sarl(s, 9.09, 2.97, 3.54, "💱 Ko'p uchragan tarif o'tishlari");
     if (TR && TR.top.length) jad(s, 9.09, 3.4, 3.54, ["O'tish", "Soni"], TR.top.map((o) => [o.nom.length > 40 ? o.nom.slice(0, 39) + "…" : o.nom, { t: fmt(o.n), c: o.yo === "d" ? R.red : o.yo === "u" ? R.green : null }]), { colW: [2.84, 0.7], rowH: 0.5, fs: 10.5 }); }
 
-  // 10. Keyingi qadamlar
+  // Keyingi qadamlar
   bolim("Xulosa");
   { const s = yangi("Xulosa va keyingi qadamlar"), L = [];
     if (S) { const w = S.tm.slice().sort((a, b) => a.f - b.f)[0]; L.push(["🛒", "Sotuv", w && S.tm.length > 1 ? `${w.nom}: ${hsF(w.f)} — kuniga ${fmt(w.kuniga)} ta sotuv, xodimlar bo'yicha kunlik nazorat.` : `Kuniga ${fmt(S.kuniga)} ta sotuv kerak.`, R.blue]); }
@@ -3166,12 +3299,15 @@ function hsDeck(HS) {
     if (B) { const w = B.tm.filter((t) => t.f !== null).sort((a, b) => a.f - b.f)[0]; L.push(["💰", "Debitor", w ? `${w.nom}da undirish ${hsF(w.f)} — katta qarzdorlar bilan alohida ishlash.` : "Katta qarzdorlar bilan alohida ishlash.", R.yel]); }
     if (BS) { const w = BS.tm.slice().sort((a, b) => b.s - a.s)[0]; L.push(["📶", "Avariyalar", w && w.s ? `${w.nom}: servissiz ${soat(w.s)} soat — elektr ta'minoti va generatorlarni tekshirish.` : "Avariyalar kam — kuzatuvni davom ettirish.", R.red]); }
     if (NZ) { const w = NZ.kishi[NZ.kishi.length - 1]; L.push(["🚶", "Nazorat", w ? `${w.ism} (${hsF(w.f)}) bilan hisobotsiz soatlar bo'yicha suhbat.` : "Soatlik hisobotlar nazorati.", R.muted]); }
-    if (X && L.length < 6) L.push(["🔧", "Texnik", `Takroriy murojaatlar ${hsF(X.takF)} (norma ${TX_NORMA}%) — ${txNorma(X.tak, X.n).ok ? "normada." : "sifat nazorati."}`, R.blue]);
-    L.slice(0, 6).forEach((it, i) => { const x = 0.5 + (i % 2) * 6.25, y = 1.25 + Math.floor(i / 2) * 1.9, w = 6.08, h = 1.72; karta(s, x, y, w, h);
-      s.addShape(P.shapes.OVAL, { x: x + 0.25, y: y + 0.45, w: 0.82, h: 0.82, fill: { color: it[3], transparency: 75 }, line: { color: it[3], width: 1.5 } });
-      matn(s, it[0], { x: x + 0.25, y: y + 0.45, w: 0.82, h: 0.82, fontSize: 24, align: "center", valign: "middle" });
-      matn(s, it[1], { x: x + 1.3, y: y + 0.28, w: w - 1.5, h: 0.42, fontSize: 18, bold: true, color: R.white });
-      matn(s, it[2], { x: x + 1.3, y: y + 0.72, w: w - 1.5, h: 0.85, fontSize: 14, valign: "top" }); }); }
+    if (HS.dr && HS.dr.ks) L.push(["💵", "Daromad", `${fmt(HS.dr.k)} abonentdan ${hsMln(HS.dr.ks)} mln so'm kutilmoqda — to'lov muddatidan oldin eslatish.`, R.green]);
+    if (HS.el && HS.el.shub) L.push(["⚡", "Elektr", `${HS.el.oy}: ${fmt(HS.el.shub)} ta obyekt sarfini joyida tekshirish.`, R.yel]);
+    if (HS.b2 && HS.b2.n > HS.b2.a) L.push(["🏢", "B2B", `AAB emas ${fmt(HS.b2.n - HS.b2.a)} ta login, ${fmt(HS.b2.qn)} qarzdor tashkilot bilan bog'lanish.`, R.nof]);
+    if (X && L.length < 8) L.push(["🔧", "Texnik", `Takroriy murojaatlar ${hsF(X.takF)} (norma ${TX_NORMA}%) — ${txNorma(X.tak, X.n).ok ? "normada." : "sifat nazorati."}`, R.blue]);
+    L.slice(0, 10).forEach((it, i, Z) => { const st = 5.72 / Math.max(3, Math.ceil(Z.length / 2)), x = 0.5 + (i % 2) * 6.25, y = 1.25 + Math.floor(i / 2) * st, w = 6.08, h = st - 0.15, d = Math.min(0.82, h - 0.3), t = y + (h - d) / 2, k = h < 1.3 ? 0.12 : 0.28; karta(s, x, y, w, h);
+      s.addShape(P.shapes.OVAL, { x: x + 0.25, y: t, w: d, h: d, fill: { color: it[3], transparency: 75 }, line: { color: it[3], width: 1.5 } });
+      matn(s, it[0], { x: x + 0.25, y: t, w: d, h: d, fontSize: d < 0.75 ? 18 : 24, align: "center", valign: "middle" });
+      matn(s, it[1], { x: x + 1.3, y: y + k, w: w - 1.5, h: 0.36, fontSize: 17, bold: true, color: R.white });
+      matn(s, it[2], { x: x + 1.3, y: y + k + 0.38, w: w - 1.5, h: h - k - 0.42, fontSize: 13, valign: "top" }); }); }
   return P;
 }
 
