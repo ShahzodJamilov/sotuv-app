@@ -116,6 +116,7 @@ input.ctl{color-scheme:dark}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .g11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.uhk{display:flex;flex-direction:column}.uh{flex:1;display:flex;gap:10px;align-items:center;margin-top:14px}.uh>div{flex:1 1 0;min-width:0;text-align:center;cursor:pointer}.uh svg{width:100%;max-width:140px;height:auto;display:block;margin:0 auto 10px}.uh .num{font-size:26px;line-height:1.15;margin-top:4px}@media (max-width:560px){.uh{gap:6px}.uh .num{font-size:20px}}
 .ryq{margin-top:8px;padding:6px 9px;border-radius:11px;background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.28);font-size:12px;line-height:1.45;cursor:pointer;color:var(--soft)}.ryq:hover{background:rgba(255,107,122,.2)}.ryq0,.ryq0:hover{background:rgba(62,224,143,.10);border-color:rgba(62,224,143,.28);cursor:inherit}
 .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .kic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.1);flex-shrink:0}
@@ -675,27 +676,29 @@ function teg(a, b, teskari) { if (!b) return ""; const f = Math.round((a - b) * 
 function spark(q, r) { q = (q || []).slice(-14); if (q.length < 2) return ""; const mn = Math.min(...q), mx = Math.max(...q), W = 200, H = 34;
   const x = (i) => i / (q.length - 1) * W, y = (v) => H - 3 - (v - mn) / (mx - mn || 1) * (H - 6), p = q.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" "), id = "g" + Math.random().toString(36).slice(2, 7);
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px;margin-top:6px"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${r}" stop-opacity=".35"/><stop offset="1" stop-color="${r}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${p} ${W},${H}" fill="url(#${id})"/><polyline points="${p}" fill="none" stroke="${r}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; }
-function ulushKarta(T) {   // 🧮 AB ichida AAB ulushi — "Sotuv umumiy" dagi kabi halqali kartalar: umumiy + tumanlar (halqa — AAB / AB'dagi hamma abonent)
+function ulushKarta(T) {   // 🎯 tepadagi kartalar: umumiy + tumanlar — AAB rejasi (reja yo'q bo'lsa AB ichidagi ulush), oy davomida / bugun sof o'sish, rejaga qoldi
   if (!T || !T.j) return "";
-  const N = D.nf || {}, rT = N.rejaT || {}, OB = nfOyBosh(), O = D.och && D.och.bor ? D.och : null, tl = (N.tarix || []).filter((e) => !e.bosh);
-  const n = oyKunlari(), kT = +String(T.s).slice(0, 2) || sanaQ().k, qk = Math.max(1, n - sanaQ().k + 1), bug = bugunSanami(T.s);
+  const N = D.nf || {}, rT = N.rejaT || {}, OB = nfOyBosh(), tl = (N.tarix || []).filter((e) => !e.bosh);
+  const bug = bugunSanami(T.s);
   const L = Object.keys(T.t || {}).filter((t) => t !== "Boshqa").map((t) => { const q = T.t[t], b = OB.bosh && OB.bosh.t && OB.bosh.t[t];
-    return { nom: t, a: q[0] || 0, j: q[1] || 0, bu: (q[2] || 0) - (q[3] || 0), reja: rT[t] || 0, och: O && O.tm ? O.tm[t] || {} : null,
+    return { nom: t, a: q[0] || 0, j: q[1] || 0, bu: (q[2] || 0) - (q[3] || 0), reja: rT[t] || 0,
       os: b ? (q[0] || 0) - (b[0] || 0) : tl.reduce((x, e) => { const w = (e.t || {})[t] || []; return x + (w[2] || 0) - (w[3] || 0); }, 0) }; }).filter((o) => o.j).sort((x, y) => y.a / y.j - x.a / x.j);
-  const ish = (v) => `<b style="color:${v >= 0 ? "var(--green)" : "var(--red)"}">${v < 0 ? "−" : "+"}${fmt(Math.abs(v))}</b>`;
-  const kar = (o, katta) => { const sur = o.os / kT, prog = Math.round(o.a + sur * (n - kT)), qol = o.reja - o.a, q = o.och ? Math.max(0, (o.och.c || 0) - (o.och.q || 0)) : null, sr = Math.round(sur * 10) / 10;
+  const son = (v) => `${v < 0 ? "−" : "+"}${fmt(Math.abs(v))}`, rg = (v) => v >= 0 ? "var(--green)" : "var(--red)";
+  const kar = (o, katta) => { const B = !!o.reja, asos = B ? o.reja : o.j, qol = o.reja - o.a;
+    const kt = (n, v, r, fon) => `<div style="flex:1 1 0;min-width:0;padding:9px 4px;border-radius:12px;text-align:center;background:${fon || "rgba(255,255,255,.06)"}"><div class="num" style="font-size:${katta ? 24 : 21}px;line-height:1.1;color:${r};white-space:nowrap">${v}</div><div class="xs muted" style="margin-top:3px;white-space:nowrap">${n}</div></div>`;
     return `<div class="glass card" ${katta ? "" : `data-nom="${esc(o.nom)}" onclick="betga('tm:'+this.dataset.nom)" style="cursor:pointer"`}>
-      <div class="row" style="gap:14px;align-items:center">${halqa(pct(o.a, o.j), katta ? 118 : 104, katta ? 12 : 10).replace("bajarildi", "AAB")}<div style="min-width:0">
-        <div class="sm" style="font-weight:800">${katta ? "🧮 AB ichida AAB · umumiy" : "📍 " + esc(o.nom)}</div>
-        <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(o.a)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(o.j)}</span></div>
-        <div class="sm" style="font-weight:800;color:var(--yellow);margin-bottom:3px">${fmt(o.j - o.a)} ta AAB emas</div>
-        ${o.reja ? `<div class="xs muted">reja <b>${fmt(o.reja)}</b> · ${qol > 0 ? `<b>${fmt(qol)} ta</b> qoldi` : `<b style="color:var(--green)">bajarildi ✓</b>`}</div>` : ""}
-        <div class="xs muted">${bug ? "bugun" : esc(String(T.s).slice(0, 5))} ${ish(o.bu)}${o.reja && qol > 0 ? ` · kerak <b>${fmt(Math.ceil(qol / qk))}/kun</b>` : ""}</div>
-        <div class="xs" style="color:${!o.reja ? "var(--soft)" : prog >= o.reja ? "var(--green)" : "#FF9AA5"}">sur'at ${sr < 0 ? "−" : "+"}${vf(Math.abs(sr))}/kun → prognoz ~${fmt(prog)}${!o.reja ? "" : prog >= o.reja ? " ✓" : ` (${fmt(o.reja - prog)} kam)`}</div></div></div>${
-      q === null ? "" : q ? `<div class="ryq" data-tm="${esc(o.nom)}" onclick="event.stopPropagation();F.ocT=this.dataset.tm;betga('och')" title="Bosing — O'chadiganlar sahifasi"><div>🔌 <b style="color:var(--red)">${fmt(q)} ta o'chib qolgan</b> ›</div><div>to'lasa: ${fmt(o.a)} → <b style="color:var(--green)">${fmt(o.a + q)}</b>${o.reja ? ` · rejaning <b style="color:var(--green)">${vf(pct(o.a + q, o.reja))}%</b>` : ""}</div></div>`
-        : `<div class="ryq ryq0"><div>✅ <b style="color:var(--green)">O'chib qolgan abonent yo'q</b></div><div>shu oy o'chadiganlar ro'yxati bo'yicha</div></div>`}</div>`; };
-  const J = { nom: "", a: T.a, j: T.j, bu: (T.k || 0) - (T.c || 0), reja: N.reja || 0, och: O, os: OB.sof };
+      <div class="row" style="gap:14px;align-items:center">${halqa(pct(o.a, asos), katta ? 104 : 92, 10).replace("bajarildi", B ? "reja" : "AAB")}<div style="min-width:0">
+        <div class="sm" style="font-weight:800">${katta ? (B ? "🎯 AAB rejasi · umumiy" : "🧮 AB ichida AAB · umumiy") : "📍 " + esc(o.nom)}</div>
+        <div class="num" style="font-size:${katta ? 34 : 28}px;line-height:1.1;margin-top:4px">${fmt(o.a)}</div><div class="sm" style="color:var(--dim);font-weight:700">/ ${fmt(asos)}</div></div></div>
+      <div class="row" style="gap:8px;margin-top:14px">${kt("oy davomida", son(o.os), rg(o.os))}${kt(bug ? "bugun" : esc(String(T.s).slice(0, 5)), son(o.bu), rg(o.bu))}${!o.reja ? kt("reja yo'q", "—", "var(--dim)") : qol > 0 ? kt("rejaga qoldi", fmt(qol), "var(--yellow)", "rgba(255,201,74,.13)") : kt("reja bajarildi", "✓", "var(--green)", "rgba(62,224,143,.12)")}</div></div>`; };
+  const J = { nom: "", a: T.a, j: T.j, bu: (T.k || 0) - (T.c || 0), reja: N.reja || 0, os: OB.sof };
   return `<div class="g4 rkg" style="--rk:${Math.max(1, L.length)}">${kar(J, true)}${L.map((o) => kar(o, false)).join("")}</div>`;
+}
+function ulushHalqa(T) {   // 🧮 AB'dagi hamma abonentning qancha qismi AAB — tumanlar halqalari (rejaga bog'liq emas)
+  const L = Object.keys(T.t || {}).filter((t) => t !== "Boshqa" && T.t[t][1]).map((t) => ({ nom: t, a: T.t[t][0] || 0, j: T.t[t][1] })).sort((x, y) => y.a / y.j - x.a / x.j);
+  return `<div class="glass card uhk"><div class="between" style="align-items:flex-start;gap:10px"><div><div class="ttl">🧮 AB ichida AAB ulushi</div><div class="xs muted">AB'dagi hamma abonentning qancha qismi AAB</div></div><span class="tag tv" style="white-space:nowrap">umumiy ${vf(pct(T.a, T.j))}%</span></div>
+    <div class="uh">${L.map((o) => `<div data-nom="${esc(o.nom)}" onclick="betga('tm:'+this.dataset.nom)">${halqa(pct(o.a, o.j), 130, 12).replace("bajarildi", "AAB")}
+      <b style="white-space:nowrap">${esc(o.nom)}</b><div class="num">${fmt(o.a)}</div><div class="sm" style="color:var(--dim);font-weight:700">/ ${fmt(o.j)}</div></div>`).join("")}</div></div>`;
 }
 function kpi(ic, lbl, v, sub, o = {}) {
   return `<div class="glass kpi"${o.bos ? ` style="cursor:pointer" onclick="${o.bos}"` : ""}><div class="between"><div class="kic" ${o.icbg ? `style="background:${o.icbg}"` : ""}>${ic}</div>${o.teg || ""}</div>
@@ -1056,10 +1059,7 @@ const SAH = {
         <div class="sm" style="opacity:.92">AB'da ${fmt(T.j)} abonent · ${esc(T.s)} ${esc(T.v || "")}</div></div>${halqa(f)}</div>
         <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px"><span class="htag">➕ kirdi ${fmt(T.k)}</span><span class="htag">➖ chiqdi ${fmt(T.c)}</span>${T.o ? `<span class="htag">🗑 o'chdi ${fmt(T.o)}</span>` : ""}
         ${reja && T.a < reja ? `<span class="htag">🎯 ${fmt(reja - T.a)} qoldi · kuniga ~${fmt(Math.ceil((reja - T.a) / qk))}</span>` : reja ? `<span class="htag">🏆 reja bajarildi</span>` : `<span class="htag">reja kiritilmagan</span>`}</div>${heroUstun((N.tarix || []).filter((e) => !e.bosh))}</div>
-        <div class="glass card"><div class="ttl">Tumanlar · AAB</div><div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${Object.keys(T.t || {}).map((t, i) => { const q = T.t[t], r = rT[t] || q[1], ff = pct(q[0], r);
-          return `<div><div class="between sm"><b>${esc(t)}</b><span>${fmt(q[0])} / ${fmt(r)} · <b style="color:${RANG[i % RANG.length]}">${vf(ff)}%</b> <span class="xs muted">+${q[2]} / −${q[3]}</span></span></div>
-            <div class="trk" style="margin-top:7px"><i style="width:${Math.min(100, ff)}%;background:${RANG[i % RANG.length]}"></i></div></div>`; }).join("")}
-          <div class="xs muted">${Object.keys(rT).length ? "tuman AAB rejasiga nisbatan" : "AB'dagi abonentlar ichida AAB ulushi"}</div></div></div></div>`;
+        ${ulushHalqa(T)}</div>`;
       const OT = nfOchTuman(), otJ = OT.reduce((a, o) => a + o.oy, 0), otB = OT.reduce((a, o) => a + o.bugun, 0);
       if (OT.length) h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🗑 O'chib ketganlar — tumanlar bo'yicha</div><div class="xs muted">shu oy SBMS'dan yo'qolgan abonentlar · % — tumandagi AB'ga nisbatan</div></div>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="tag tx">jami <b>${fmt(otJ)}</b></span><span class="tag tx">bugun <b>+${fmt(otB)}</b></span>${exRuxsat() && otJ ? `<button class="ctl" onclick="ketganExcel('')">⬇ Excel</button>` : ""}</div></div>
