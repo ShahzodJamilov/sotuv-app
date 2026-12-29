@@ -533,7 +533,7 @@ const MENYU = [
       return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1], ["elektr", "⚡", "Elektr energiya", null, "", 1]]],
   ["B2B", [["b2b", "🏢", "B2B mijozlar", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
-  ["Hisobot", [["hisobot", "📊", "Rahbariyat hisoboti", null, "", 1]]],
+  ["Hisobot", [["daromad", "💵", "Daromad", null, "", 1], ["hisobot", "📊", "Rahbariyat hisoboti", null, "", 1]]],
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
@@ -1513,6 +1513,35 @@ const SAH = {
           { k: "tel", n: "Telefon", f: (r) => esc(telKor(r.tel)), x: (r) => telKor(r.tel) }, { k: "holat", n: "Holat", f: (r) => esc(HN[r.holat] || r.holat), x: (r) => HN[r.holat] || r.holat }, { k: "manzil", n: "Manzil" }, { k: "tarif", n: "Tarif" }, { k: "tm", n: "Tuman" }] })}`}</div>`; }
     return h;
   },
+  daromad() {
+    if (!exRuxsat()) return bosBlok("💵 Daromad — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+    const d = drMalumot();
+    if (d === null) return bosBlok(`<i class="spin">⟳</i> Daromad hisoblanmoqda…`);
+    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
+    const L = d.rows.map(([tm, olt, tr, n, k]) => { const p = tarifNarx(tr); return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), yn: p === null ? n + k : 0 }; });
+    const TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.drT && !TM.includes(F.drT)) F.drT = "";
+    const yig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x]; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
+    const A = L.filter((r) => !F.drT || r.tm === F.drT), J = yig(A), mln = (v) => vf((v / 1e6).toFixed(1)), ul = (r) => J.s ? r.s * 100 / J.s : 0, NX = [...new Set(A.filter((r) => r.p === null).map((r) => r.tr))];
+    const guruh = (k) => { const m = {}; A.forEach((r) => { const x = k === "olt" ? r.tm + "|" + r.olt : r.tr; (m[x] = m[x] || []).push(r); }); return Object.values(m).map((B) => ({ ...yig(B), tr: B[0].tr, olt: B[0].olt || "❔ OLT noma'lum", tm: B[0].tm, p: B[0].p })); };
+    const KN = {}; (d.kunlar || []).forEach(([kun, tm, tr, n]) => { if (F.drT && tm !== F.drT) return; const q = KN[kun] || (KN[kun] = [0, 0]); q[0] += n; q[1] += n * (tarifNarx(tr) || 0); });
+    const joy = F.drT ? ` · ${esc(F.drT)}` : "", pul = (k) => ({ r: 1, f: (r) => fmt(Math.round(r[k])), x: (r) => Math.round(r[k]) });
+    const ust = [{ k: "n", n: "To'lagan", r: 1, f: (r) => fmt(r.n) }, { k: "s", n: "Daromad, so'm", ...pul("s"), f: (r) => `<b style="color:var(--green)">${fmt(Math.round(r.s))}</b>` }, { k: "ul", n: "Ulushi", r: 1, s: (r) => r.s, f: (r) => `${vf(ul(r).toFixed(1))}%`, x: (r) => Math.round(ul(r) * 10) / 10 },
+      { k: "k", n: "Kutilmoqda", r: 1, f: (r) => r.k ? fmt(r.k) : "·", x: (r) => r.k }, { k: "ks", n: "Kutilayotgan, so'm", ...pul("ks"), f: (r) => r.ks ? `<span style="color:var(--yellow)">${fmt(Math.round(r.ks))}</span>` : "·" }];
+    return `<div class="xs muted" style="margin:-4px 0 2px">active abonentlar × tarif narxi, faqat B2C — kassaga tushgan aniq pul emas · chegirma, qisman oy va IP-telefoniya kirmaydi · o'chib, qayta yonmaganlar hisoblanmaydi${d.tekshiruv ? ` · holat: ${esc(d.tekshiruv)}` : ""}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
+      ${d.ochBor ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ Shu oyning «O'chadiganlar» ro'yxati yuklanmagan — kim hali to'lamagani noma'lum, hamma active abonent «to'lagan» deb sanalgan.</div>`}
+      <div class="g4">${kpi("💵", `Shu oy daromadi, mln so'm${joy}`, mln(J.s), `${fmt(J.n)} ta abonent`, { rang: "var(--green)" })}
+      ${kpi("⏳", "Kutilmoqda, mln so'm", mln(J.ks), `${fmt(J.k)} ta active — to'lov natijasi hali chiqmagan`, { rang: "var(--yellow)" })}
+      ${kpi("🎯", "Hammasi to'lasa, mln so'm", mln(J.j), `${fmt(J.n + J.k)} ta abonent`)}
+      ${kpi("🧾", "O'rtacha chek, so'm", fmt(Math.round(J.o)), "bitta abonentga, oyiga")}</div>
+      <div class="g3">${TM.map((t) => { const q = yig(L.filter((r) => r.tm === t)), f = q.j ? q.s * 100 / q.j : 0; return `<div class="glass card" style="cursor:pointer;${F.drT === t ? "border:2px solid var(--green)" : ""}" data-nom="${esc(t)}" onclick="F.drT=F.drT===this.dataset.nom?'':this.dataset.nom;chiz()"><div class="between"><div class="ttl">📍 ${esc(t)}</div><b style="font-size:22px;color:var(--green)">${mln(q.s)} mln</b></div>
+        <div class="trk" style="height:10px;margin:8px 0"><i style="width:${f}%;background:var(--green)"></i></div><div class="between xs"><span>to'lagan <b>${fmt(q.n)}</b></span><span>kutilmoqda <b style="color:var(--yellow)">${fmt(q.k)} · ${mln(q.ks)} mln</b></span><span>chek <b>${fmt(Math.round(q.o))}</b></span></div></div>`; }).join("")}</div>
+      ${Object.keys(KN).length ? `<div class="glass card"><div class="ttl">⏳ Kutilayotgan to'lovlar — kunlar bo'yicha${joy}</div><div class="xs muted">to'lov muddati shu kuni; to'lasa daromadga qo'shiladi, o'chsa — chiqib ketadi</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px">${Object.keys(KN).sort().map((k) => `<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px"><div class="xs muted">${esc(k.split("-").reverse().slice(0, 2).join("."))}</div><b style="font-size:18px">${mln(KN[k][1])} mln</b><div class="xs muted">${fmt(KN[k][0])} ta</div></div>`).join("")}</div></div>` : ""}
+      ${NX.length ? `<div class="glass card" style="border:1px solid var(--yellow)">❔ Narxi noma'lum tarif: <b>${NX.map(esc).join(", ")}</b> — ${fmt(J.yn)} ta abonent, summasi 0 deb olingan.</div>` : ""}
+      <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">💳 Tariflar bo'yicha${joy}</div>${exBtn("drJ")}</div>
+      ${jadval("drJ", { nom: "daromad_tariflar", sort: { k: "s", d: -1 }, rows: () => guruh("tr"), jami: (Q) => ({ ...yig(Q), umum: 1, tr: `Umumiy · ${Q.length} ta` }), cols: [{ k: "tr", n: "Tarif", f: (r) => `<b>${esc(r.tr)}</b>` }, { k: "p", n: "Narxi", r: 1, s: (r) => r.p ?? -1, f: (r) => r.umum ? "" : r.p === null ? "❔" : fmt(r.p), x: (r) => r.p ?? "" }, ...ust] })}</div>
+      <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📡 OLT bo'yicha${joy}</div>${exBtn("drO")}</div>
+      ${jadval("drO", { nom: "daromad_olt", sort: { k: "s", d: -1 }, rows: () => guruh("olt"), jami: (Q) => ({ ...yig(Q), olt: `Umumiy · ${Q.length} ta`, tm: "" }), cols: [{ k: "olt", n: "OLT", f: (r) => `<b>${esc(r.olt)}</b>` }, { k: "tm", n: "Tuman" }, ...ust, { k: "o", n: "O'rtacha chek", ...pul("o") }] })}</div>`;
+  },
   elektr() {
     if (!exRuxsat()) return bosBlok("⚡ Elektr energiya — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = elMalumot();
@@ -1954,6 +1983,21 @@ function elDemo() {
   const bs = {}; rows.forEach((r, i) => (bs[r[0]] = [`NVXX_${r[0]}_Namuna`, r[2], { "10": 3600 * (i % 9), "11": 3600 * (i % 14) }])); bs["1099"] = ["NVXX_1099_Namuna", T[0], {}]; bs["1098"] = ["NVXX_1098_Namuna", T[2], {}];
   rows.forEach((r, i) => { const b = JSON.parse(r[17]); b.k = i > 31 ? ["ATS", "MSAN"][i % 2] : "BS"; if (!i) { b.q = ["1098"]; b.h = T.flatMap((t, j) => ["2026-10", "2026-11"].map((k, z) => ({ d: k, tm: t, n: `5${j}/1`, kvt: 20000 + j * 4000 + z * 900, lep: 120, p: 22e6 + j * 44e5 + z * 1e6, r: j ? 0 : 140000, c: j ? 0 : 330000, sh: 45000, soni: 12, ...(j ? {} : { akt: { sana: "01.11.2026", saldo: 52e6, oldt: 495e5 } }) }))); } r[17] = JSON.stringify(b); });
   return { ok: true, bor: true, yil: "2026", yillar: ["2026"], vaqt: "27.11.2026 09:10", hisoblar: [["2026-11", "NAMUNA TETK", 40000, 200, 44220000, 60000]], hozir: "2026-11-27 19:42:00", rows, och: { bosh: "2026-04-28", bs } };
+}
+// ---- 💵 Daromad (faqat admin): Apps Script daromadOqi_ — qator [tuman, OLT, tarif, to'lagan, kutilmoqda], kunlar [kun, tuman, tarif, soni]; narx — TARIF_NARX
+let DR = { d: null, t: 0, yuk: false };
+function drMalumot() {
+  if (DR.yuk || (DR.d && Date.now() - DR.t < 300e3)) return DR.d;
+  DR.yuk = true;
+  (async () => { await 0; const eski = DR.d;
+    try { const r = DEMO ? drDemo() : await api({ action: "sayt_daromad", token: TOKEN });
+      DR.d = r && r.ok ? r : eski && eski.bor ? eski : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { if (!eski) DR.d = { bor: false, xato: String(e) }; }
+    DR.t = Date.now(); DR.yuk = false; if (BET === "daromad") chiz(); })();
+  return DR.d;
+}
+function drDemo() {
+  const O = [["Qiziltepa", "555-OLT-64"], ["Qiziltepa", "555.6 (Ванғози 48)"], ["Navbahor", "562-Бешработ-OLT-112"], ["Konimex", "507-OLT-64"], ["Konimex", ""]], T = [["HAMMASI BIRGA 1", 90], ["YANGI 1", 40], ["Maxsus Internet x2", 35], ["ONLINE Home", 15], ["IJTIMOIY", 1]];
+  return { ok: true, bor: true, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
 }
 // ---- 📡 AAB · OLT kesimida (faqat admin): Apps Script aabOlt_ — «AB» dagi OLT ustuni + oxirgi tekshirish fayli holatlari; 2 daqiqada yangilanadi
 let AO = { d: null, t: 0, yuk: false }, AOL = { olt: null, rows: null };
