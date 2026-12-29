@@ -686,7 +686,7 @@ function ulushKarta(T) {   // 🧮 AB ichida AAB ulushi — "Sotuv umumiy" dagi 
   const kar = (o, katta) => { const sur = o.os / kT, prog = Math.round(o.a + sur * (n - kT)), qol = o.reja - o.a, q = o.och ? Math.max(0, (o.och.c || 0) - (o.och.q || 0)) : null, sr = Math.round(sur * 10) / 10;
     return `<div class="glass card" ${katta ? "" : `data-nom="${esc(o.nom)}" onclick="betga('tm:'+this.dataset.nom)" style="cursor:pointer"`}>
       <div class="row" style="gap:14px;align-items:center">${halqa(pct(o.a, o.j), katta ? 118 : 104, katta ? 12 : 10).replace("bajarildi", "AAB")}<div style="min-width:0">
-        <div class="sm" style="font-weight:800">${katta ? "🧮 AAB ulushi · umumiy" : "📍 " + esc(o.nom)}</div>
+        <div class="sm" style="font-weight:800">${katta ? "🧮 AB ichida AAB · umumiy" : "📍 " + esc(o.nom)}</div>
         <div class="num" style="font-size:${katta ? 30 : 24}px;line-height:1.1;margin:3px 0">${fmt(o.a)} <span style="font-size:14px;color:var(--dim)">/ ${fmt(o.j)}</span></div>
         <div class="sm" style="font-weight:800;color:var(--yellow);margin-bottom:3px">${fmt(o.j - o.a)} ta AAB emas</div>
         ${o.reja ? `<div class="xs muted">reja <b>${fmt(o.reja)}</b> · ${qol > 0 ? `<b>${fmt(qol)} ta</b> qoldi` : `<b style="color:var(--green)">bajarildi ✓</b>`}</div>` : ""}
@@ -695,8 +695,7 @@ function ulushKarta(T) {   // 🧮 AB ichida AAB ulushi — "Sotuv umumiy" dagi 
       q === null ? "" : q ? `<div class="ryq" data-tm="${esc(o.nom)}" onclick="event.stopPropagation();F.ocT=this.dataset.tm;betga('och')" title="Bosing — O'chadiganlar sahifasi"><div>🔌 <b style="color:var(--red)">${fmt(q)} ta o'chib qolgan</b> ›</div><div>to'lasa: ${fmt(o.a)} → <b style="color:var(--green)">${fmt(o.a + q)}</b>${o.reja ? ` · rejaning <b style="color:var(--green)">${vf(pct(o.a + q, o.reja))}%</b>` : ""}</div></div>`
         : `<div class="ryq ryq0"><div>✅ <b style="color:var(--green)">O'chib qolgan abonent yo'q</b></div><div>shu oy o'chadiganlar ro'yxati bo'yicha</div></div>`}</div>`; };
   const J = { nom: "", a: T.a, j: T.j, bu: (T.k || 0) - (T.c || 0), reja: N.reja || 0, och: O, os: OB.sof };
-  return `<div><div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px"><div><div class="ttl">🧮 AB ichida AAB ulushi</div><div class="xs muted">halqa — AB'dagi hamma abonentning qancha qismi AAB</div></div><span class="xs muted">${esc(T.s)} ${esc(T.v || "")}</span></div>
-    <div class="g4 rkg" style="--rk:${Math.max(1, L.length)}">${kar(J, true)}${L.map((o) => kar(o, false)).join("")}</div></div>`;
+  return `<div class="g4 rkg" style="--rk:${Math.max(1, L.length)}">${kar(J, true)}${L.map((o) => kar(o, false)).join("")}</div>`;
 }
 function kpi(ic, lbl, v, sub, o = {}) {
   return `<div class="glass kpi"${o.bos ? ` style="cursor:pointer" onclick="${o.bos}"` : ""}><div class="between"><div class="kic" ${o.icbg ? `style="background:${o.icbg}"` : ""}>${ic}</div>${o.teg || ""}</div>
@@ -1041,7 +1040,7 @@ const SAH = {
   },
   nf() {
     const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {}, nrows = T ? nfQatorlar() : null;
-    let h = "";
+    let h = ulushKarta(T);   // eng tepada — Sotuv umumiy dagi kabi
     if (T) { const vio = "#A78BFA", sof = (T.k || 0) - (T.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
       const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null, nqk = Math.max(1, oyKunlari() - sanaQ().k + 1);
       const oyO = tl.reduce((x, e) => x + (e.o || 0), 0), bugO = bugunSanami(T.s) ? T.o || 0 : 0;
@@ -1061,7 +1060,6 @@ const SAH = {
           return `<div><div class="between sm"><b>${esc(t)}</b><span>${fmt(q[0])} / ${fmt(r)} · <b style="color:${RANG[i % RANG.length]}">${vf(ff)}%</b> <span class="xs muted">+${q[2]} / −${q[3]}</span></span></div>
             <div class="trk" style="margin-top:7px"><i style="width:${Math.min(100, ff)}%;background:${RANG[i % RANG.length]}"></i></div></div>`; }).join("")}
           <div class="xs muted">${Object.keys(rT).length ? "tuman AAB rejasiga nisbatan" : "AB'dagi abonentlar ichida AAB ulushi"}</div></div></div></div>`;
-      h += ulushKarta(T);
       const OT = nfOchTuman(), otJ = OT.reduce((a, o) => a + o.oy, 0), otB = OT.reduce((a, o) => a + o.bugun, 0);
       if (OT.length) h += `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><div class="ttl">🗑 O'chib ketganlar — tumanlar bo'yicha</div><div class="xs muted">shu oy SBMS'dan yo'qolgan abonentlar · % — tumandagi AB'ga nisbatan</div></div>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="tag tx">jami <b>${fmt(otJ)}</b></span><span class="tag tx">bugun <b>+${fmt(otB)}</b></span>${exRuxsat() && otJ ? `<button class="ctl" onclick="ketganExcel('')">⬇ Excel</button>` : ""}</div></div>
