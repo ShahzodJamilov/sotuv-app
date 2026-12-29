@@ -1518,9 +1518,9 @@ const SAH = {
     const d = drMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> Daromad hisoblanmoqda…`);
     if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
-    const L = d.rows.map(([tm, olt, tr0, n, k, reg]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), yn: p === null ? n + k : 0 }; });
+    const L = d.rows.map(([tm, olt, tr0, n, k, reg, y]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), y: y || 0, ys: (y || 0) * (p || 0), yn: p === null ? n + k : 0 }; });
     const TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.drT && !TM.includes(F.drT)) F.drT = "";
-    const yig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x]; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
+    const yig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0, y: 0, ys: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x]; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
     const A = L.filter((r) => !F.drT || r.tm === F.drT), J = yig(A), B_ = (x) => `<span style="font-size:max(.6em,11px);font-weight:700;opacity:.85"> ${x}</span>`,
       mln = (v) => { const m = Math.round(v / 1e6); return `<span style="white-space:nowrap${m >= 1000 ? ";font-size:min(1em,5.8vw)" : ";font-size:min(1em,7.2vw)"}">${m >= 1000 ? `${fmt(Math.floor(m / 1000))}${B_("mlrd")} ${m % 1000}${B_("mln")}` : `${vf((v / 1e6).toFixed(1))}${B_("mln")}`}</span>`; }, ul = (r) => J.s ? r.s * 100 / J.s : 0, NX = [...new Set(A.filter((r) => r.p === null).map((r) => r.tr))];
     const guruh = (k) => { const m = {}; A.forEach((r) => { const x = k === "olt" ? r.tm + "|" + r.olt : r.tr; (m[x] = m[x] || []).push(r); }); return Object.values(m).map((B) => ({ ...yig(B), tr: B[0].tr, olt: B[0].olt || "❔ OLT noma'lum", tm: B[0].tm, p: B[0].p })); };
@@ -1530,7 +1530,8 @@ const SAH = {
       { k: "k", n: "Kutilmoqda", r: 1, f: (r) => r.k ? fmt(r.k) : "·", x: (r) => r.k }, { k: "ks", n: "Kutilayotgan, so'm", ...pul("ks"), f: (r) => r.ks ? `<span style="color:var(--yellow)">${fmt(Math.round(r.ks))}</span>` : "·" }];
     return `<div class="xs muted" style="margin:-4px 0 2px">active abonentlar × tarif narxi, faqat B2C — kassaga tushgan aniq pul emas · chegirma, qisman oy va IP-telefoniya kirmaydi · o'chib, qayta yonmaganlar hisoblanmaydi${d.tekshiruv ? ` · holat: ${esc(d.tekshiruv)}` : ""}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
       ${d.ochBor ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ Shu oyning «O'chadiganlar» ro'yxati yuklanmagan — kim hali to'lamagani noma'lum, hamma active abonent «to'lagan» deb sanalgan.</div>`}
-      <div class="g4">${kpi("💵", `Shu oy daromadi, so'm${joy}`, mln(J.s), `${fmt(J.n)} ta abonent`, { rang: "var(--green)" })}
+      <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(min(205px,45%),1fr))">${kpi("💵", `Shu oy daromadi, so'm${joy}`, mln(J.s), `${fmt(J.n)} ta abonent`, { rang: "var(--green)" })}
+      ${kpi("🆕", "Shu oyda kelgan daromad, so'm", mln(J.ys), `${fmt(J.y)} ta yangi ulangan · jamining ${vf((J.s ? J.ys * 100 / J.s : 0).toFixed(1))}% (jamiga kiradi)`, { rang: "var(--green)" })}
       ${kpi("⏳", "Kutilmoqda, so'm", mln(J.ks), `${fmt(J.k)} ta active — to'lov natijasi hali chiqmagan`, { rang: "var(--yellow)" })}
       ${kpi("🎯", "Hammasi to'lasa, so'm", mln(J.j), `${fmt(J.n + J.k)} ta abonent`)}
       ${kpi("🧾", "O'rtacha chek, so'm", fmt(Math.round(J.o)), "bitta abonentga, oyiga")}</div>
@@ -2001,7 +2002,7 @@ function drMalumot() {
 }
 function drDemo() {
   const O = [["Qiziltepa", "555-OLT-64"], ["Qiziltepa", "555.6 (Ванғози 48)"], ["Navbahor", "562-Бешработ-OLT-112"], ["Konimex", "507-OLT-64"], ["Konimex", ""]], T = [["HAMMASI BIRGA 1", 90], ["YANGI 1", 40], ["Maxsus Internet x2", 35], ["ONLINE Home", 15], ["IJTIMOIY", 1]];
-  return { ok: true, bor: true, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
+  return { ok: true, bor: true, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8), "", i > 3 ? 0 : Math.round(n / 6)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
 }
 // ---- 📡 AAB · OLT kesimida (faqat admin): Apps Script aabOlt_ — «AB» dagi OLT ustuni + oxirgi tekshirish fayli holatlari; 2 daqiqada yangilanadi
 let AO = { d: null, t: 0, yuk: false }, AOL = { olt: null, rows: null };
