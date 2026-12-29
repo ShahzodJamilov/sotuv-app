@@ -1518,13 +1518,13 @@ const SAH = {
     const d = drMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> Daromad hisoblanmoqda…`);
     if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
-    const L = d.rows.map(([tm, olt, tr, n, k]) => { const p = tarifNarx(tr); return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), yn: p === null ? n + k : 0 }; });
+    const L = d.rows.map(([tm, olt, tr0, n, k, reg]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), yn: p === null ? n + k : 0 }; });
     const TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.drT && !TM.includes(F.drT)) F.drT = "";
     const yig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x]; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
     const A = L.filter((r) => !F.drT || r.tm === F.drT), J = yig(A), B_ = (x) => `<span style="font-size:max(.6em,11px);font-weight:700;opacity:.85"> ${x}</span>`,
       mln = (v) => { const m = Math.round(v / 1e6); return `<span style="white-space:nowrap${m >= 1000 ? ";font-size:min(1em,5.8vw)" : ";font-size:min(1em,7.2vw)"}">${m >= 1000 ? `${fmt(Math.floor(m / 1000))}${B_("mlrd")} ${m % 1000}${B_("mln")}` : `${vf((v / 1e6).toFixed(1))}${B_("mln")}`}</span>`; }, ul = (r) => J.s ? r.s * 100 / J.s : 0, NX = [...new Set(A.filter((r) => r.p === null).map((r) => r.tr))];
     const guruh = (k) => { const m = {}; A.forEach((r) => { const x = k === "olt" ? r.tm + "|" + r.olt : r.tr; (m[x] = m[x] || []).push(r); }); return Object.values(m).map((B) => ({ ...yig(B), tr: B[0].tr, olt: B[0].olt || "❔ OLT noma'lum", tm: B[0].tm, p: B[0].p })); };
-    const KN = {}; (d.kunlar || []).forEach(([kun, tm, tr, n]) => { if (F.drT && tm !== F.drT) return; const q = KN[kun] || (KN[kun] = [0, 0]); q[0] += n; q[1] += n * (tarifNarx(tr) || 0); });
+    const KN = {}; (d.kunlar || []).forEach(([kun, tm, tr, n, reg]) => { const ak = tarifAksiya(tr, reg, d.oy); if (F.drT && tm !== F.drT) return; const q = KN[kun] || (KN[kun] = [0, 0]); q[0] += n; q[1] += n * (ak ? ak.narx : tarifNarx(tr) || 0); });
     const joy = F.drT ? ` · ${esc(F.drT)}` : "", pul = (k) => ({ r: 1, f: (r) => fmt(Math.round(r[k])), x: (r) => Math.round(r[k]) });
     const ust = [{ k: "n", n: "To'lagan", r: 1, f: (r) => fmt(r.n) }, { k: "s", n: "Daromad, so'm", ...pul("s"), f: (r) => `<b style="color:var(--green)">${fmt(Math.round(r.s))}</b>` }, { k: "ul", n: "Ulushi", r: 1, s: (r) => r.s, f: (r) => `${vf(ul(r).toFixed(1))}%`, x: (r) => Math.round(ul(r) * 10) / 10 },
       { k: "k", n: "Kutilmoqda", r: 1, f: (r) => r.k ? fmt(r.k) : "·", x: (r) => r.k }, { k: "ks", n: "Kutilayotgan, so'm", ...pul("ks"), f: (r) => r.ks ? `<span style="color:var(--yellow)">${fmt(Math.round(r.ks))}</span>` : "·" }];
@@ -1860,6 +1860,9 @@ const TARIF_NARX = (() => { const m = {}, q = (n, v) => (m[tarifKalit(n)] = v);
   return m; })();
 function tarifKalit(n) { return String(n || "").toLowerCase().replace(/\(new\)|\*/g, "").replace(/[\s\-_.]+/g, ""); }
 function tarifNarx(n) { const v = TARIF_NARX[tarifKalit(n)]; return v === undefined ? null : v; }
+// Aksiya: yangi ulanganlarga dastlabki "oy" ta oy (ulangan oyi ham kiradi) — arzon narx. dan — shu oydan boshlab ulanganlar; boshqa tarifdan o'tgan eski abonentga tegishli emas
+const TARIF_AKSIYA = { onlinehome: { dan: "2026-12", oy: 2, narx: 150000 } };
+function tarifAksiya(n, reg, oy) { const a = TARIF_AKSIYA[tarifKalit(n)]; if (!a || !/^\d{4}-\d\d$/.test(reg || "") || !oy || reg < a.dan) return null; const t = (x) => +x.slice(0, 4) * 12 + +x.slice(5, 7), f = t(oy) - t(reg); return f >= 0 && f < a.oy ? a : null; }
 const SBMS_TM = { "кызылтеп": "Qiziltepa", "кизилтеп": "Qiziltepa", "навбахор": "Navbahor", "канимех": "Konimex", "конимех": "Konimex" };
 function uzelTuman(u) { const r = String(u || "").toLowerCase(); for (const k in SBMS_TM) if (r.includes(k)) return SBMS_TM[k]; return String(u || "").trim() || "Boshqa"; }
 let TRF = { d: null, yuk: false, sana: "" };
