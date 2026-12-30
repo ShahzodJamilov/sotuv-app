@@ -963,7 +963,7 @@ function sahifaNfKirim() {
   if (!KIR.kun) { KIR.kun = K; KIR.rows = o.rows || []; }
   const tk = KIR.kun, q = kunlar[tk - 1] || {}, OYN = String(D.oy).split(" ")[0].toLowerCase(), J = o.jami || {};
   const Z = o.nach;
-  if (Z) h += `<section class="card fade"><div class="lbl">📅 ${esc(OYN[0].toUpperCase() + OYN.slice(1))} uchun начисление chiqdi</div>
+  if (Z) h += `<section class="card fade"><div class="lbl">📅 ${esc(OYN[0].toUpperCase() + OYN.slice(1))} uchun to'lov yechilgan</div>
     <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><div class="num" style="font-size:44px;color:var(--green2)" data-n="${Z.n || 0}">0</div><div class="small muted">ta abonent</div></div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${[["sotuv", "🆕 Yangi ulanish", "var(--blue)"], ["nofaol", "💤 Uxlab yotgan faollashdi", "#A78BFA"], ["saqlab", "🛡 To'lov kuni to'ladi", "var(--green2)"], ["qaytdi", "↩ O'chib, keyin to'ladi", "#FFC94A"], ["boshqa", "❔ Boshqa", "var(--soft)"]].map(([m, nom, rang]) => `<div class="between small"><span>${nom}</span><span><b style="color:${rang}">${fmt(Z[m] || 0)}</b> <span class="xs muted">${Z.n ? pct(Z[m] || 0, Z.n) + "%" : ""}</span></span></div>`).join("")}</div>
     ${(D.umumiy || {}).arzonActive ? `<div class="xs muted" style="margin-top:8px">🆕 dan active rejada ${fmt((Z.sotuv || 0) - D.umumiy.arzonActive)} ta, 150 mingdan arzon tarifda ${fmt(D.umumiy.arzonActive)} ta</div>` : ""}
