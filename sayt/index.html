@@ -114,6 +114,7 @@ input.ctl{color-scheme:dark}
 .htag{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18)}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prgG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.prgT .qi{display:none}@media (max-width:1200px){.prgG{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){.prgT .uz{display:none}.prgT .qi{display:inline}}.prgY{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}.prgY>div{padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.06);text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.prgY .num{font-size:20px}.prgY .xs{white-space:nowrap}@media (max-width:560px){.prgY{grid-template-columns:repeat(3,minmax(0,1fr))}.prgT th,.prgT td{padding-left:5px;padding-right:5px;font-size:11.5px;letter-spacing:0}}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .g11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .uhk{display:flex;flex-direction:column}.uh{flex:1;display:flex;gap:10px;align-items:center;margin-top:14px}.uh>div{flex:1 1 0;min-width:0;text-align:center;cursor:pointer}.uh svg{width:100%;max-width:140px;height:auto;display:block;margin:0 auto 10px}.uh .num{font-size:26px;line-height:1.15;margin-top:4px}@media (max-width:560px){.uh{gap:6px}.uh .num{font-size:20px}}
@@ -697,6 +698,29 @@ function ulushKarta(T) {   // 🎯 tepadagi kartalar: umumiy + tumanlar — AAB 
   const J = { nom: "", a: T.a, j: T.j, bu: NB ? NB.d : (T.k || 0) - (T.c || 0), reja: N.reja || 0, os: OB.sof };
   return `<div class="g4 rkg" style="--rk:${Math.max(1, L.length)}">${kar(J, true)}${L.map((o) => kar(o, false)).join("")}</div>`;
 }
+function prognozKarta() {   // 🔮 oy oxiri AAB prognozi va 📉 muddati kelganlar qachon to'laydi — Apps Script prognozHisob_ (har tekshirish faylida hisoblanadi)
+  const P = D.prognoz; if (!P || !P.j || D.otmish) return "";
+  const N = D.nf || {}, rT = N.rejaT || {}, reja = N.reja || 0, OYN = OYNOM[Number(P.oy.slice(5)) - 1], TM = Object.keys(P.tm), kech = P.xato && P.xato.length ? Math.max(...P.xato.map(Math.abs)) : 0;
+  const farq = (p, r) => !r ? "" : p >= r ? `<span class="tag tg">reja +${fmt(p - r)}</span>` : `<span class="tag ${p >= r * .99 ? "ty" : "tr"}">${fmt(r - p)} yetmaydi</span>`;
+  const qad = (ic, n, v, r, izoh) => `<div class="between sm" style="padding:8px 0;border-bottom:1px solid var(--line);gap:10px"><span style="min-width:0">${ic} ${n}<span class="xs muted" style="display:block">${izoh}</span></span><b class="num" style="font-size:18px;white-space:nowrap;color:${r}">${v}</b></div>`;
+  const foiz = (q) => q[0] ? vf(Math.round(q[1] * 1000 / q[0]) / 10) : null, kn = (k) => k ? `+${k} kun` : "O'sha kuni", eski = P.jad.find((q) => q.oy && q.oy !== P.oy), J = P.jad.filter((q) => q.n);
+  const YN = ["0–1 kun", "2–3 kun", "4–7 kun", "8–14 kun", "15+ kun"];
+  return `<div class="prgG">
+    <div class="glass card"><div class="between" style="align-items:flex-start;gap:10px"><div><div class="ttl">🔮 Oy oxiri prognozi</div><div class="xs muted">${P.oxir}-${OYN} oxirida AAB nechta bo'ladi · ${esc(String(P.vaqt || "").slice(-5))} dagi fayl bo'yicha</div></div>${farq(P.j.p, reja)}</div>
+      <div class="num" style="font-size:44px;line-height:1.1;margin-top:10px">≈ ${fmt(P.j.p)}${reja ? ` <span style="font-size:20px;color:var(--dim)">/ ${fmt(reja)}</span>` : ""}</div>
+      <div class="xs muted">${kech ? `oxirgi ${P.xato.length} ta sinovda xato ±${fmt(kech)} dan oshmagan` : "oy boshi — xatosi hali o'lchanmagan"}</div>
+      <div style="margin-top:10px">${qad("📵", "Hozir AAB", fmt(P.j.a), "#A78BFA", "oxirgi tekshirish fayli")}
+      ${qad("🔌", "O'chib, yonmay qoladi", "−" + fmt(P.j.yo), "var(--red)", `oy oxirigacha muddati keladigan ${fmt(P.j.mud)} tadan`)}
+      ${qad("↩️", "O'chganlardan qaytadi", "+" + fmt(P.j.qa), "var(--green)", `hozir o'chib turgan ${fmt(P.j.ochiq)} tadan`)}
+      ${qad("➕", "Yangi va uxlab yotganlar", "+" + fmt(P.j.bk), "var(--green)", "oxirgi 6 ish kuni sur'ati bo'yicha")}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">${TM.map((t) => { const q = P.tm[t], r = rT[t] || 0; return `<div data-nom="${esc(t)}" onclick="betga('tm:'+this.dataset.nom)" style="cursor:pointer"><div class="between sm" style="gap:8px"><b>${esc(t)}</b><span class="row" style="gap:8px;align-items:center;white-space:nowrap"><span>${fmt(q.a)} → <b>${fmt(q.p)}</b>${r ? `<span class="muted"> / ${fmt(r)}</span>` : ""}</span></span></div>
+        <div class="row" style="gap:10px;align-items:center;margin-top:6px">${r ? `<div class="trk" style="flex:1"><i style="width:${Math.min(100, pct(q.p, r))}%;background:linear-gradient(90deg,#4B3BE0,#A78BFA)"></i></div>` : ""}${farq(q.p, r)}</div></div>`; }).join("")}</div></div>
+    <div class="glass card"><div class="ttl">📉 Muddati kelganlar qachon to'laydi</div><div class="xs muted">o'chish kunidan boshlab shu kungacha to'lab, AAB bo'lganlar${eski ? ` · ⚠️ ayrim qatorlar ${OYNOM[Number(eski.oy.slice(5)) - 1]} oyi bo'yicha, bu oyda ma'lumot hali kam` : ""}</div>
+      <div class="tw" style="margin-top:10px"><table class="prgT"><thead><tr><th>Muddatdan</th><th class="r">To'ladi</th><th class="r">Qoldi</th>${TM.map((t) => `<th class="r" title="${esc(t)}"><span class="uz">${esc(t)}</span><span class="qi">${esc(t.slice(0, 3))}.</span></th>`).join("")}</tr></thead><tbody>${J.map((q) => `<tr title="${fmt(q.n)} tadan ${fmt(q.a)} tasi"><td><b style="white-space:nowrap">${kn(q.k)}</b></td><td class="r"><b style="color:var(--green)">${foiz([q.n, q.a])}%</b></td><td class="r" style="color:var(--red)">${vf(Math.round((q.n - q.a) * 1000 / q.n) / 10)}%</td>${TM.map((t) => { const f = foiz(q.t[t] || [0, 0]); return `<td class="r">${f === null ? "·" : f + "%"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="sm" style="font-weight:800;margin-top:16px">Hozir o'chib turganlar · ${fmt(P.j.ochiq)} ta</div><div class="xs muted">necha kundan beri o'chiq · pastda — oy oxirigacha o'zi qaytishi kutilgani</div>
+      <div class="prgY">${P.yosh.map(([n, q], i) => `<div><span class="xs muted">${YN[i]}</span><b class="num">${fmt(n)}</b><span class="xs" style="color:var(--green)">+${fmt(q)}</span></div>`).join("")}</div>
+      <button class="ctl" style="margin-top:12px" onclick="betga('och')">🔌 O'chadiganlar ro'yxati →</button></div></div>`;
+}
 function ulushHalqa(T) {   // 🧮 AB'dagi hamma abonentning qancha qismi AAB — tumanlar halqalari (rejaga bog'liq emas)
   const L = Object.keys(T.t || {}).filter((t) => t !== "Boshqa" && T.t[t][1]).map((t) => ({ nom: t, a: T.t[t][0] || 0, j: T.t[t][1] })).sort((x, y) => y.a / y.j - x.a / x.j);
   return `<div class="glass card uhk"><div class="between" style="align-items:flex-start;gap:10px"><div><div class="ttl">🧮 AB ichida AAB ulushi</div><div class="xs muted">AB'dagi hamma abonentning qancha qismi AAB</div></div><span class="tag tv" style="white-space:nowrap">umumiy ${vf(pct(T.a, T.j))}%</span></div>
@@ -1050,7 +1074,7 @@ const SAH = {
   },
   nf() {
     const N = D.nf || {}, T = nfOxirgi(), reja = N.reja, rT = N.rejaT || {}, nrows = T ? nfQatorlar() : null;
-    let h = ulushKarta(T);   // eng tepada — Sotuv umumiy dagi kabi
+    let h = ulushKarta(T) + prognozKarta();   // eng tepada — Sotuv umumiy dagi kabi
     if (T) { const vio = "#A78BFA", sof = (T.k || 0) - (T.c || 0), tl = (N.tarix || []).filter((e) => !e.bosh), och = D.och && D.och.bor ? D.och : null, otc = och ? (och.t || 0) + (och.c || 0) : 0, nab = nrows ? nrows.filter((r) => r.aab).length : 0;
       const ki = D.kirim && D.kirim.bor ? D.kirim : null, kq = ki ? ((ki.kunlar || [])[sanaQ().k - 1] || {}) : null;
       const oyO = tl.reduce((x, e) => x + (e.o || 0), 0), bugO = bugunSanami(T.s) ? T.o || 0 : 0;
@@ -3460,6 +3484,9 @@ function demoMalumotIlova(sana) {
 
 function demoSayt(sana) {
   const d = demoMalumotIlova(sana), k = d.umumiy.kunlik, tm = (d.tumanlar || []).map((t) => t.nom), hol = ["a", "a", "a", "p", "y", "a", "p", "d"];
+  { const e = [[0, 52], [1, 61], [2, 67], [3, 72], [5, 76], [7, 79], [10, 82], [14, 84]], N = [[5000, 5060], [5900, 5930], [6800, 6850]];   // 🔮 namuna prognoz
+    d.prognoz = { oy: "2026-11", oxir: 30, kun: 27, vaqt: "2026-11-27 18:30", j: { a: 17700, p: 17840, mud: 1200, yo: 430, ochiq: 2100, qa: 330, bk: 240 }, tm: Object.fromEntries(tm.map((t, i) => [t, { a: N[i][0], p: N[i][1] }])),
+      jad: e.map(([K, f]) => ({ k: K, n: 7000 - K * 350, a: Math.round((7000 - K * 350) * f / 100), t: Object.fromEntries(tm.map((t, i) => [t, [1000, f * 10 + (i - 1) * 60]])) })), yosh: [[180, 60], [280, 90], [340, 80], [480, 60], [820, 40]], xato: [-35, 20, 48] }; }
   d.vaqt = "19:42"; d.men = { ism: "Demo Admin", tel: "+998 90 *** ** 00" };
   d.oysot = { tashqari: [], rows: [] };
   k.forEach((v, i) => { for (let j = 0; j < v; j++) d.oysot.rows.push([i + 1, tm[j % 3], d.adm.reyting[j % 15].nom, "Tarif " + (1 + j % 3), hol[(i + j) % 8], String(9 + j % 9).padStart(2, "0") + ":" + String((j * 7) % 60).padStart(2, "0")]); });
