@@ -713,14 +713,16 @@ function halqa(f, s = 150, w = 14) { const r = (s - w) / 2 - 2, C = 2 * Math.PI 
     ${(() => { // yozuvlar ichki doiraga sig'sin: foiz eni va ikki qator balandligi halqa o'lchamiga qarab
       const t = `${vf(f)}%`, ri = r - w / 2, fp = Math.min(s / 5, 1.5 * ri / (.6 * t.length)), fl = Math.max(9, Math.min(12, ri * .27)), g = fl * .7, H = fp * .72 + g + fl * .72, y0 = s / 2 - H / 2 + fp * .72;
       return `<text x="${s / 2}" y="${y0.toFixed(1)}" text-anchor="middle" font-size="${fp.toFixed(1)}" font-weight="800" fill="#fff">${t}</text><text x="${s / 2}" y="${(y0 + g + fl * .72).toFixed(1)}" text-anchor="middle" font-size="${fl.toFixed(1)}" fill="rgba(255,255,255,.8)">bajarildi</text>`; })()}</svg>`; }
-function ustunGrafik(qiymat, o = {}) {  // qiymat: kunlik [..]; o.chiziq: [..] (o'tgan oy), o.kunlar; o.eni — SVG eni; o.bos: "funksiya" (kun bosilsa), o.tan — tanlangan kun
+function ustunGrafik(qiymat, o = {}) {  // qiymat: kunlik [..]; o.chiziq: [..] (o'tgan oy), o.kunlar; o.eni — SVG eni; o.bos: "funksiya" (kun bosilsa), o.tan — tanlangan kun; o.qat: [{rang, q: kunlik [..]}] — ustun ichida bo'linishi (tumanlar)
   const n = o.kunlar || Math.max(qiymat.length, oyKunlari()), W = o.eni || 760, H = 250, L = 36, B = 40, T = 18, mx = Math.max(10, ...qiymat, ...(o.chiziq || [])) * 1.12;
   const x = (d) => L + (d - .5) / n * (W - L - 8), y = (v) => T + (1 - v / mx) * (H - T - B), bw = (W - L) / n * .62, { k: K } = sanaQ(), acc = o.rang || getComputedStyle(document.body).getPropertyValue("--acc").trim();
   let g = ""; for (let i = 0; i <= 4; i++) { const v = mx / 1.12 * i / 4; g += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6E86AD">${Math.round(v)}</text>`; }
   for (let d = 1; d <= n; d++) if (haftaKuni(d) === 0) g += `<rect x="${x(d) - (W - L) / n / 2}" y="${T}" width="${(W - L) / n}" height="${H - T - B}" fill="rgba(255,255,255,.035)"/>`;
   const rek = Math.max(...qiymat);
   qiymat.forEach((v, i) => { const d = i + 1, bug = d === K && !D.otmish; if (!v) return;
-    g += `<rect x="${x(d) - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${bug ? "url(#chz)" : v === rek ? "#FFC94A" : acc}"/><text x="${x(d)}" y="${y(v) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${v === rek ? "#FFC94A" : "#E6F0FF"}">${v}</text>`; });
+    if (o.qat) { let t = 0; o.qat.forEach((s) => { const a = s.q[i]; if (a) { g += `<rect x="${x(d) - bw / 2}" y="${y(t + a)}" width="${bw}" height="${Math.max(1, y(t) - y(t + a) - 1)}" rx="2" fill="${s.rang}"/>`; t += a; } }); }
+    else g += `<rect x="${x(d) - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${bug ? "url(#chz)" : v === rek ? "#FFC94A" : acc}"/>`;
+    g += `<text x="${x(d)}" y="${y(v) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${v === rek ? "#FFC94A" : "#E6F0FF"}">${v}</text>`; });
   for (let d = 1; d <= n; d++) g += `<text x="${x(d)}" y="${H - B + 17}" text-anchor="middle" font-size="11" fill="${d === K ? "#fff" : haftaKuni(d) === 0 ? "#FF9AA5" : "#6E86AD"}" font-weight="${d === K ? 800 : 500}">${d}</text>`;
   if (o.chiziq) g += `<polyline points="${o.chiziq.map((v, i) => `${x(i + 1)},${y(v)}`).join(" ")}" fill="none" stroke="#B9C8E0" stroke-width="2" stroke-dasharray="5 4"/>`;
   if (o.bos) qiymat.forEach((v, i) => { const d = i + 1, e = (W - L) / n; if (v || o.tan === d) g += `<rect x="${x(d) - e / 2 + 1}" y="2" width="${e - 2}" height="${H - B + 22}" rx="6" fill="transparent" ${o.tan === d ? `stroke="#FFC94A" stroke-width="2"` : ""} style="cursor:pointer" onclick="${o.bos}(${d})"><title>${d}-kun: ${v} ta</title></rect>`; });
@@ -2463,12 +2465,19 @@ function actKun(a) {   // ulangan sana tanlangan oyda bo'lsa — kuni, aks holda
 function acKun(d) { F.acK = +F.acK === d ? 0 : d; if (TBL.active) TBL.active.n = 100; chiz(); }
 function actGrafik(L) {   // 📊 Kunlik active: qaysi kuni nechta abonent ulangan (sahifadagi tuman/xodim filtri bilan); kun bosilsa — ro'yxat shu kun
   const { k: K } = sanaQ(), kun = Array(K).fill(0); let yoq = 0;
-  L.forEach((a) => { const d = actKun(a); if (d >= 1 && d <= K) kun[d - 1]++; else yoq++; });
+  const tm = [...new Set(L.map((a) => a.tuman).filter(Boolean))].sort(), T = tm.map((t, i) => ({ nom: t, rang: RANG[i % RANG.length], q: Array(K).fill(0) }));
+  L.forEach((a) => { const d = actKun(a); if (d >= 1 && d <= K) { kun[d - 1]++; const t = T[tm.indexOf(a.tuman)]; if (t) t.q[d - 1]++; } else yoq++; });
   const jami = kun.reduce((a, b) => a + b, 0), mx = Math.max(...kun), tan = +F.acK || 0, [ish] = ishKunSoni(), nom = [F.acT, F.acX].filter(Boolean).map(esc).join(" · ");
+  // tumanlar bo'yicha: bosilgan kun, bosilmasa — kecha (kecha hech kim ulanmagan bo'lsa, undan oldingi oxirgi kun; o'tgan sana ko'rilsa — o'sha kun)
+  let bk = tan || (D.otmish ? K : K - 1); if (!tan) { while (bk > 1 && !kun[bk - 1]) bk--; if (bk < 1 || !kun[bk - 1]) bk = K; }
+  const bj = kun[bk - 1] || 0, kq = D.otmish ? "" : bk === K ? " (bugun)" : bk === K - 1 ? " (kecha)" : "";
+  const bol = T.length > 1 ? `<div style="border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:12px"><div class="between sm" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"><b>📍 ${bk}-${OYNOM[sanaQ().o - 1].toLowerCase()}${kq} · tumanlar bo'yicha</b><span><b>${fmt(bj)}</b> ta active</span></div>
+    <div class="g3">${T.slice().sort((a, b) => b.q[bk - 1] - a.q[bk - 1]).map((t) => { const v = t.q[bk - 1], f = pct(v, bj);
+      return `<div><div class="between sm"><b><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${t.rang};margin-right:7px"></i>${esc(t.nom)}</b><span><b style="font-size:18px">${fmt(v)}</b> ta <span class="xs muted">· ${vf(f)}%</span></span></div><div class="trk" style="margin-top:7px"><i style="width:${f}%;background:${t.rang}"></i></div></div>`; }).join("")}</div></div>` : "";
   return `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:8px"><div class="ttl">📊 Kunlik active${nom ? ` · ${nom}` : ""}</div>
       <span style="display:flex;flex-wrap:wrap;gap:6px">${tan ? `<button class="tag ty" style="border:0;cursor:pointer;font:inherit;font-size:12px" onclick="acKun(${tan})">${tan}-kun: ${fmt(kun[tan - 1] || 0)} ta ✕</button>` : ""}<span class="tag tg">jami ${fmt(jami)}</span>${jami ? `<span class="tag tb">ish kuniga o'rtacha ${vf((jami / ish).toFixed(1))}</span><span class="tag ty">eng ko'p ${mx} · ${kun.indexOf(mx) + 1}-kun</span>` : ""}</span></div>
-    ${ustunGrafik(kun, { rang: "#3EE08F", eni: innerWidth > 860 ? 1400 : 540, bos: "acKun", tan })}
-    <div class="xs muted" style="margin-top:4px">Ulangan sana bo'yicha · kunni bosing — pastdagi ro'yxat shu kun bo'yicha${yoq ? ` · ${fmt(yoq)} tasining ulangan sanasi shu oyda emas yoki yozilmagan` : ""}</div></div>`;
+    ${ustunGrafik(kun, { rang: "#3EE08F", eni: innerWidth > 860 ? 1400 : 540, bos: "acKun", tan, qat: T.length > 1 ? T : null })}${bol}
+    <div class="xs muted" style="margin-top:10px">Ulangan sana bo'yicha · kunni bosing — tumanlar va pastdagi ro'yxat shu kun bo'yicha${yoq ? ` · ${fmt(yoq)} tasining ulangan sanasi shu oyda emas yoki yozilmagan` : ""}</div></div>`;
 }
 function actHisob(L, reja) {   // active reja: shu oy active bo'lganlar (ulangan sana bo'yicha bugungilar — "bugun")
   return rejaHisob(L.length, D.otmish ? 0 : L.filter((a) => bugunSanami(a.ulangan)).length, reja);
