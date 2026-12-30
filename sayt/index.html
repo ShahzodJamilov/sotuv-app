@@ -529,7 +529,7 @@ function tumanlarRoyxat() {
 
 // ======================================================================= MENYU
 const MENYU = [
-  ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["sotuv", "📈", "Sotuv umumiy"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📅", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"],
+  ["Sotuv", [["bosh", "🏠", "Bosh sahifa"], ["sotuv", "📈", "Sotuv umumiy"], ["bugun", "⚡", "Bugungi sotuvlar"], ["oysot", "📅", "Oy sotuvlari"], ["yetak", "🏆", "Yetakchilar"], ["etibor", "📉", "E'tibor kerak", null, "", 1],
     ["idle", "⏳", "Idle abonentlar", () => (D.umumiy || {}).idle], ["active", "✅", "Active abonentlar"], ["poyga", "🏁", "Tumanlar poygasi"],
     ["taqqos", "📊", "O'tgan oy bilan"], ["frod", "⚠️", "FROD shubhasi", () => frodHolat().kut, "r"]]],
   ["Nofaol · AAB", [["nf", "📵", "Nofaol umumiy"], ["nfab", "📋", "Nofaol abonentlar"], ["och", "🔌", "O'chadiganlar", () => D.och && D.och.bugun && D.och.bugun.n, "r"], ["kirim", "➕", "Qo'shilganlar"], ["tarif", "💱", "Tarif o'zgarishlari"], ["aabolt", "📡", "AAB · OLT kesimida", null, "", 1]]],
@@ -992,6 +992,36 @@ const SAH = {
       ${jadval("yetak", { nom: R === "n" ? "nofaol_yetakchilar" : R === "s" ? "sotuv_yetakchilar" : "oy_yetakchilari", rows: () => L, cols: [
         { k: "o", n: "#", r: 1, f: (r) => `<b style="color:${r.o <= 3 ? ["#FFC94A", "#C9D6E8", "#E39A5B"][r.o - 1] : "var(--dim)"}">${r.o}</b>` },
         { k: "nom", n: "Xodim", f: (r) => `${avatar(r.nom)}<b>${esc(r.nom)}</b>` }, { k: "tuman", n: "Tuman" }, ...kols.map((k) => UST[k])] })}</div>`;
+  },
+  etibor() {   // 📉 faqat admin: sotuv, zayavka va nofaol bo'yicha o'z guruhidan orqada qolganlar
+    if (!exRuxsat()) return bosBlok("Bu sahifa faqat admin uchun");
+    const S = D.oysot; if (!S || S.xato || !S.rows) return bosBlok("Ma'lumot yuklanmoqda…");
+    const NR = nfOxirgi() ? nfQatorlar() : [], TXL = txQatorlar();
+    if (NR === null || TXL === null) return bosBlok(`<span><i class="spin">⟳</i> Nofaol ro'yxat va texnik ishlar yuklanmoqda…</span>`);
+    const H = etHisob(S, NR, TXL), son = (x) => vf(Math.round(x * 10) / 10), tms = [...new Set(H.L.map((o) => o.tuman))].sort();
+    const T = H.L.filter((o) => !F.etT || o.tuman === F.etT), ta = (h) => T.filter(ET_H[h][1]).length, bos = (h) => `F.etH=F.etH==='${h}'?'':'${h}';chiz()`;
+    const L = T.filter((o) => (!F.etG || o.g === F.etG) && (!F.etH || ET_H[F.etH][1](o)));
+    const kat = (v, m, past, bir = "") => `<b style="color:${past ? "var(--red)" : "inherit"}">${v}${bir}</b> <span class="xs muted">/ ${m === null ? "—" : son(m) + bir}</span>`;
+    return `<div class="g4">${kpi("🔴", "Jiddiy orqada", ta("q"), "kamida 2 belgi past, sotuvi ham o'rtadagidan kam", { rang: "var(--red)", icbg: "rgba(255,107,122,.18)", bos: bos("q") })}
+      ${kpi("🟡", "Kuzatuvda", ta("s"), "biror belgisi past", { rang: "var(--yellow)", icbg: "rgba(255,201,74,.18)", bos: bos("s") })}
+      ${kpi("🕐", "Uzoq sotuvsiz", ta("j"), `${ET_JIM} va undan ko'p ish kuni yangi shartnoma yo'q`, { bos: bos("j") })}
+      ${kpi("📋", "Nofaol ro'yxati yo'q", ta("r"), "xodimga nofaol abonent berilmagan", { bos: bos("r") })}</div>
+      <div class="glass card"><div class="tblbar">${qidiruv("etibor", "Xodim ismi...")}<select class="ctl" onchange="F.etT=this.value;chiz()"><option value="">Barcha tumanlar</option>${tms.map((t) => `<option ${F.etT === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+        <select class="ctl" onchange="F.etG=this.value;chiz()"><option value="">Guruh: hammasi</option>${Object.keys(ET_G).map((k) => `<option value="${k}" ${F.etG === k ? "selected" : ""}>${ET_G[k]}</option>`).join("")}</select>
+        <select class="ctl" onchange="F.etH=this.value;chiz()"><option value="">Holat: hammasi</option>${Object.keys(ET_H).map((k) => `<option value="${k}" ${F.etH === k ? "selected" : ""}>${ET_H[k][0]}</option>`).join("")}</select>${exBtn("etibor")}</div>
+      <div class="xs muted" style="margin-bottom:6px">har katakda: xodimniki / guruhning o'rtadagi natijasi</div>
+      ${jadval("etibor", { nom: "etibor_kerak", rows: () => L, cols: [
+        { k: "nom", n: "Xodim", f: (r) => `${avatar(r.nom)}<b>${esc(r.nom)}</b>` }, { k: "tuman", n: "Tuman" }, { k: "g", n: "Guruh", f: (r) => ET_G[r.g], x: (r) => ET_G[r.g] },
+        { k: "da", n: "Holat", s: (r) => -r.tart, f: (r) => r.da === "q" ? `<span class="tag tr">🔴 ${r.past.length} / ${r.bor} past</span>` : r.da === "s" ? `<span class="tag ty">🟡 ${r.past.length} / ${r.bor} past</span>` : `<span class="tag tg">✅ joyida</span>`, x: (r) => `${r.past.length} / ${r.bor} past` },
+        { k: "rj", n: "Sotuv", r: 1, f: (r) => kat(fmt(r.rj), r.m.rj, r.past.includes("s")), x: (r) => r.rj }, { k: "z", n: "Zayavka", r: 1, f: (r) => r.g === "t" ? kat(fmt(r.z), r.m.z, r.past.includes("z")) : "·", x: (r) => r.g === "t" ? r.z : "" },
+        { k: "f", n: "Nofaol %", r: 1, s: (r) => r.nb ? r.f : -1, f: (r) => r.nb ? kat(son(r.f), r.m.f, r.past.includes("n"), "%") : `<span class="xs muted">ro'yxat yo'q</span>`, x: (r) => r.nb ? r.f : "" },
+        { k: "na", n: "Yondirgan", r: 1, s: (r) => r.nb ? r.na : -1, f: (r) => r.nb ? `${fmt(r.na)} <span class="xs muted">/ ${fmt(r.nb)}</span>` : "·", x: (r) => r.nb ? `${r.na} / ${r.nb}` : "" },
+        { k: "ox", n: "Oxirgi shartnoma", r: 1, f: (r) => !r.ox ? `<span class="tag ${r.jim >= ET_JIM ? "tr" : "ty"}">shu oy yo'q</span>` : r.jim >= ET_JIM ? `<span class="tag tr">${etKun(r.ox)} · ${r.jim} ish kuni</span>` : etKun(r.ox), x: (r) => r.ox ? etKun(r.ox) : "yo'q" }] })}</div>
+      <div class="glass card"><div class="between"><div class="ttl">📏 Guruhning o'rtadagi natijasi</div><span class="xs muted">past = o'rtadagi natijaning ${ET_CHEGARA}% idan kam yoki ${ET_JIM}+ ish kuni sotuvsiz</span></div>
+        ${jadval("etGr", { nom: "guruhlar", rows: () => H.G.filter((g) => !F.etT || g.tuman === F.etT), cols: [{ k: "tuman", n: "Tuman", f: (g) => `<b>${esc(g.tuman)}</b>` }, { k: "g", n: "Guruh", f: (g) => ET_G[g.g] }, { k: "n", n: "Xodim", r: 1 },
+          { k: "rj", n: "Sotuv", r: 1, f: (g) => son(g.rj) }, { k: "z", n: "Zayavka", r: 1, f: (g) => g.z === null ? "—" : son(g.z) }, { k: "f", n: "Nofaol %", r: 1, f: (g) => g.f === null ? "—" : `${son(g.f)}%` }] })}
+        <div class="xs muted" style="margin-top:10px;line-height:1.5">Texnik — shu oy zayavkasi borlar, sotuvchi — yo'qlar; har kim faqat o'z tumani va guruhi bilan solishtiriladi (nofaol % — butun tuman bilan). Nofaolda birinchi tekshiruvdayoq active chiqqanlar${H.bir ? ` (${esc(H.bir)}, ${fmt(H.birN)} ta)` : ""} hisobga olinmaydi.
+          Zayavkani xodim tanlamaydi, ta'til va kasallik ham bu yerda ko'rinmaydi — xulosadan oldin aniqlab oling. Shu oy birorta ham ishi yozilmagan xodim ro'yxatga chiqmaydi.${TXL.length ? "" : " <b style='color:var(--yellow)'>Texnik ishlar bu oy uchun yo'q — zayavka hisobga olinmadi.</b>"}</div></div>`;
   },
   idle() {
     const L = (D.adm && D.adm.idlelar) || [], tv = D.tvidle || {}, faol = tv.faol || [];
@@ -2452,8 +2482,8 @@ function txQatorlar() {
         r.aslTop = !!a; r.aybdor = a ? a.split(";").filter(Boolean) : r.ijro; r.aslYop = x[12] || "";
         const ay = txSana(r.aslYop), oc = txSana(r.ochS); r.oraliq = ay && oc ? (oc - ay) / 36e5 : -1; });
       TX.sana = D.sana; }
-    catch (e) { TX.rows = []; if (D) TX.sana = D.sana; setTimeout(() => { TX.sana = ""; if (D && ["texnik", "yetak", "poyga", "bosh"].includes(BET)) joydaChiz(); }, 61e3); }
-    TX.yuk = false; if (BET === "texnik" || BET === "yetak" || BET === "poyga") chiz(); else boshTxYangi();
+    catch (e) { TX.rows = []; if (D) TX.sana = D.sana; setTimeout(() => { TX.sana = ""; if (D && ["texnik", "yetak", "poyga", "bosh", "etibor"].includes(BET)) joydaChiz(); }, 61e3); }
+    TX.yuk = false; if (["texnik", "yetak", "poyga", "etibor"].includes(BET)) chiz(); else boshTxYangi();
   })();
   return null;
 }
@@ -2480,6 +2510,32 @@ function txTexniklar(L) {
   // 🔁 takroriy — birinchi yopgan (aybdor) xodimga yoziladi; asl murojaat yuklanmagan bo'lsa — qayta tuzatganga
   L.forEach((r) => { if (r.takror) r.aybdor.forEach((x) => { const nom = mos(x), o = m[nom] || (m[nom] = { nom, tuman: r.tuman, u: 0, n: 0, bu: 0, kech: 0, kj: 0, kn: 0, tak: 0, sv: 0, sn: 0 }); o.tak++; }); });
   return Object.values(m).map((o) => ({ ...o, j: o.u + o.n, b: o.u + o.n - 2 * o.tak - o.kj, n24: o.n ? 100 - pct(o.kn, o.n) : -1, sif: o.n ? Math.max(0, 100 - pct(o.tak, o.n)) : (o.tak ? 0 : -1), ort: o.sn ? o.sv / o.sn : -1 }));
+}
+const ET_CHEGARA = 70, ET_JIM = 7;   // 📉 E'tibor kerak (4 belgi: sotuv, zayavka, nofaol, uzoq sotuvsizlik; 2 tasi past va sotuvi medianadan kam — 🔴): guruh medianasining shu foizidan kam — "past"; shuncha ish kuni shartnomasiz — "uzoq sotuvsiz"
+const ET_G = { t: "🔧 Texnik", s: "📈 Sotuvchi" };
+const ET_H = { q: ["🔴 Jiddiy orqada", (o) => o.da === "q"], s: ["🟡 Kuzatuvda", (o) => o.da === "s"], j: ["🕐 Uzoq sotuvsiz", (o) => o.jim >= ET_JIM], r: ["📋 Nofaol ro'yxati yo'q", (o) => !o.nb], y: ["✅ Joyida", (o) => o.da === "y"] };
+const etKun = (d) => `${String(d).padStart(2, "0")}.${String(sanaQ().o).padStart(2, "0")}`;
+function etMed(A) { if (!A.length) return null; const a = A.slice().sort((x, y) => x - y), i = a.length >> 1; return a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2; }
+function etHisob(S, NR, TXL) {   // har xodim: rejaga kirgan sotuv, zayavka, nofaoldan yondirgani; o'z tumani va guruhi medianasi bilan
+  const { k: K } = sanaQ(), tk = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim(), tq = new Set((S.tashqari || []).map(tk)), m = {};
+  const QT = { qiz: "Qiziltepa", nav: "Navbahor", kon: "Konimex" };   // xodimning o'z tumani — ismi yonidagi belgi; bo'lmasa eng ko'p ishlagan tumani
+  const ol = (nom, tm) => { const k = txSkel(nom) + (String(nom).match(/\d+/) || [""])[0], o = m[k] || (m[k] = { nom: hsQisqa(nom), tb: "", tn: {}, rj: 0, z: 0, nb: 0, na: 0, ox: 0 });
+    const b = String(nom).toLowerCase().match(/[\s(](qiz|nav|kon)\s*\)?\s*$/); if (b) o.tb = QT[b[1]]; const t = String(tm || "").trim(); if (t) o.tn[t] = (o.tn[t] || 0) + 1; return o; };
+  S.rows.forEach((r) => { if (r[4] === "d" || !r[2]) return; const o = ol(r[2], r[1]); if ((r[4] === "a" || r[4] === "p") && !tq.has(tk(r[3]))) o.rj++; if (r[0] <= K) o.ox = Math.max(o.ox, r[0]); });
+  // birinchi tekshiruvda active chiqqanlar ro'yxat berilgunicha yongan — xodim natijasi emas
+  const sn = NR.filter((x) => x.aab && x.aabSana).map((x) => sanaTartib(x.aabSana)).filter(Boolean), b0 = sn.length ? Math.min(...sn) : 0; let bir = "", birN = 0;
+  NR.forEach((x) => { if (!x.xodim || x.xodim === "—") return; const o = ol(x.xodim, x.tuman);
+    if (x.aab && b0 && sanaTartib(x.aabSana) === b0) { bir = String(x.aabSana).slice(0, 5); birN++; return; } o.nb++; if (x.aab) o.na++; });
+  if (TXL.length) { const mos = txMoslovchi(); TXL.forEach((r) => r.ijro.forEach((x) => { ol(mos(x), r.tuman).z++; })); }
+  const L = Object.values(m); L.forEach((o) => { o.tuman = o.tb || (Object.entries(o.tn).sort((a, b) => b[1] - a[1])[0] || ["Boshqa"])[0]; o.g = o.z ? "t" : "s"; o.f = o.nb ? pct(o.na, o.nb) : 0;
+    o.jim = 0; for (let d = o.ox + 1; d < K; d++) if (ishKuni(d)) o.jim++; });
+  const G = []; [...new Set(L.map((o) => o.tuman))].sort().forEach((t) => { const A = L.filter((o) => o.tuman === t), f = etMed(A.filter((o) => o.nb).map((o) => o.f));
+    ["t", "s"].forEach((g) => { const B = A.filter((o) => o.g === g); if (!B.length) return; const q = { tuman: t, g, n: B.length, rj: etMed(B.map((o) => o.rj)), z: g === "t" ? etMed(B.map((o) => o.z)) : null, f }; G.push(q); B.forEach((o) => { o.m = q; }); }); });
+  const kam = (v, md) => md !== null && v < md * ET_CHEGARA / 100;
+  L.forEach((o) => { o.past = []; if (kam(o.rj, o.m.rj)) o.past.push("s"); if (o.g === "t" && kam(o.z, o.m.z)) o.past.push("z"); if (o.nb && kam(o.f, o.m.f)) o.past.push("n"); if (o.jim >= ET_JIM) o.past.push("j");
+    o.bor = 2 + (o.g === "t") + (o.nb > 0); o.da = o.past.length >= 2 && o.rj < o.m.rj ? "q" : o.past.length ? "s" : "y"; o.tart = (o.da === "q" ? 0 : o.da === "s" ? 100 : 200) - o.past.length * 10; });
+  L.sort((a, b) => a.tart - b.tart || a.rj - b.rj || b.jim - a.jim || (a.nom < b.nom ? -1 : 1));
+  return { L, G, bir, birN };
 }
 function txDemo() {   // namuna rejimi uchun soxta ma'lumot
   const ism = ["Xodim 1", "Xodim 2", "Xodim 3", "Xodim 4", "Xodim 5", "Xodim 6", "Xodim 7"], tm = ["Qiziltepa", "Konimex", "Navbahor"];
@@ -2740,7 +2796,7 @@ async function nfYukla(yangila) {
   if (r && r.ok && D.nf) { const yangi = r.rows || []; ozgardi = JSON.stringify(yangi) !== JSON.stringify(D.nf.rows);
     D.nf.rows = yangi; D.nf.bor = r.bor; Object.assign(NFH, { t: Date.now(), iz, xato: 0, sana }); }
   else { NFH.xato = Date.now(); NFH.sana = sana; clearTimeout(NFH.taymer); NFH.taymer = setTimeout(() => nfYukla(!!(D && D.nf && D.nf.rows)), 61e3); return; }
-  if (ozgardi && ["nf", "nfab", "bosh", "yetak"].includes(BET)) joydaChiz();
+  if (ozgardi && ["nf", "nfab", "bosh", "yetak", "etibor"].includes(BET)) joydaChiz();
 }
 function nfQatorlar() { if (!D.nf || D.nf.rows === undefined) { nfYukla(); return null; } return D.nf.rows; }
 function nfTaqqos() {
