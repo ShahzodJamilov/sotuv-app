@@ -713,8 +713,8 @@ function halqa(f, s = 150, w = 14) { const r = (s - w) / 2 - 2, C = 2 * Math.PI 
     ${(() => { // yozuvlar ichki doiraga sig'sin: foiz eni va ikki qator balandligi halqa o'lchamiga qarab
       const t = `${vf(f)}%`, ri = r - w / 2, fp = Math.min(s / 5, 1.5 * ri / (.6 * t.length)), fl = Math.max(9, Math.min(12, ri * .27)), g = fl * .7, H = fp * .72 + g + fl * .72, y0 = s / 2 - H / 2 + fp * .72;
       return `<text x="${s / 2}" y="${y0.toFixed(1)}" text-anchor="middle" font-size="${fp.toFixed(1)}" font-weight="800" fill="#fff">${t}</text><text x="${s / 2}" y="${(y0 + g + fl * .72).toFixed(1)}" text-anchor="middle" font-size="${fl.toFixed(1)}" fill="rgba(255,255,255,.8)">bajarildi</text>`; })()}</svg>`; }
-function ustunGrafik(qiymat, o = {}) {  // qiymat: kunlik [..]; o.chiziq: [..] (o'tgan oy), o.kunlar
-  const n = o.kunlar || Math.max(qiymat.length, oyKunlari()), W = 760, H = 250, L = 36, B = 40, T = 18, mx = Math.max(10, ...qiymat, ...(o.chiziq || [])) * 1.12;
+function ustunGrafik(qiymat, o = {}) {  // qiymat: kunlik [..]; o.chiziq: [..] (o'tgan oy), o.kunlar; o.eni — SVG eni; o.bos: "funksiya" (kun bosilsa), o.tan — tanlangan kun
+  const n = o.kunlar || Math.max(qiymat.length, oyKunlari()), W = o.eni || 760, H = 250, L = 36, B = 40, T = 18, mx = Math.max(10, ...qiymat, ...(o.chiziq || [])) * 1.12;
   const x = (d) => L + (d - .5) / n * (W - L - 8), y = (v) => T + (1 - v / mx) * (H - T - B), bw = (W - L) / n * .62, { k: K } = sanaQ(), acc = o.rang || getComputedStyle(document.body).getPropertyValue("--acc").trim();
   let g = ""; for (let i = 0; i <= 4; i++) { const v = mx / 1.12 * i / 4; g += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6E86AD">${Math.round(v)}</text>`; }
   for (let d = 1; d <= n; d++) if (haftaKuni(d) === 0) g += `<rect x="${x(d) - (W - L) / n / 2}" y="${T}" width="${(W - L) / n}" height="${H - T - B}" fill="rgba(255,255,255,.035)"/>`;
@@ -723,6 +723,7 @@ function ustunGrafik(qiymat, o = {}) {  // qiymat: kunlik [..]; o.chiziq: [..] (
     g += `<rect x="${x(d) - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="4" fill="${bug ? "url(#chz)" : v === rek ? "#FFC94A" : acc}"/><text x="${x(d)}" y="${y(v) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${v === rek ? "#FFC94A" : "#E6F0FF"}">${v}</text>`; });
   for (let d = 1; d <= n; d++) g += `<text x="${x(d)}" y="${H - B + 17}" text-anchor="middle" font-size="11" fill="${d === K ? "#fff" : haftaKuni(d) === 0 ? "#FF9AA5" : "#6E86AD"}" font-weight="${d === K ? 800 : 500}">${d}</text>`;
   if (o.chiziq) g += `<polyline points="${o.chiziq.map((v, i) => `${x(i + 1)},${y(v)}`).join(" ")}" fill="none" stroke="#B9C8E0" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if (o.bos) qiymat.forEach((v, i) => { const d = i + 1, e = (W - L) / n; if (v || o.tan === d) g += `<rect x="${x(d) - e / 2 + 1}" y="2" width="${e - 2}" height="${H - B + 22}" rx="6" fill="transparent" ${o.tan === d ? `stroke="#FFC94A" stroke-width="2"` : ""} style="cursor:pointer" onclick="${o.bos}(${d})"><title>${d}-kun: ${v} ta</title></rect>`; });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px"><defs><pattern id="chz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(255,255,255,.15)"/><rect width="2.5" height="6" fill="${acc}"/></pattern></defs>${g}</svg>`;
 }
 function poyga(L, izoh) {  // L: [{nom, f, k, izoh}]
@@ -990,8 +991,9 @@ const SAH = {
       h += `<div class="g4 rkg" style="--rk:${Math.max(1, tr.length)}">${kar("", L, R.jami, true)}${tr.map((t) => kar(t.nom, L.filter((a) => a.tuman === t.nom), t.reja)).join("")}</div>`; }
     const arz = (D.umumiy || {}).arzonActive || 0;
     if (arz) h += `<div class="xs muted" style="margin:-4px 4px 10px">150 ming so'mdan arzon tarifdagi ${fmt(arz)} ta active bu yerda hisobga olinmaydi (AAB va «Qo'shilganlar»da sanaladi).</div>`;
-    return h + `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tanlov("acT", "Barcha tumanlar", tm)}${tanlov("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
-      ${jadval("active", { nom: "active_abonentlar", rows: () => L.filter((a) => (!F.acT || a.tuman === F.acT) && (!F.acX || a.op === F.acX)), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login || "—")}</b>` },
+    const tnl = (...a) => tanlov(...a).replace("chizJadvallar()", "chiz()"), fl = (a) => (!F.acT || a.tuman === F.acT) && (!F.acX || a.op === F.acX);   // filtr grafikka ham ta'sir qiladi
+    return h + actGrafik(L.filter(fl)) + `<div class="glass card"><div class="tblbar">${qidiruv("active", "Login, abonent yoki xodim...")}${tnl("acT", "Barcha tumanlar", tm)}${tnl("acX", "Barcha xodimlar", op)}${exBtn("active")}</div>
+      ${jadval("active", { nom: "active_abonentlar", rows: () => L.filter((a) => fl(a) && (!+F.acK || actKun(a) === +F.acK)), cols: [{ k: "login", n: "Login", f: (r) => `<b>${esc(r.login || "—")}</b>` },
         { k: "abonent", n: "Abonent", f: (r) => `${avatar(r.abonent)}${esc(r.abonent)}` }, { k: "op", n: "Xodim" }, { k: "tuman", n: "Tuman" }, { k: "sana", n: "Shartnoma" }, { k: "ulangan", n: "Ulangan" },
         { k: "oldingi", n: "", f: (r) => r.oldingi ? `<span class="tag tb">oldingi oy</span>` : "", x: (r) => r.oldingi ? "oldingi oy" : "" }] })}</div>`;
   },
@@ -2451,6 +2453,22 @@ function sotuvKartalar() {   // 📈 Sotuv rejasi: rejaga kirgan sotuv (active +
   const tr = (R.tumanlar || []).filter((t) => t.reja), bu = (x) => D.otmish ? 0 : x || 0, jb = bu(R.bugun !== undefined ? R.bugun : (R.tumanlar || []).reduce((a, t) => a + (t.bugun || 0), 0));
   return `<div class="g4 rkg" style="--rk:${Math.max(1, tr.length)}">${rejaKarta(rejaHisob(R.bajarildi || 0, jb, R.jami), R.jami, "📈 Sotuv rejasi · umumiy", true, "", rejaYoqQator("", R.bajarildi || 0, R.jami))}${
     tr.map((t) => rejaKarta(rejaHisob(t.son || 0, bu(t.bugun), t.reja), t.reja, "📍 " + esc(t.nom), false, `onclick="betga('tm:${esc(t.nom)}')" style="cursor:pointer"`, rejaYoqQator(t.nom, t.son || 0, t.reja))).join("")}</div>`;
+}
+function actKun(a) {   // ulangan sana tanlangan oyda bo'lsa — kuni, aks holda 0
+  const { o, y } = sanaQ(), t = sanaTartib(a.ulangan); let k, oy, yil;
+  if (t) { const s = new Date(t * 864e5); k = s.getUTCDate(); oy = s.getUTCMonth() + 1; yil = s.getUTCFullYear(); }
+  else { const m = String(a.ulangan || "").match(/^\s*(\d{1,2})\.(\d{1,2})(?!\.?\d)/); if (!m) return 0; k = +m[1]; oy = +m[2]; yil = y; }
+  return oy === o && yil === y ? k : 0;
+}
+function acKun(d) { F.acK = +F.acK === d ? 0 : d; if (TBL.active) TBL.active.n = 100; chiz(); }
+function actGrafik(L) {   // 📊 Kunlik active: qaysi kuni nechta abonent ulangan (sahifadagi tuman/xodim filtri bilan); kun bosilsa — ro'yxat shu kun
+  const { k: K } = sanaQ(), kun = Array(K).fill(0); let yoq = 0;
+  L.forEach((a) => { const d = actKun(a); if (d >= 1 && d <= K) kun[d - 1]++; else yoq++; });
+  const jami = kun.reduce((a, b) => a + b, 0), mx = Math.max(...kun), tan = +F.acK || 0, [ish] = ishKunSoni(), nom = [F.acT, F.acX].filter(Boolean).map(esc).join(" · ");
+  return `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:8px"><div class="ttl">📊 Kunlik active${nom ? ` · ${nom}` : ""}</div>
+      <span style="display:flex;flex-wrap:wrap;gap:6px">${tan ? `<button class="tag ty" style="border:0;cursor:pointer;font:inherit;font-size:12px" onclick="acKun(${tan})">${tan}-kun: ${fmt(kun[tan - 1] || 0)} ta ✕</button>` : ""}<span class="tag tg">jami ${fmt(jami)}</span>${jami ? `<span class="tag tb">ish kuniga o'rtacha ${vf((jami / ish).toFixed(1))}</span><span class="tag ty">eng ko'p ${mx} · ${kun.indexOf(mx) + 1}-kun</span>` : ""}</span></div>
+    ${ustunGrafik(kun, { rang: "#3EE08F", eni: innerWidth > 860 ? 1400 : 540, bos: "acKun", tan })}
+    <div class="xs muted" style="margin-top:4px">Ulangan sana bo'yicha · kunni bosing — pastdagi ro'yxat shu kun bo'yicha${yoq ? ` · ${fmt(yoq)} tasining ulangan sanasi shu oyda emas yoki yozilmagan` : ""}</div></div>`;
 }
 function actHisob(L, reja) {   // active reja: shu oy active bo'lganlar (ulangan sana bo'yicha bugungilar — "bugun")
   return rejaHisob(L.length, D.otmish ? 0 : L.filter((a) => bugunSanami(a.ulangan)).length, reja);
