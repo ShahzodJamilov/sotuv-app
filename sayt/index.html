@@ -537,7 +537,7 @@ const MENYU = [
       return bsQatorlar(d.rows, H).filter((r) => !r.t && r.dv <= 3 * 86400).length; }, "r"], ["nazorat", "🚶", "Liniya nazorati", null, "", 1], ["elektr", "⚡", "Elektr energiya", null, "", 1]]],
   ["B2B", [["b2b", "🏢", "B2B mijozlar", null, "", 1]]],
   ["Debitor", [["debitor", "💰", "Debitor"]]],
-  ["Hisobot", [["daromad", "💵", "Daromad", null, "", 1], ["hisobot", "📊", "Rahbariyatga hisobot", null, "", 1]]],
+  ["Hisobot", [["oyyak", "🏁", "Oy yakuni", null, "", 1], ["daromad", "💵", "Daromad", null, "", 1], ["hisobot", "📊", "Rahbariyatga hisobot", null, "", 1]]],
 ];
 const NOMLAR = {}; MENYU.forEach(([, L]) => L.forEach(([k, , n]) => (NOMLAR[k] = n)));
 function karkas() {
@@ -1589,10 +1589,11 @@ const SAH = {
     if (!exRuxsat()) return bosBlok("💵 Daromad — faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
     const d = drMalumot();
     if (d === null) return bosBlok(`<i class="spin">⟳</i> Daromad hisoblanmoqda…`);
-    if (!d.bor) return bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
-    if (F.drS === "b") return drB2b(d);
-    if (F.drS === "j") return drJami(d);
+    if (!d.bor) return `<div class="glass card">${oyNavi()}</div>` + bosBlok(/action|noma.lum|unknown/i.test(d.xato || "") ? "Bu sahifa uchun Apps Script hali yangilanmagan" : "Ma'lumot olinmadi: " + esc(d.xato || "AB bo'sh"));
+    if (F.drS === "b") return drRejaPanel(d) + drB2b(d);
+    if (F.drS === "j") return drRejaPanel(d) + drJami(d);
     const { FY, L, IDH } = drHisob(d);
+    if (!FY && !joriyOy()) return drRejaPanel(d) + drTanlov() + bosBlok("Bu oy uchun B2C hisoblash fayli yuklanmagan (botda: 📥 Fayl yuklash → 💵 Daromad, davr — shu oy)");
     const TM = [...new Set(L.map((r) => r.tm))].sort(); if (F.drT && !TM.includes(F.drT)) F.drT = "";
     const yig = drYig;
     const A = L.filter((r) => !F.drT || r.tm === F.drT), J = yig(A), B_ = (x) => `<span style="font-size:max(.6em,11px);font-weight:700;opacity:.85"> ${x}</span>`,
@@ -1603,8 +1604,8 @@ const SAH = {
     const joy = F.drT ? ` · ${esc(F.drT)}` : "", pul = (k) => ({ r: 1, f: (r) => fmt(Math.round(r[k])), x: (r) => Math.round(r[k]) });
     const ust = [{ k: "n", n: "To'lagan", r: 1, f: (r) => fmt(r.n) }, { k: "s", n: "Daromad, so'm", ...pul("s"), f: (r) => `<b style="color:var(--green)">${fmt(Math.round(r.s))}</b>` }, { k: "ul", n: "Ulushi", r: 1, s: (r) => r.s, f: (r) => `${vf(ul(r).toFixed(1))}%`, x: (r) => Math.round(ul(r) * 10) / 10 },
       { k: "k", n: "Kutilmoqda", r: 1, f: (r) => r.k ? fmt(r.k) : "·", x: (r) => r.k }, { k: "ks", n: "Kutilayotgan, so'm", ...pul("ks"), f: (r) => r.ks ? `<span style="color:var(--yellow)">${fmt(Math.round(r.ks))}</span>` : "·" }];
-    return `${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">${FY ? `SBMS'da haqiqatan hisoblangan summa, faqat B2C · fayl: ${esc(FY.fayl)} (hisoblash odatda oldingi kun oxirigacha) · shu faylda kelgan to'lov: ${fmt(FY.tolov)} so'm · «kutilmoqda» — active va puli bor idle abonentlar × tarif narxi` : `⚠️ taxminiy: active abonentlar × tarif narxi, faqat B2C — shu oy hisoblash fayli yuklanmagan (botda: 📥 Fayl yuklash → 💵 Daromad) · o'chib, qayta yonmaganlar hisoblanmaydi`}${d.tekshiruv ? ` · holat: ${esc(sanaKor(d.tekshiruv))}` : ""}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
-      ${d.ochBor ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ Shu oyning «O'chadiganlar» ro'yxati yuklanmagan — kim hali to'lamagani noma'lum${FY ? ", «kutilmoqda» 0 ko'rinadi" : ", hamma active abonent «to'lagan» deb sanalgan"}.</div>`}
+    return `${drRejaPanel(d)}${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">${FY ? `SBMS'da haqiqatan hisoblangan summa, faqat B2C · fayl: ${esc(FY.fayl)} (hisoblash odatda oldingi kun oxirigacha) · shu faylda kelgan to'lov: ${fmt(FY.tolov)} so'm · «kutilmoqda» — active va puli bor idle abonentlar × tarif narxi` : `⚠️ taxminiy: active abonentlar × tarif narxi, faqat B2C — shu oy hisoblash fayli yuklanmagan (botda: 📥 Fayl yuklash → 💵 Daromad) · o'chib, qayta yonmaganlar hisoblanmaydi`}${d.tekshiruv ? ` · holat: ${esc(sanaKor(d.tekshiruv))}` : ""}${D.otmish && joriyOy() ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
+      ${d.ochBor || !joriyOy() ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ Shu oyning «O'chadiganlar» ro'yxati yuklanmagan — kim hali to'lamagani noma'lum${FY ? ", «kutilmoqda» 0 ko'rinadi" : ", hamma active abonent «to'lagan» deb sanalgan"}.</div>`}
       <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(min(205px,45%),1fr))">${kpi("💵", `Shu oy daromadi, so'm${joy}`, mln(J.s), `${fmt(J.n)} ta abonent`, { rang: "var(--green)" })}
       ${kpi("🆕", "Shu oyda kelgan daromad, so'm", mln(J.ys), `${fmt(J.y)} ta yangi ulangan · jamining ${vf((J.s ? J.ys * 100 / J.s : 0).toFixed(1))}% (jamiga kiradi)`, { rang: "var(--green)" })}
       ${kpi("⏳", "Kutilmoqda, so'm", mln(J.ks), `${fmt(J.k - J.i)} ta active — to'lov natijasi hali chiqmagan${J.i ? ` · ${fmt(J.i)} ta idle (puli bor) — hali ulanmagan` : ""}`, { rang: "var(--yellow)" })}
@@ -2065,21 +2066,32 @@ function elDemo() {
   return { ok: true, bor: true, yil: "2026", yillar: ["2026"], vaqt: "27.11.2026 09:10", hisoblar: [["2026-11", "NAMUNA TETK", 40000, 200, 44220000, 60000]], hozir: "2026-11-27 19:42:00", rows, och: { bosh: "2026-04-28", bs } };
 }
 // ---- 💵 Daromad (faqat admin): Apps Script daromadOqi_ — qator [tuman, OLT, tarif, to'lagan, kutilmoqda], kunlar [kun, tuman, tarif, soni]; narx — TARIF_NARX
-let DR = { d: null, t: 0, yuk: false };
+let DR = { d: null, t: 0, yuk: false, oy: "" };
+const oyKaliti = (sana) => String(sana || "").split(".").slice(1).reverse().join("-");   // "31.12.2026" -> "2026-12"
+const joriyOy = () => oyKaliti(D.sana) === oyKaliti(D.bugunSana || D.sana);
+function oyTanla(n) {   // ◀ ▶: qo'shni oy — o'tgan oy bo'lsa oxirgi kuni, joriy oy bo'lsa bugun
+  const { o, y } = sanaQ(), t = new Date(y, o - 1 + n, 1), [, bo, by] = String(D.bugunSana || D.sana).split(".").map(Number), f = (t.getFullYear() - by) * 12 + t.getMonth() + 1 - bo;
+  if (f > 0) return; if (!f) return sanaTanla("");
+  const p = (x) => String(x).padStart(2, "0"); sanaTanla(`${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())}`);
+}
+const oyNavi = () => { const { o, y } = sanaQ(); return `<div class="row" style="gap:8px"><button class="ctl" title="Oldingi oy" onclick="oyTanla(-1)">◀</button><b style="font-size:18px;min-width:132px;text-align:center">${OYNOM[o - 1].replace(/^./, (c) => c.toUpperCase())} ${y}</b><button class="ctl" title="Keyingi oy" onclick="oyTanla(1)" ${joriyOy() ? `disabled style="opacity:.35"` : ""}>▶</button></div>`; };
 function drMalumot() {
+  const oy = oyKaliti(D.sana);
+  if (DR.oy !== oy) DR = { d: null, t: 0, yuk: false, oy };
   if (DR.yuk || (DR.d && Date.now() - DR.t < 300e3)) return DR.d;
-  DR.yuk = true;
-  (async () => { await 0; const eski = DR.d;
-    try { const r = DEMO ? drDemo() : await api({ action: "sayt_daromad", token: TOKEN });
+  DR.yuk = true; const jor = joriyOy(), BU = DR;   // BU — javob kelguncha boshqa oy tanlansa, natija aralashmaydi
+  (async () => { const DR = BU; await 0; const eski = DR.d;
+    try { let r = DEMO ? drDemo(oy) : await api({ action: "sayt_daromad", token: TOKEN, oy });
+      if (!jor && r && r.ok && r.oy !== oy) r = { ok: false, xato: "unknown action" };   // eski skript doim joriy oyni qaytaradi — o'tgan oy deb ko'rsatilmasin
       DR.d = r && r.ok ? r : eski && eski.bor ? eski : { bor: false, xato: (r && (r.xato || r.error)) || "" }; } catch (e) { if (!eski) DR.d = { bor: false, xato: String(e) }; }
-    DR.t = Date.now(); DR.yuk = false; if (BET === "daromad") chiz(); })();
+    DR.t = Date.now(); DR.yuk = false; if (BET === "daromad" && BU.oy === oyKaliti(D.sana)) chiz(); })();
   return DR.d;
 }
 function drHisob(d) {   // Daromad sahifasi va rahbariyatga hisobot uchun bitta hisob
   const FY = d.fayl && d.fayl.rows && d.fayl.rows.length ? d.fayl : null;   // SBMS hisoblash fayli (botdan) bo'lsa — summa shundan, tarif narxi faqat «kutilmoqda» uchun
   const L = d.rows.map(([tm, olt, tr0, n0, k, reg, y0]) => { const n = FY ? 0 : n0, y = FY ? 0 : y0; const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0), tr = ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0; return { tm, olt, tr, n, k, p, s: n * (p || 0), ks: k * (p || 0), y: y || 0, ys: (y || 0) * (p || 0), yn: p === null ? n + k : 0 }; }).concat(FY ? FY.rows.map(([tm, olt, tr0, n, s, , reg, y, ys]) => { const ak = tarifAksiya(tr0, reg, d.oy), p = ak ? ak.narx : tarifNarx(tr0);
     return { tm, olt, tr: tr0 ? (ak ? `${tr0} · yangi, dastlabki ${ak.oy} oy` : tr0) : "❔ tarifi aniqlanmadi", n, k: 0, p, s, ks: 0, y, ys, yn: 0 }; }) : []);
-  const IDH = (D.adm && D.adm.idlelar) || [], IDL = IDH.filter((a) => !a.pulisiz).map((a) => { const tr0 = String(a.tarif || "").trim(), ak = tarifAksiya(tr0, d.oy, d.oy), p = ak ? ak.narx : tarifNarx(tr0), nomi = (x) => { const q = L.find((r) => tarifKalit(r.tr) === tarifKalit(x)); return q ? q.tr : x; };   // ⏳ idle: hali ulanmagan sotuv, faqat PULI BORLAR (foydalanuvchi qarori) — ulansa shu oy daromadiga qo'shiladi
+  const IDH = (joriyOy() && D.adm && D.adm.idlelar) || [], IDL = IDH.filter((a) => !a.pulisiz).map((a) => { const tr0 = String(a.tarif || "").trim(), ak = tarifAksiya(tr0, d.oy, d.oy), p = ak ? ak.narx : tarifNarx(tr0), nomi = (x) => { const q = L.find((r) => tarifKalit(r.tr) === tarifKalit(x)); return q ? q.tr : x; };   // ⏳ idle: hali ulanmagan sotuv, faqat PULI BORLAR (foydalanuvchi qarori) — ulansa shu oy daromadiga qo'shiladi
     return { tm: String(a.tuman || "").trim(), olt: "⏳ Idle — hali ulanmagan", tr: ak ? nomi(`ONLINE Home · yangi, dastlabki ${ak.oy} oy`) : nomi(tr0 || "—"), n: 0, k: 1, p, s: 0, ks: p || 0, y: 0, ys: 0, yn: p === null ? 1 : 0, i: 1, is: p || 0 }; });
   L.push(...IDL);
   return { FY, L, IDH };
@@ -2087,6 +2099,27 @@ function drHisob(d) {   // Daromad sahifasi va rahbariyatga hisobot uchun bitta 
 const drYig = (A) => { const q = { n: 0, k: 0, s: 0, ks: 0, yn: 0, y: 0, ys: 0, i: 0, is: 0 }; A.forEach((r) => { for (const x in q) q[x] += r[x] || 0; }); q.j = q.s + q.ks; q.o = q.n ? q.s / q.n : 0; return q; };
 // 🏢 B2B daromadi: d.b2b.rows — [tuman, segment, kod, mijoz, hisoblangan, to'lov, oldindan to'langan, qarz]; yoq — "_b2b" da active, hisoblash faylida yo'q tashkilotlar [nomi, login]
 const DR_S = [["", "👤 B2C"], ["b", "🏢 B2B"], ["j", "Σ Jami"]];
+// 🎯 daromad rejasi (d.reja — {jami, kim, vaqt}, so'm): bajarilishi — начисление, B2C + B2B (foydalanuvchi qoidasi, 31.12.2026)
+function drFakt(d) {   // faqat SBMS hisoblash fayllaridan; B2C fayli bo'lmasa — null (taxminiy hisob rejaga solishtirilmaydi)
+  const FY = d && d.fayl && d.fayl.rows && d.fayl.rows.length ? d.fayl : null, B = d && d.b2b && d.b2b.rows && d.b2b.rows.length ? d.b2b : null; if (!FY) return null;
+  const tm = {}, q = (t) => tm[t] || (tm[t] = { nom: t, c: 0, b: 0 }); FY.rows.forEach((x) => (q(x[0]).c += +x[4] || 0)); if (B) B.rows.forEach((x) => (q(x[0]).b += +x[4] || 0));
+  const T = Object.values(tm).filter((t) => t.nom && t.nom !== "Boshqa").map((t) => ({ ...t, fakt: t.c + t.b })).sort((a, b) => b.fakt - a.fakt), c = FY.rows.reduce((a, x) => a + (+x[4] || 0), 0), b = B ? B.rows.reduce((a, x) => a + (+x[4] || 0), 0) : 0;
+  return { c, b, jami: c + b, tm: T, fayl: FY.fayl, bFayl: B ? B.fayl : "" };
+}
+async function drRejaYoz() {
+  const d = DR.d, oy = DR.oy, bor = d && d.reja && d.reja.jami, j = window.prompt(`${oy} uchun daromad rejasi, MLN so'm (B2C + B2B, начисление).\nMasalan: 2757,02`, bor ? String(bor / 1e6).replace(".", ",") : ""); if (j === null) return;
+  const v = Number(j.replace(/[\s\u00a0]/g, "").replace(",", ".")); if (!(v > 0)) return xabar("Reja yozilmadi: faqat son kiriting, masalan 2757,02");
+  if ((v < 100 || v > 50000) && !window.confirm(`Reja ${fmt(Math.round(v))} mln so'm — to'g'rimi?`)) return;
+  if (DEMO) { d.reja = { jami: v * 1e6, kim: "Demo Admin", vaqt: "" }; return chiz(); }
+  try { const r = await api({ action: "sayt_dreja", token: TOKEN, oy, jami: Math.round(v * 1e6) }); if (!r.ok) throw new Error(r.xato || r.error || "");
+    if (DR.oy === oy && DR.d) DR.d.reja = r.reja; xabar("🎯 Daromad rejasi saqlandi"); chiz(); } catch (e) { xabar("Reja saqlanmadi: " + (e.message || "aloqa xatosi")); }
+}
+function drRejaPanel(d) {
+  const R = (d.reja && d.reja.jami) || 0, A = drFakt(d), tug = `<button class="ctl" onclick="drRejaYoz()">🎯 ${R ? "Rejani o'zgartirish" : "Reja kiritish"}</button>`, f = A && R ? Math.floor(A.jami * 1000 / R) / 10 : 0, rang = f >= 100 ? "var(--green)" : f >= 90 ? "var(--yellow)" : "var(--red)";
+  return `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:10px">${oyNavi()}${tug}</div>${!R ? `<div class="sm muted" style="margin-top:10px">Bu oy uchun daromad rejasi kiritilmagan.</div>` : !A ? `<div class="sm" style="margin-top:10px">🎯 Reja <b>${drPul(R)}</b> so'm · <span class="muted">B2C hisoblash fayli bu oy uchun yuklanmagan — bajarilishi hisoblanmadi</span></div>` : `
+    <div class="between" style="margin-top:12px;flex-wrap:wrap;gap:6px 16px;align-items:baseline"><div><b style="font-size:26px;color:${rang}">${vf(f)}%</b> <span class="sm">🎯 <b>${drPul(A.jami)}</b> / ${drPul(R)} so'm</span></div><b class="sm" style="color:${rang}">${A.jami >= R ? `bajarildi ✓ +${drPul(A.jami - R)}` : `${drPul(R - A.jami)} yetmaydi`}</b></div>
+    <div class="trk" style="height:12px;margin:8px 0"><i style="width:${Math.min(100, f)}%;background:${rang}"></i></div><div class="xs muted">hisoblangan summa (начисление): B2C ${drPul(A.c)} + B2B ${A.b ? drPul(A.b) : "fayli yuklanmagan"} · B2C fayli ${esc(A.fayl)}${A.bFayl ? ` · B2B fayli ${esc(A.bFayl)}` : ""}</div>`}</div>`;
+}
 const drTanlov = () => `<div class="row" style="flex-wrap:wrap;gap:8px;margin:-2px 0 4px">${DR_S.map(([k, n]) => `<button class="ctl" style="${(F.drS || "") === k ? "background:var(--acc);color:#fff;font-weight:800" : ""}" onclick="F.drS='${k}';F.drT='';F.drG='';F.drH='';chiz()">${n}</button>`).join("")}</div>`;
 const drPul = (v) => { const m = Math.round(v / 1e6), B = (x) => `<span style="font-size:max(.6em,11px);font-weight:700;opacity:.85"> ${x}</span>`; return `<span style="white-space:nowrap;font-size:min(1em,${m >= 1000 ? 5.8 : 7.2}vw)">${m >= 1000 ? `${fmt(Math.floor(m / 1000))}${B("mlrd")} ${m % 1000}${B("mln")}` : `${vf((v / 1e6).toFixed(1))}${B("mln")}`}</span>`; };
 const drbQator = (b) => b.rows.map(([tm, seg, kod, ab, s, t, kr, db]) => ({ tm, seg, kod, ab, s, t, kr, db }));
@@ -2098,7 +2131,7 @@ function drB2b(d) {
   const T = L.filter((r) => !F.drT || r.tm === F.drT), A = T.filter((r) => !F.drG || r.seg === F.drG), J = drbYig(A), joy = [F.drT, F.drG].filter(Boolean).map((x) => " · " + esc(x)).join(""), fz = (a, c) => c ? a * 100 / c : 0, f1 = (v) => `${vf(v.toFixed(1))}%`;
   const bosh = A.reduce((a, r) => r.s > (a ? a.s : 0) ? r : a, null), sm = (k, n, rang) => ({ k, n, r: 1, f: (r) => r[k] ? `<b${rang ? ` style="color:var(--${rang})"` : ""}>${fmt(Math.round(r[k]))}</b>` : "·", x: (r) => Math.round(r[k]) });
   const Y = b.yoq || [], yn = Y.reduce((a, x) => a + x[1], 0);
-  return `${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">SBMS'da haqiqatan hisoblangan summa, segment: B2B, B2G, B2O, B2B SOHO · fayl: ${esc(b.fayl)} · oldindan to'langan va qarz — fayl olingan paytdagi qoldiq${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham joriy oy ko'rinadi" : ""}</div>
+  return `${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">SBMS'da haqiqatan hisoblangan summa, segment: B2B, B2G, B2O, B2B SOHO · fayl: ${esc(b.fayl)} · oldindan to'langan va qarz — fayl olingan paytdagi qoldiq${D.otmish && joriyOy() ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
     <div class="g4" style="grid-template-columns:repeat(auto-fit,minmax(min(205px,45%),1fr))">${kpi("🏢", `Shu oy B2B daromadi, so'm${joy}`, drPul(J.s), `${fmt(J.n)} ta mijozga hisoblangan`, { rang: "var(--green)" })}
     ${kpi("💳", "Kelgan to'lov, so'm", drPul(J.t), `hisoblanganning ${f1(fz(J.t, J.s))}`)}
     ${kpi("🔴", "Qarz, so'm", drPul(J.db), `${fmt(J.qn)} ta mijoz`, { rang: J.db ? "var(--red)" : "var(--green)" })}
@@ -2116,16 +2149,16 @@ function drB2b(d) {
 function drJami(d) {
   const { FY, L } = drHisob(d), b = d.b2b && d.b2b.rows.length ? d.b2b : null, B = b ? drbQator(b) : [], C = drYig(L), Q = drbYig(B), S = C.s + Q.s, TM = [...new Set([...L, ...B].map((r) => r.tm))].filter(Boolean).sort(), fz = (a, c) => c ? a * 100 / c : 0, f1 = (v) => `${vf(v.toFixed(1))}%`;
   const R = TM.map((t) => { const c = drYig(L.filter((r) => r.tm === t)), q = drbYig(B.filter((r) => r.tm === t)); return { tm: t, c: c.s, b: q.s, j: c.s + q.s }; }), ustun = (c, q) => `<div class="trk" style="height:10px;margin:8px 0;display:flex"><i style="width:${fz(c, c + q)}%;background:var(--green);border-radius:0"></i><i style="width:${fz(q, c + q)}%;background:var(--yellow);border-radius:0"></i></div>`;
-  return `${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">B2C: ${FY ? `hisoblash fayli ${esc(FY.fayl)}` : "⚠️ taxminiy (hisoblash fayli yuklanmagan)"} · B2B: ${b ? `hisoblash fayli ${esc(b.fayl)}` : "fayl yuklanmagan"}${D.otmish ? " · o'tgan sana tanlangan bo'lsa ham joriy oy ko'rinadi" : ""}</div>
+  return `${drTanlov()}<div class="xs muted" style="margin:-4px 0 2px">B2C: ${FY ? `hisoblash fayli ${esc(FY.fayl)}` : "⚠️ taxminiy (hisoblash fayli yuklanmagan)"} · B2B: ${b ? `hisoblash fayli ${esc(b.fayl)}` : "fayl yuklanmagan"}${D.otmish && joriyOy() ? " · o'tgan sana tanlangan bo'lsa ham hozirgi holat ko'rinadi" : ""}</div>
     ${b ? "" : `<div class="glass card" style="border:1px solid var(--yellow)">⚠️ ${DRB_YOQ}. Hozir jamida faqat B2C.</div>`}
     <div class="g3">${kpi("💵", "Shu oy jami daromad, so'm", drPul(S), b ? "B2C + B2B" : "faqat B2C", { rang: "var(--green)" })}${kpi("👤", "B2C, so'm", drPul(C.s), `${f1(fz(C.s, S))} · ${fmt(C.n)} ta abonent`, { bos: "F.drS='';chiz()" })}${kpi("🏢", "B2B, so'm", b ? drPul(Q.s) : "—", b ? `${f1(fz(Q.s, S))} · ${fmt(Q.n)} ta mijoz` : "fayl yuklanmagan", { bos: "F.drS='b';chiz()" })}</div>
     <div class="g3">${R.map((r) => `<div class="glass card"><div class="between"><div class="ttl">📍 ${esc(r.tm)}</div><b style="font-size:22px;color:var(--green)">${drPul(r.j)}</b></div>${ustun(r.c, r.b)}<div class="between xs"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--green)"></i> B2C <b>${drPul(r.c)}</b></span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--yellow)"></i> B2B <b>${drPul(r.b)}</b></span></div></div>`).join("")}</div>
     <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📋 Tumanlar bo'yicha</div>${exBtn("drU")}</div>${jadval("drU", { nom: "daromad_jami", sort: { k: "j", d: -1 }, rows: () => R, jami: (X) => X.reduce((a, r) => ({ ...a, c: a.c + r.c, b: a.b + r.b, j: a.j + r.j }), { tm: "Umumiy", c: 0, b: 0, j: 0 }), cols: [{ k: "tm", n: "Tuman", f: (r) => `<b>${esc(r.tm)}</b>` }, ...[["c", "B2C, so'm"], ["b", "B2B, so'm"], ["j", "Jami, so'm"]].map(([k, n]) => ({ k, n, r: 1, f: (r) => fmt(Math.round(r[k])), x: (r) => Math.round(r[k]) })), { k: "ul", n: "B2B ulushi", r: 1, s: (r) => fz(r.b, r.j), f: (r) => f1(fz(r.b, r.j)), x: (r) => Math.round(fz(r.b, r.j) * 10) / 10 }] })}</div>`;
 }
-function drDemo() {
+function drDemo(oy) {
   const DB = ["B2B SME", "B2G", "B2B SOHO"], bR = Array.from({ length: 36 }, (_, i) => { const s = i % 9 === 8 ? 0 : 165000 * (1 + (i * 7) % 11) * (i ? 1 : 40), t = i % 3 ? s : 0; return [["Qiziltepa", "Navbahor", "Konimex"][i % 3], DB[(i >> 1) % 3], "19000000" + String(i).padStart(2, "0"), `"NAMUNA TASHKILOT ${i + 1}" MCHJ`, s, t, i % 4 ? 90000 * i : 0, i % 4 ? 0 : 240000 + i * 30000]; });
   const O = [["Qiziltepa", "555-OLT-64"], ["Qiziltepa", "555.6 (Ванғози 48)"], ["Navbahor", "562-Бешработ-OLT-112"], ["Konimex", "507-OLT-64"], ["Konimex", ""]], T = [["HAMMASI BIRGA 1", 90], ["YANGI 1", 40], ["Maxsus Internet x2", 35], ["ONLINE Home", 15], ["IJTIMOIY", 1]];
-  return { ok: true, bor: true, b2b: { vaqt: "2026-11-27 09:00", fayl: "27.11.2026 08:50", yoq: [["NAMUNA VILOYAT BOSHQARMASI", 12], ["NAMUNA FILIAL", 3]], rows: bR }, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8), "", i > 3 ? 0 : Math.round(n / 6)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
+  return { ok: true, bor: true, oy, reja: { jami: 480e6, kim: "Demo Admin", vaqt: "" }, fayl: { fayl: "27.11.2026 08:40", tolov: 126000000, rows: O.flatMap(([a, b], i) => T.map(([t, n]) => { const q = i > 3 ? 1 : n * (5 - i); return [a, b, t, q, q * 160000, q * 161000, "", i > 3 ? 0 : Math.round(n / 6), i > 3 ? 0 : Math.round(n / 6) * 160000]; })) }, b2b: { vaqt: "2026-11-27 09:00", fayl: "27.11.2026 08:50", yoq: [["NAMUNA VILOYAT BOSHQARMASI", 12], ["NAMUNA FILIAL", 3]], rows: bR }, ochBor: true, tekshiruv: "2026-11-27 08:40", rows: O.flatMap(([a, b], i) => T.map(([t, n]) => [a, b, t, i > 3 ? 1 : n * (5 - i), i > 3 ? 0 : Math.round(n / 8), "", i > 3 ? 0 : Math.round(n / 6)])), kunlar: ["2026-11-27", "2026-11-28", "2026-11-30"].flatMap((k, i) => ["Qiziltepa", "Navbahor", "Konimex"].map((t) => [k, t, "HAMMASI BIRGA 1", 12 - i * 3])) };
 }
 // ---- 📡 AAB · OLT kesimida (faqat admin): Apps Script aabOlt_ — «AB» dagi OLT ustuni + oxirgi tekshirish fayli holatlari; 2 daqiqada yangilanadi
 let AO = { d: null, t: 0, yuk: false }, AOL = { olt: null, rows: null };
@@ -3184,6 +3217,48 @@ async function hsPptx() {
   catch (e) { xabar("PowerPoint tayyorlab bo'lmadi: " + e.message); }
   HS_ISH = ""; if (BET === "hisobot") chiz();
 }
+// ======================================================================= 🏁 OY YAKUNI — rejalar bajarildimi (faqat admin)
+function oyYakun() {   // P — rejalar [{k, ic, nom, fakt, reja, tm, iz, pul, ch}], ch — [yashil, sariq] chegara %
+  const { HS, kut } = hsYig(), P = [], N = D.nf || {}, dd = drMalumot();
+  if (HS.sot) P.push({ k: "sotuv", ic: "🛒", nom: "Sotuv", fakt: HS.sot.fakt, reja: HS.sot.reja, tm: HS.sot.tm.map((t) => ({ nom: t.nom, fakt: t.fakt, reja: t.reja })), iz: `active + puli bor${HS.sot.puliYoq ? ` · puli yo'q ${fmt(HS.sot.puliYoq)} ta kirmagan` : ""}`, ch: [100, 90], bet: "sotuv" });
+  if (HS.act) P.push({ k: "active", ic: "✅", nom: "Active", fakt: HS.act.son, reja: HS.act.reja, tm: HS.act.tm.filter((t) => t.reja).map((t) => ({ nom: t.nom, fakt: t.active, reja: t.reja })), iz: "shu oyda ulanganlar", ch: [100, 90], bet: "active" });
+  if (HS.nf && HS.nf.reja) {   // QOIDA (foydalanuvchi): shu oyda yuklangan fayllardagi ENG YUQORI AAB — keyin o'chganlar oy natijasini kamaytirmaydi
+    const NT = nfOxirgi(), L = (N.tarix || []).filter((e) => !e.bosh).map((e) => ({ s: e.s, v: e.v, a: e.a, t: Object.fromEntries(Object.entries(e.t || {}).map(([n, q]) => [n, q[0]])) })).concat((N.tekshiruvlar || []).map((e) => ({ s: e.s || NT.s, v: e.v, a: e.a, t: e.t || {} })));
+    const eng = L.reduce((a, e) => !a || e.a > a.a ? e : a, null) || { a: NT.a, s: NT.s, v: NT.v };
+    P.push({ k: "aab", ic: "📵", nom: "AAB", fakt: eng.a, reja: HS.nf.reja, oxir: NT.a, tm: HS.nf.tm.filter((t) => t.reja).map((t) => ({ nom: t.nom, reja: t.reja, oxir: t.aab, fakt: L.reduce((a, e) => Math.max(a, +e.t[t.nom] || 0), t.aab) })), iz: `oydagi eng yuqori · ${esc(String(eng.s || "").slice(0, 5))} ${esc(eng.v || "")} · oxirgi faylda ${fmt(NT.a)}`, ch: [100, 95], bet: "nf" }); }
+  if (dd === null) kut.push("daromad");
+  else { const A = dd.bor ? drFakt(dd) : null, R = (dd.reja && dd.reja.jami) || 0;
+    P.push({ k: "daromad", ic: "💵", nom: "Daromad, so'm", pul: 1, fakt: A ? A.jami : null, reja: R, tm: A ? A.tm.map((t) => ({ nom: t.nom, fakt: t.fakt, reja: 0 })) : [], iz: A ? `начисление, B2C + B2B · fayl ${esc(A.fayl)}${A.b ? "" : " · ⚠️ B2B fayli yo'q"}` : dd.bor ? "B2C hisoblash fayli yuklanmagan" : "ma'lumot olinmadi — Apps Script yangilanmagan bo'lishi mumkin", ch: [100, 90], bet: "daromad" }); }
+  if (HS.deb && HS.deb.reja) P.push({ k: "debitor", ic: "💰", nom: "Debitor undirilishi, so'm", pul: 1, fakt: HS.deb.und, reja: HS.deb.reja, tm: HS.deb.tm.filter((t) => t.reja).map((t) => ({ nom: t.nom, fakt: t.und, reja: t.reja })), iz: "muddati o'tgan qarzdan undirilgani", ch: [100, 90], bet: "debitor" });
+  P.forEach((p) => [p, ...p.tm].forEach((x) => { x.f = x.fakt !== null && x.reja ? Math.floor(x.fakt * 1000 / x.reja) / 10 : null; x.rang = x.f === null ? "var(--dim)" : x.f >= p.ch[0] ? "var(--green)" : x.f >= p.ch[1] ? "var(--yellow)" : "var(--red)"; }));   // pastga yaxlitlanadi: 99,96% "100%" bo'lib ko'rinmasin
+  return { HS, kut, P };
+}
+SAH.oyyak = function () {
+  if (!exRuxsat()) return bosBlok("🏁 Oy yakuni faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
+  const { HS, kut, P } = oyYakun(), son = (p, v) => p.pul ? drPul(v) : fmt(v), yak = !joriyOy() && sanaQ().k === oyKunlari();
+  if (kut.length) setTimeout(() => { if (BET === "oyyak") joydaChiz(); }, 900);
+  const O = P.filter((p) => p.f !== null), ok = O.filter((p) => p.f >= 100), TM = {}; O.filter((p) => p.k !== "debitor").forEach((p) => p.tm.forEach((t) => { if (t.f !== null) (TM[t.nom] = TM[t.nom] || []).push({ p, t }); }));
+  const TL = Object.entries(TM).map(([nom, L]) => ({ nom, L, ok: L.filter((x) => x.t.f >= 100).length, o: L.reduce((a, x) => a + x.t.f, 0) / L.length })).sort((a, b) => b.ok - a.ok || b.o - a.o);
+  const xul = [ok.length ? `✅ Bajarildi: <b>${ok.map((p) => `${esc(p.nom.split(",")[0])} ${vf(p.f)}%`).join(", ")}</b>` : "", ...O.filter((p) => p.f < 100).map((p) => `${p.f >= p.ch[1] ? "🟡" : "🔴"} ${esc(p.nom.split(",")[0])}: <b>${vf(p.f)}%</b>, ${son(p, p.reja - p.fakt)}${p.pul ? " so'm" : " ta"} yetmaydi${(() => { const k = p.tm.filter((t) => t.f !== null && t.f < 100).sort((a, b) => (b.reja - b.fakt) - (a.reja - a.fakt))[0]; return k ? ` · eng ko'pi ${esc(k.nom)} (${son(p, k.reja - k.fakt)})` : ""; })()}`), TL.length ? `🏆 Eng yaxshi tuman: <b>${esc(TL[0].nom)}</b> — ${TL[0].L.length} ta rejadan ${TL[0].ok} tasi bajarildi` : ""].filter(Boolean);
+  const T = D.taqqos, qiyos = []; if (T && T.otgan && T.shu) { const q = (n, a, b) => b && qiyos.push([n, a, b]); q("Sotuv", yig(T.shu.sotuv), yig(T.otgan.sotuv)); q("Active", yig(T.shu.active), yig(T.otgan.active)); }
+  const NQ = nfTaqqos(); if (NQ && NQ.otg.sof) qiyos.push(["AAB sof o'sishi", NQ.shu.sof, NQ.otg.sof]);
+  const karta = (p) => `<div class="glass card" style="cursor:pointer${p.f !== null ? `;border-top:4px solid ${p.rang}` : ""}" onclick="betga('${p.bet}')"><div class="between" style="gap:8px"><div class="ttl">${p.ic} ${p.nom}</div><b style="font-size:24px;color:${p.rang}">${p.f === null ? "—" : vf(p.f) + "%"}</b></div>
+      <div class="num" style="font-size:26px;line-height:1.2;margin-top:6px">${p.fakt === null ? "—" : son(p, p.fakt)} <span style="font-size:15px;color:var(--dim)">/ ${p.reja ? son(p, p.reja) : "reja yo'q"}</span></div>
+      <div class="trk" style="height:10px;margin:8px 0"><i style="width:${Math.min(100, p.f || 0)}%;background:${p.rang}"></i></div>
+      <div class="sm" style="font-weight:800;color:${p.rang}">${p.f === null ? (p.reja ? "fakt hali yo'q" : "reja kiritilmagan") : p.fakt >= p.reja ? `bajarildi ✓${p.fakt > p.reja ? ` +${son(p, p.fakt - p.reja)}` : ""}` : `${son(p, p.reja - p.fakt)}${p.pul ? "" : " ta"} yetmaydi`}</div><div class="xs muted" style="margin-top:2px">${p.iz}</div>
+      ${p.tm.length ? `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:6px">${p.tm.map((t) => `<div class="between sm" style="gap:8px"><span>${esc(t.nom)}</span><span style="white-space:nowrap"><b>${son(p, t.fakt)}</b>${t.reja ? ` <span class="muted">/ ${son(p, t.reja)}</span> <b style="color:${t.rang};display:inline-block;min-width:56px;text-align:right">${vf(t.f)}%</b>` : ""}</span></div>`).join("")}</div>` : ""}</div>`;
+  const X = HS.tx ? txNorma(HS.tx.tak, HS.tx.n) : null, normalar = `${X ? kpi("🔁", `Takroriy murojaatlar · norma ${TX_NORMA}%`, `${vf(X.f)}%`, `${fmt(HS.tx.tak)} / ${fmt(HS.tx.n)} · ${X.ok ? "normada ✓" : `normadan ${fmt(X.ortiq)} ta ortiq`}`, { rang: X.rang, bos: "betga('texnik')" }) : ""}${HS.nz ? kpi("🚶", "Liniya nazorati · oylik me'yor", `${vf(HS.nz.f)}%`, `${fmt(HS.nz.ok)} / ${fmt(HS.nz.j)} soatlik hisobot`, { rang: HS.nz.f >= 90 ? "var(--green)" : HS.nz.f >= 70 ? "var(--yellow)" : "var(--red)", bos: "betga('nazorat')" }) : ""}`;
+  const QT = P.flatMap((p) => [{ nom: "Jami", ...p, kor: p.nom }, ...p.tm.map((t) => ({ ...t, pul: p.pul, kor: p.nom }))].map((x, i) => ({ kor: x.kor, joy: i ? x.nom : "Jami", reja: x.reja ? Math.round(x.reja) : "", fakt: x.fakt === null ? "" : Math.round(x.fakt), f: x.f === null ? "" : x.f, farq: x.f === null ? "" : Math.round(x.fakt - x.reja), rang: x.rang, j: !i })));
+  return `<div class="glass card"><div class="between" style="flex-wrap:wrap;gap:12px">${oyNavi()}<div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag ${yak ? "tg" : "ty"}">${yak ? "🏁 yakuniy" : `⏳ hozircha · ${esc(D.sana)}${D.otmish ? "" : " " + esc(D.vaqt || "")}`}</span>${O.length ? `<span class="tag tb">${O.length} ta rejadan ${ok.length} tasi bajarildi</span>` : ""}</div></div>
+      ${kut.length ? `<div class="xs muted" style="margin-top:8px"><i class="spin">⟳</i> yuklanmoqda: ${esc(kut.join(", "))}…</div>` : ""}
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;font-size:15px">${xul.map((x) => `<div>${x}</div>`).join("") || `<span class="muted">Bu oy uchun reja topilmadi</span>`}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px">${P.map(karta).join("")}</div>
+    ${normalar ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px">${normalar}</div>` : ""}
+    ${qiyos.length ? `<div class="glass card"><div class="ttl">📊 O'tgan oyga nisbatan</div><div class="xs muted">o'tgan oyning shu kunigacha bo'lgan son bilan</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:10px">${qiyos.map(([n, a, b]) => `<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px"><div class="xs muted">${n}</div><b style="font-size:22px">${fmt(a)}</b> <span class="sm muted">o'tgan oy ${fmt(b)}</span> <b class="sm" style="color:${a >= b ? "var(--green)" : "var(--red)"}">${a >= b ? "▲ +" : "▼ −"}${fmt(Math.abs(a - b))}</b></div>`).join("")}</div></div>` : ""}
+    <div class="glass card"><div class="between" style="margin-bottom:8px"><div class="ttl">📋 Rejalar jadvali</div>${exBtn("oyyak")}</div>${jadval("oyyak", { nom: `oy_yakuni_${oyKaliti(D.sana)}`, rows: () => QT, cols: [
+      { k: "kor", n: "Ko'rsatkich", f: (r) => r.j ? `<b>${esc(r.kor)}</b>` : `<span class="muted">${esc(r.kor)}</span>` }, { k: "joy", n: "Hudud", f: (r) => r.j ? `<b>Jami</b>` : esc(r.joy) }, ...[["reja", "Reja"], ["fakt", "Bajarildi"]].map(([k, n]) => ({ k, n, r: 1, f: (r) => r[k] === "" ? "—" : fmt(r[k]), x: (r) => r[k] })),
+      { k: "f", n: "%", r: 1, f: (r) => r.f === "" ? "—" : `<b style="color:${r.rang}">${vf(r.f)}%</b>`, x: (r) => r.f }, { k: "farq", n: "Farq", r: 1, f: (r) => r.farq === "" ? "—" : `<span style="color:${r.farq >= 0 ? "var(--green)" : "var(--red)"}">${r.farq >= 0 ? "+" : "−"}${fmt(Math.abs(r.farq))}</span>`, x: (r) => r.farq }] })}</div>`;
+};
 SAH.hisobot = function () {
   if (!exRuxsat()) return bosBlok("📊 Rahbariyatga hisobot faqat adminlar uchun (login-parol bilan kirganda ko'rinadi)");
   const { HS, kut } = hsYig(); HSX = HS;
